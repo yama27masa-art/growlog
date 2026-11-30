@@ -202,6 +202,11 @@ body { margin: 0; background: var(--page-bg); color: var(--text); font-family: v
 .removed-reactivate-btn { width: 100%; padding: 11px; border: none; border-radius: var(--radius-sm); background: var(--navy); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
 .removed-reactivate-btn:disabled { opacity: 0.45; cursor: default; }
 .removed-refresh-row { text-align: center; margin-top: 10px; }
+.free-card { background: var(--navy-light); border: 1.5px solid var(--navy); border-radius: var(--radius); padding: 12px 14px; margin: 10px 0 4px; font-size: 13px; font-weight: 700; color: var(--navy); line-height: 1.65; white-space: pre-line; }
+.free-end-text { white-space: pre-line; line-height: 1.75; text-align: center; }
+.free-end-btns { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+.free-end-btns .pay-btn.sub { background: none; border: 1.5px solid var(--navy); color: var(--navy); }
+.archive-select { width: 100%; margin: 4px 0 2px; }
 .removed-refresh-btn { border: none; background: none; color: var(--navy); font-size: 12px; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 4px; }
 .removed-refresh-hint { font-size: 11.5px; color: var(--text3); margin-top: 4px; }
 .removed-join-row { display: flex; gap: 8px; }
@@ -2024,7 +2029,7 @@ onAuthStateChanged(auth, async (user) => {
           profile.email = user.email;
         } catch (e) { /* 切り替えの記録に失敗しても利用は続けられる。次回ログイン時に再試行 */ }
       }
-      if (profile.freeAccess === true) {
+      if (hasFreeAccess(profile)) {
         boot(user, profile);
         return;
       }
@@ -2036,7 +2041,7 @@ onAuthStateChanged(auth, async (user) => {
         let teamActive = false;
         let checkFailed = false;
         for (const d of coachSnaps.docs) {
-          if (d.data().freeAccess === true) { teamActive = true; break; }
+          if (hasFreeAccess(d.data())) { teamActive = true; break; }
           const result = await checkActiveSubscription(d.id);
           if (result === true) { teamActive = true; break; }
           if (result === null) checkFailed = true;
@@ -2046,6 +2051,9 @@ onAuthStateChanged(auth, async (user) => {
         } else if (checkFailed) {
           // 誰か1人でも「確認できなかった」だけで、確実に未契約と判明した人はいない
           renderCheckFailedScreen(profile, () => location.reload());
+        } else if (coachSnaps.docs.some(d => freeUntilEnded(d.data()))) {
+          // ★5b：スポンサー特典の無料期間が終わったチーム
+          renderFreeEndedCoachScreen(user, profile);
         } else {
           renderPaywall(user, profile);
         }
@@ -2063,14 +2071,14 @@ onAuthStateChanged(auth, async (user) => {
 async function routeStudent(user, profile) {
   // チームから外れた（コーチに削除された）選手は、担当コーチ検索より前にここで検知する
   if (!profile.teamCode) {
-    if (profile.freeAccess === true) { boot(user, profile); return; }
+    if (hasFreeAccess(profile)) { boot(user, profile); return; }
     const result = await checkIndividualAccess(user.uid);
     if (result === true) {
       boot(user, profile);
     } else if (result === null) {
       renderCheckFailedScreen(profile, () => routeStudent(user, profile));
     } else {
-      renderRemovedStudentScreen(user, profile, profile.accountType === 'individual' ? 'individual' : 'removed');
+      renderRemovedStudentScreen(user, profile, profile.accountType === 'individual' ? 'individual' : 'removed', { freeEnded: freeUntilEnded(profile) });
     }
     return;
   }
@@ -2088,7 +2096,7 @@ async function routeStudent(user, profile) {
   let coachActive = false;
   let checkFailed = false;
   for (const d of coachSnaps.docs) {
-    if (d.data().freeAccess === true) { coachActive = true; break; }
+    if (hasFreeAccess(d.data())) { coachActive = true; break; }
     const result = await checkActiveSubscription(d.id);
     if (result === true) { coachActive = true; break; }
     if (result === null) checkFailed = true;
@@ -2099,7 +2107,8 @@ async function routeStudent(user, profile) {
     renderCheckFailedScreen(profile, () => routeStudent(user, profile));
   } else {
     // コーチの契約が止まっている（または未加入）チームの選手も、自分の過去の記録は閲覧できるようにする
-    renderRemovedStudentScreen(user, profile, 'coachInactive');
+    // ★5b：コーチの無料期間が終わったときは「コーチにご確認ください」とだけ出す（選手にはお金の話を出さない）
+    renderRemovedStudentScreen(user, profile, 'coachInactive', { freeEnded: coachSnaps.docs.some(d => freeUntilEnded(d.data())) });
   }
 }
 
@@ -2117,6 +2126,38 @@ async function joinTeamByCode(uid, rawCode) {
   } catch (e) {
     return { ok: false, message: '参加に失敗しました：' + e.message };
   }
+}
+
+// ★5b：スポンサー特典の無料期間（users/{uid}.freeAccessUntil）。運営が Firebase コンソールで付ける。
+// その日の日本時間 23:59 まで使える。freeAccess: true（ずっと無料）がある人はそちらが優先。
+const FREE_JST = 9 * 3600000, FREE_DAY = 86400000;
+function freeUntilEndMs(p) {
+  const v = p && p.freeAccessUntil;
+  if (!v) return 0;
+  const ms = typeof v.toMillis === 'function' ? v.toMillis() : (v instanceof Date ? v.getTime() : Number(v.seconds) * 1000);
+  if (!isFinite(ms) || ms <= 0) return 0;
+  return Math.floor((ms + FREE_JST) / FREE_DAY) * FREE_DAY + FREE_DAY - FREE_JST;
+}
+// ずっと無料か、無料期間の途中なら true
+function hasFreeAccess(p) {
+  return !!p && (p.freeAccess === true || freeUntilEndMs(p) > Date.now());
+}
+// 無料期間が付いていて、もう終わっている
+function freeUntilEnded(p) {
+  const end = freeUntilEndMs(p);
+  return end > 0 && end <= Date.now() && !(p && p.freeAccess === true);
+}
+// 残りの日数（日本時間の日付で数える。最後の日は 0）
+function freeDaysLeft(p) {
+  const end = freeUntilEndMs(p);
+  if (!end) return -1;
+  const today = Math.floor((Date.now() + FREE_JST) / FREE_DAY);
+  const last = Math.floor((end - 1 + FREE_JST) / FREE_DAY);
+  return last - today;
+}
+function freeEndLabel(p) {
+  const d = new Date(freeUntilEndMs(p) - 1 + FREE_JST);
+  return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`;
 }
 
 async function checkActiveSubscription(uid) {
@@ -2174,8 +2215,11 @@ function mergedOldComment(data) {
   if (g && i) return `◎ よかった点：${g}\n\n△ 改善点：${i}`;
   return g || i || '';
 }
-async function renderRemovedStudentScreen(user, profile, mode = 'removed') {
+const FREE_END_TEAM_TEXT = '無料期間が終わりました。\n\n1年間、Self+ を使っていただき\nありがとうございました。\n\n続けて使うかどうかは、\nコーチにご確認ください。\n\nこれまでの記録は、\nこのまま見ることができます。';
+const FREE_END_IND_TEXT = '無料期間が終わりました。\n\n1年間、Self+ を使っていただき\nありがとうございました。\n\n続けて書く場合は、\n個人プランをお申し込みください。\n\nこれまでの記録は、\nこのまま見ることができます。';
+async function renderRemovedStudentScreen(user, profile, mode = 'removed', opts = {}) {
   const isCoachInactive = mode === 'coachInactive';
+  const freeEnded = !!opts.freeEnded;
   const isIndividual = mode === 'individual';
   // iOSアプリ：App Storeの商品と価格を先に読み込む（表示する料金は必ずAppleから受け取ったもの）
   let iapPkg = null;
@@ -2198,10 +2242,15 @@ async function renderRemovedStudentScreen(user, profile, mode = 'removed') {
       </div>
     </div>
     <div class="wrap">
+      ${freeEnded ? `
+      <div class="removed-banner">
+        <div class="removed-banner-text free-end-text">${escapeHtml(isCoachInactive ? FREE_END_TEAM_TEXT : FREE_END_IND_TEXT)}</div>
+      </div>
+      ` : ''}
       ${isCoachInactive ? `
       <div class="removed-banner">
         <div class="removed-banner-title">いまは記録を見ることだけできます</div>
-        <div class="removed-banner-text">担当コーチのプランが有効になっていないため、新しく記録を書くことはできません。今までの記録は下のカレンダーから見られます。コーチがプランを再開すると、そのまま記録を書けるようになります。</div>
+        <div class="removed-banner-text">${freeEnded ? '新しく記録を書くことはできません。今までの記録は下のカレンダーから見られます。' : '担当コーチのプランが有効になっていないため、新しく記録を書くことはできません。今までの記録は下のカレンダーから見られます。コーチがプランを再開すると、そのまま記録を書けるようになります。'}</div>
         <div class="removed-refresh-row">
           <button class="removed-refresh-btn" id="coach-inactive-refresh-btn">コーチが再開したら：状況を更新する</button>
           <div class="removed-refresh-hint" id="coach-inactive-refresh-hint"></div>
@@ -2428,6 +2477,14 @@ async function renderRemovedStudentScreen(user, profile, mode = 'removed') {
     };
   }
 
+  const rd = mountReadonlyDiary(user.uid, profile, rState);
+  await rd.renderCal();
+  await rd.renderDetail();
+}
+
+// 記録を見るだけのカレンダーと日記（チームから外れた選手の画面・★5b コーチの閲覧画面で使う）
+// viewUid：見る選手、profile：その選手のプロフィール、opts.teamCodes：チームごとのやりとりを読むチーム
+function mountReadonlyDiary(viewUid, profile, rState, opts = {}) {
   async function renderCal() {
     const cal = document.getElementById('removed-cal');
     if (!cal) return;
@@ -2473,7 +2530,7 @@ async function renderRemovedStudentScreen(user, profile, mode = 'removed') {
       await Promise.all(days.map(async (d) => {
         const dateStr = dateKey(y, m, d);
         try {
-          const r = await kvGet(`entry:${user.uid}:${dateStr}`);
+          const r = await kvGet(`entry:${viewUid}:${dateStr}`);
           if (!r || !r.value) return;
           let parsed = null;
           try { parsed = JSON.parse(r.value); } catch (e) { return; }
@@ -2492,16 +2549,16 @@ async function renderRemovedStudentScreen(user, profile, mode = 'removed') {
     box.innerHTML = `<div class="empty-hint">読み込み中…</div>`;
     let data = null;
     try {
-      const res = await kvGet(`entry:${user.uid}:${rState.selected}`);
+      const res = await kvGet(`entry:${viewUid}:${rState.selected}`);
       if (res && res.value) data = JSON.parse(res.value);
     } catch (e) {}
     // ★10：チームごとの置き場所に移した選手は、入っていた（今も入っている）チームごとのやりとりも出す
     const teamParts = [];
     if (profile.teamDataSplit) {
-      const codes = [...new Set([profile.teamCode, ...(profile.extraTeamCodes || []), ...(profile.pastTeamCodes || [])].filter(Boolean))];
+      const codes = opts.teamCodes || [...new Set([profile.teamCode, ...(profile.extraTeamCodes || []), ...(profile.pastTeamCodes || [])].filter(Boolean))];
       await Promise.all(codes.map(async (code) => {
         try {
-          const r = await kvGet(`tday:${user.uid}:${code}:${rState.selected}`);
+          const r = await kvGet(`tday:${viewUid}:${code}:${rState.selected}`);
           if (!r || !r.value) return;
           const t = JSON.parse(r.value);
           if (!removedCoachNames[code]) {
@@ -2560,8 +2617,108 @@ async function renderRemovedStudentScreen(user, profile, mode = 'removed') {
     }
   }
 
-  await renderCal();
-  await renderDetail();
+  return { renderCal, renderDetail };
+}
+
+// ★5b：コーチの無料期間が終わった画面。自動で課金はしない。
+// Web版：チームプランの申し込み（今の料金画面）へ。アプリ版：料金・購入ボタン・Web への案内は出さない。
+const FREE_END_COACH_WEB_TEXT = '無料期間が終わりました。\n\n1年間、Self+ を使っていただき\nありがとうございました。\n\n続けて使う場合は、\nWeb版からチームプランを\nお申し込みください。\n\nこれまでの記録は、\nこのまま見ることができます。';
+const FREE_END_COACH_APP_TEXT = '無料期間が終わりました。\n\n1年間、Self+ を使っていただき\nありがとうございました。\n\n続けて使う場合は、お手続きのあと\n「契約状況を更新する」を押してください。\n\nこれまでの記録は、\nこのまま見ることができます。';
+function renderFreeEndedCoachScreen(user, profile) {
+  app.innerHTML = `
+    <div class="pay-wrap"><div class="pay-box">
+      <div class="pay-title"><span class="brand-logo"><span class="bl-word">Self</span><span class="bl-plus"><svg viewBox="-12 -12 124 124" aria-hidden="true"><defs><filter id="blGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter></defs><path class="blp-gap" d="M34 4H66V34H96V66H66V96H34V66H4V34H34Z"/><path class="blp-glow" filter="url(#blGlow)" d="M34 4H66V34H96V66H66V96H34V66H4V34H34Z"/><path class="blp-line" d="M34 4H66V34H96V66H66V96H34V66H4V34H34Z"/></svg></span></span></div>
+      <div class="pay-sub free-end-text">${escapeHtml(isNativeApp ? FREE_END_COACH_APP_TEXT : FREE_END_COACH_WEB_TEXT)}</div>
+      <div class="free-end-btns">
+        <button class="pay-btn" id="free-archive-btn">これまでの記録を見る</button>
+        ${isNativeApp ? `<button class="pay-btn sub" id="native-recheck-btn">${RECHECK_LABEL}</button>` : `<button class="pay-btn sub" id="free-plan-btn">チームプランを申し込む</button>`}
+      </div>
+      <div id="pay-msg"></div>
+      <div class="pay-logout" id="pay-logout">ログアウト</div>
+      <div class="pay-logout" id="pay-contact">お問い合わせ</div>
+      ${legalLinksHtml()}
+      <div class="delete-account-link" id="delete-account-link">アカウントを削除</div>
+    </div></div>
+  `;
+  wireLegalLinks(app);
+  document.getElementById('pay-logout').onclick = () => appSignOut();
+  document.getElementById('pay-contact').onclick = () => openContactModal(profile, {});
+  document.getElementById('delete-account-link').onclick = () => openDeleteAccountModal(profile);
+  document.getElementById('free-archive-btn').onclick = () => renderCoachArchiveScreen(user, profile);
+  const planBtn = document.getElementById('free-plan-btn');
+  if (planBtn) planBtn.onclick = () => renderPaywall(user, profile);
+  const btn = document.getElementById('native-recheck-btn');
+  if (btn) {
+    btn.onclick = async () => {
+      const msg = document.getElementById('pay-msg');
+      msg.innerHTML = '';
+      btn.disabled = true;
+      btn.textContent = '確認中…';
+      try {
+        const coachSnaps = await getDocs(query(collection(db, 'users'), where('teamCode', '==', profile.teamCode), where('role', '==', 'coach')));
+        let teamActive = false;
+        let checkFailed = false;
+        for (const d of coachSnaps.docs) {
+          if (hasFreeAccess(d.data())) { teamActive = true; break; }
+          const result = await checkActiveSubscription(d.id);
+          if (result === true) { teamActive = true; break; }
+          if (result === null) checkFailed = true;
+        }
+        if (teamActive) { boot(user, profile); return; }
+        msg.innerHTML = checkFailed
+          ? `<div class="pay-msg err">通信環境の問題で確認できませんでした。電波の良い場所でもう一度お試しください。</div>`
+          : `<div class="pay-msg err">まだ有効なプランが確認できません。反映まで少し時間がかかることがあります。</div>`;
+      } catch (e) {
+        msg.innerHTML = `<div class="pay-msg err">確認できませんでした。もう一度お試しください。</div>`;
+      }
+      btn.disabled = false;
+      btn.textContent = RECHECK_LABEL;
+    };
+  }
+}
+
+// ★5b：無料期間が終わったコーチが、チームの選手の今までの記録を見るだけの画面
+async function renderCoachArchiveScreen(user, profile) {
+  app.innerHTML = `<div class="err-screen">読み込み中…</div>`;
+  const members = [];
+  try {
+    const snaps = await getDocs(query(collection(db, 'users'), where('teamCode', '==', profile.teamCode), where('role', '==', 'student')));
+    snaps.forEach(d => members.push({ uid: d.id, data: d.data() }));
+  } catch (e) { console.warn('[archive] 選手を読めませんでした', e); }
+  try {
+    const xs = await getDocs(query(collection(db, 'users'), where('extraTeamCodes', 'array-contains', profile.teamCode), where('role', '==', 'student')));
+    xs.forEach(d => { if (!members.some(m => m.uid === d.id)) members.push({ uid: d.id, data: d.data() }); });
+  } catch (e) {}
+  members.sort((a, b) => String(a.data.displayName || '').localeCompare(String(b.data.displayName || ''), 'ja'));
+  const t0 = todayParts();
+  const rState = { year: t0.y, month: t0.m, selected: dateKey(t0.y, t0.m, t0.d) };
+  app.innerHTML = `
+    <div class="head">
+      <div class="head-text">
+        <div class="head-eyebrow"><span class="brand-badge">Self+</span>${escapeHtml(profile.sport || '')}</div>
+        <div class="head-title">これまでの記録</div>
+        <div class="head-sub">見ることだけできます</div>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="removed-banner">
+        ${members.length ? `<select class="modal-select archive-select" id="archive-player">${members.map((m, i) => `<option value="${i}">${escapeHtml(m.data.displayName || '選手')}さん</option>`).join('')}</select>` : '<div class="removed-banner-text">このチームの選手が見つかりませんでした。</div>'}
+        <div class="removed-refresh-row"><button class="removed-refresh-btn" id="archive-back">← 戻る</button></div>
+      </div>
+      <div class="cal" id="removed-cal"></div>
+      <div id="removed-detail"></div>
+    </div>
+  `;
+  document.getElementById('archive-back').onclick = () => renderFreeEndedCoachScreen(user, profile);
+  if (!members.length) return;
+  const show = async () => {
+    const m = members[Number(document.getElementById('archive-player').value) || 0];
+    const rd = mountReadonlyDiary(m.uid, m.data, rState, { teamCodes: [profile.teamCode] });
+    await rd.renderCal();
+    await rd.renderDetail();
+  };
+  document.getElementById('archive-player').onchange = show;
+  await show();
 }
 
 // アプリ版：料金・購入ボタン・外部サイトへの案内を出さない「プランが有効になっていません」画面
@@ -2596,7 +2753,7 @@ function renderNativeNoPlanScreen(user, profile) {
       let teamActive = false;
       let checkFailed = false;
       for (const d of coachSnaps.docs) {
-        if (d.data().freeAccess === true) { teamActive = true; break; }
+        if (hasFreeAccess(d.data())) { teamActive = true; break; }
         const result = await checkActiveSubscription(d.id);
         if (result === true) { teamActive = true; break; }
         if (result === null) checkFailed = true;
@@ -3045,6 +3202,17 @@ async function boot(user, profile) {
     wireTeamSwitch();
   }
 
+  // ★5b：スポンサー特典の無料期間が、あと30日以下のとき（無料期間が付いている本人だけ）
+  function freeCardHtml() {
+    if (profile.freeAccess === true) return '';
+    const left = freeDaysLeft(profile);
+    if (left < 0 || left > 30 || !hasFreeAccess(profile)) return '';
+    const text = left === 0
+      ? `スポンサー特典の無料期間は、\n今日（${freeEndLabel(profile)}）までです。`
+      : `スポンサー特典の無料期間は、\nあと${left}日（${freeEndLabel(profile)}まで）です。`;
+    return `<div class="free-card">${escapeHtml(text)}</div>`;
+  }
+
   async function render() {
     const player = TEAM.find(r => r.uid === state.playerId);
     const showHome = !isCoach && state.view === 'home';
@@ -3062,6 +3230,7 @@ async function boot(user, profile) {
         </div>
       </div>
       <div class="wrap">
+        ${freeCardHtml()}
         ${isCoach ? `<input class="ptab-search" id="ptab-search" placeholder="選手を検索">` : ''}
         ${isCoach ? `<div class="ptabs" id="ptabs"></div>` : ''}
         ${showHome ? `<div class="dream-card" id="dream-card"><div class="goal-loading">読み込み中…</div></div>` : ''}
