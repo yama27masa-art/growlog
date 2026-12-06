@@ -526,6 +526,13 @@ input::placeholder, textarea::placeholder { color: var(--text-faint); }
 .group-search { margin-bottom: 8px; }
 .group-members { display: flex; flex-direction: column; max-height: 180px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .group-member-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; font-size: 13px; border-top: 1px solid var(--border); cursor: pointer; }
+.ar-on { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--navy); cursor: pointer; }
+.ar-time { width: auto; flex: 1; padding: 6px 8px; }
+.ar-days { display: flex; gap: 4px; }
+.ar-day { flex: 1; text-align: center; padding: 6px 0; border-radius: var(--radius-sm); border: 1px solid var(--border2); background: var(--surface2); font-size: 12px; font-weight: 700; color: var(--text2); cursor: pointer; }
+.ar-day.active { border-color: var(--navy); background: var(--navy); color: #fff; }
+.ar-day input { display: none; }
+.ar-warn { color: var(--rust); }
 .group-member-item:first-child { border-top: none; }
 .group-member-item input { width: auto; }
 
@@ -4143,11 +4150,114 @@ async function boot(user, profile) {
     }
     const coachKeyText = coachKey ? `${coachKey.slice(0, 5)}-${coachKey.slice(5)}` : '';
     if (!categories.groups) categories.groups = [];
+    // 書いてねの自動通知（kv：remindauto:{自分}）。決めた曜日・時刻に、サーバーが15分ごとに見て送る
+    const AR_KEY = `remindauto:${auth.currentUser.uid}`;
+    let autoRemind = { schedules: [] };
+    if (isCoach) {
+      try { const r = await kvGet(AR_KEY); if (r && r.value) autoRemind = JSON.parse(r.value) || autoRemind; } catch (e) {}
+      if (!Array.isArray(autoRemind.schedules)) autoRemind.schedules = [];
+      autoRemind.schedules.forEach(s => {
+        if (!Array.isArray(s.days)) s.days = [];
+        if (!s.target) s.target = { mode: 'all' };
+        if (!Array.isArray(s.target.uids)) s.target.uids = [];
+        if (!Array.isArray(s.target.categoryIds)) s.target.categoryIds = [];
+      });
+    }
 
     async function saveCategories() {
       await kvSet(`categories:${profile.teamCode}`, JSON.stringify(categories));
     }
     function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+    const AR_DAYS = ['日', '月', '火', '水', '木', '金', '土'];
+    const AR_MAX = 10;
+    const AR_TIMES = [];
+    for (let h = 0; h < 24; h++) for (let m = 0; m < 60; m += 15) AR_TIMES.push(`${pad(h)}:${pad(m)}`);
+    let arSaving = Promise.resolve(); // 続けて変えたときも、変えた順に保存する
+    function saveAutoRemind() {
+      const status = document.getElementById('auto-remind-status');
+      if (status) status.textContent = '保存中…';
+      const value = JSON.stringify({ schedules: autoRemind.schedules });
+      arSaving = arSaving.then(() => kvSet(AR_KEY, value)).then(() => {
+        const st = document.getElementById('auto-remind-status');
+        if (st) st.textContent = '保存しました';
+      }).catch(e => {
+        console.error('auto remind save failed', e);
+        const st = document.getElementById('auto-remind-status');
+        if (st) st.textContent = '保存に失敗しました';
+      });
+    }
+    function autoRemindWarn(s) {
+      if (!s.on) return '';
+      if (!s.days.length) return '曜日を選ぶと送られます';
+      if (s.target.mode === 'category' && !s.target.categoryIds.length) return 'カテゴリーを選ぶと送られます';
+      if (s.target.mode === 'pick' && !s.target.uids.length) return '選手を選ぶと送られます';
+      return '';
+    }
+    function renderAutoRemindHtml() {
+      if (!autoRemind.schedules.length) return '<div class="thread-empty">まだ予約がありません</div>';
+      const players = TEAM.filter(m => m.uid !== auth.currentUser.uid);
+      return autoRemind.schedules.map(s => `
+        <div class="group-block" data-ar="${s.id}">
+          <div class="group-head">
+            <label class="ar-on"><input type="checkbox" data-ar-on ${s.on ? 'checked' : ''}>${s.on ? 'オン' : 'オフ'}</label>
+            <select class="modal-select ar-time" data-ar-time>${AR_TIMES.map(t => `<option value="${t}" ${t === s.time ? 'selected' : ''}>${t}</option>`).join('')}</select>
+            <button class="group-del" data-ar-del>削除</button>
+          </div>
+          <div class="ar-days">${AR_DAYS.map((d, i) => `<label class="ar-day ${s.days.includes(i) ? 'active' : ''}"><input type="checkbox" data-ar-day="${i}" ${s.days.includes(i) ? 'checked' : ''}>${d}</label>`).join('')}</div>
+          <div class="send-target-opts" style="margin-top:8px;">
+            ${[['all', '全員'], ['category', 'カテゴリー'], ['pick', '選手を選ぶ']].map(([mode, label]) => `<button type="button" class="send-target-opt ${s.target.mode === mode ? 'active' : ''}" data-ar-mode="${mode}">${label}</button>`).join('')}
+          </div>
+          ${s.target.mode === 'category' ? `
+            <div class="send-target-list" style="margin-top:6px;">
+              ${categories.groups.map(g => `<label class="send-target-item"><input type="checkbox" data-ar-cat="${g.id}" ${s.target.categoryIds.includes(g.id) ? 'checked' : ''}> ${escapeHtml(g.name)}（${g.memberUids.length}人）</label>`).join('') || '<div class="thread-empty">まだカテゴリーがありません（上で作れます）</div>'}
+            </div>` : ''}
+          ${s.target.mode === 'pick' ? `
+            <div class="send-target-list" style="margin-top:6px;">
+              ${players.map(m => `<label class="send-target-item"><input type="checkbox" data-ar-uid="${m.uid}" ${s.target.uids.includes(m.uid) ? 'checked' : ''}> ${escapeHtml(m.name)}</label>`).join('') || '<div class="thread-empty">選手がいません</div>'}
+            </div>` : ''}
+          <div class="auth-hint ar-warn" data-ar-warn>${autoRemindWarn(s)}</div>
+        </div>
+      `).join('');
+    }
+    function renderAutoRemind() {
+      const list = document.getElementById('auto-remind-list');
+      if (!list) return;
+      list.innerHTML = renderAutoRemindHtml();
+      const addBtn = document.getElementById('auto-remind-add');
+      if (addBtn) addBtn.style.display = autoRemind.schedules.length >= AR_MAX ? 'none' : '';
+      list.querySelectorAll('[data-ar]').forEach(block => {
+        const s = autoRemind.schedules.find(x => x.id === block.dataset.ar);
+        if (!s) return;
+        const updateWarn = () => { const w = block.querySelector('[data-ar-warn]'); if (w) w.textContent = autoRemindWarn(s); };
+        const toggleIn = (arr, v, on) => on ? (arr.includes(v) ? arr : [...arr, v]) : arr.filter(x => x !== v);
+        block.querySelector('[data-ar-on]').onchange = (ev) => { s.on = ev.target.checked; renderAutoRemind(); saveAutoRemind(); };
+        block.querySelector('[data-ar-time]').onchange = (ev) => { s.time = ev.target.value; saveAutoRemind(); };
+        block.querySelector('[data-ar-del]').onclick = () => {
+          if (!confirm('この予約を削除しますか？')) return;
+          autoRemind.schedules = autoRemind.schedules.filter(x => x !== s);
+          renderAutoRemind();
+          saveAutoRemind();
+        };
+        block.querySelectorAll('[data-ar-day]').forEach(cb => {
+          cb.onchange = () => {
+            s.days = toggleIn(s.days, Number(cb.dataset.arDay), cb.checked).sort((a, b) => a - b);
+            cb.parentElement.classList.toggle('active', cb.checked);
+            updateWarn();
+            saveAutoRemind();
+          };
+        });
+        block.querySelectorAll('[data-ar-mode]').forEach(btn => {
+          btn.onclick = () => { s.target.mode = btn.dataset.arMode; renderAutoRemind(); saveAutoRemind(); };
+        });
+        block.querySelectorAll('[data-ar-cat]').forEach(cb => {
+          cb.onchange = () => { s.target.categoryIds = toggleIn(s.target.categoryIds, cb.dataset.arCat, cb.checked); updateWarn(); saveAutoRemind(); };
+        });
+        block.querySelectorAll('[data-ar-uid]').forEach(cb => {
+          cb.onchange = () => { s.target.uids = toggleIn(s.target.uids, cb.dataset.arUid, cb.checked); updateWarn(); saveAutoRemind(); };
+        });
+      });
+    }
 
     function renderGroupsHtml() {
       if (!categories.groups.length) return '<div class="thread-empty">まだカテゴリーがありません</div>';
@@ -4258,6 +4368,15 @@ async function boot(user, profile) {
             <div class="menu-send-row" style="margin-top:10px;">
               <input class="modal-select" id="new-group-name" placeholder="新しいカテゴリー名（例：A、投手、1年生）">
               <button class="menu-send-btn" id="add-group-btn">追加</button>
+            </div>
+          </div>
+          <div class="modal-field">
+            <div class="modal-label">書いてねの自動通知</div>
+            <div class="auth-hint" style="margin-bottom:8px;">決めた曜日・時刻に、「書いてね」の通知を自動で送ります（1日1回）。時刻は15分ごとに選べます。届くまで数分かかることがあります。チームのプランが止まっているあいだは送られません。</div>
+            <div id="auto-remind-list"></div>
+            <div class="menu-send-row" style="margin-top:6px;">
+              <button class="menu-send-btn" id="auto-remind-add">＋ 予約を追加</button>
+              <span class="menu-send-status" id="auto-remind-status"></span>
             </div>
           </div>
           <div class="modal-field">
@@ -4520,6 +4639,16 @@ async function boot(user, profile) {
           });
         };
       });
+      const arAddBtn = document.getElementById('auto-remind-add');
+      if (arAddBtn) {
+        arAddBtn.onclick = () => {
+          if (autoRemind.schedules.length >= AR_MAX) return;
+          autoRemind.schedules.push({ id: newId(), on: true, time: '19:00', days: [0, 1, 2, 3, 4, 5, 6], target: { mode: 'all', uids: [], categoryIds: [] } });
+          renderAutoRemind();
+          saveAutoRemind();
+        };
+        renderAutoRemind();
+      }
       const removeSearch = document.getElementById('remove-student-search');
       if (removeSearch) {
         removeSearch.oninput = () => {
