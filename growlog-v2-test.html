@@ -258,7 +258,7 @@ textarea:focus { outline: none; border-color: var(--navy); background: var(--sur
 .man-track { flex: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .man-track::-webkit-scrollbar { display: none; }
 .man-page { flex: 0 0 100%; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; padding: 6px 20px 0; box-sizing: border-box; min-height: 0; }
-.man-shot { position: relative; height: min(56vh, 520px); aspect-ratio: 9 / 19.5; border-radius: 18px; overflow: hidden; border: 2px solid #3A3A3A; background: #1E1E1E; flex-shrink: 0; }
+.man-shot { position: relative; height: min(56vh, 520px); aspect-ratio: 600 / 1216; border-radius: 18px; overflow: hidden; border: 2px solid #3A3A3A; background: #1E1E1E; flex-shrink: 0; }
 .man-shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
 .man-shot-ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12px; color: #6B7280; padding: 12px; }
 .man-mark { position: absolute; transform: translate(-50%, -50%); pointer-events: none; }
@@ -268,6 +268,8 @@ textarea:focus { outline: none; border-color: var(--navy); background: var(--sur
 .man-label.up { bottom: calc(100% + 10px); } .man-label.down { top: calc(100% + 10px); }
 .man-label.up::after, .man-label.down::after { content: ''; position: absolute; left: 50%; transform: translateX(-50%); border: 7px solid transparent; }
 .man-label.up::after { top: 100%; border-top-color: #E8804A; } .man-label.down::after { bottom: 100%; border-bottom-color: #E8804A; }
+.man-label.l { left: 0; transform: none; } .man-label.r { left: auto; right: 0; transform: none; }
+.man-label.l::after { left: 16px; transform: none; } .man-label.r::after { left: auto; right: 16px; transform: none; }
 @keyframes manPulse { 0%,100% { box-shadow: 0 0 0 3px rgba(232,128,74,0.25); } 50% { box-shadow: 0 0 0 9px rgba(232,128,74,0.08); } }
 .man-text { width: 100%; max-width: 420px; margin-top: 14px; }
 .man-step { font-size: 12px; font-weight: 900; color: #E8804A; letter-spacing: 0.05em; }
@@ -3271,29 +3273,32 @@ async function boot(user, profile) {
   function manualPages() {
     const pages = [
       { big: '📘', title: 'Self+ の使い方', text: '毎日の記録のつけ方を、じゅんばんに説明するよ。\n左右にスワイプしてめくってね。' },
-      { img: 'home', title: '叶えたい目標を書こう', text: '叶えたい目標を書いておこう。\nアプリを開くたびに、毎日目に入るよ。', marks: [{ t: 'circle', x: 50, y: 24, w: 90, h: 12, label: 'ここに書く', pos: 'down' }] },
-      { img: 'calendar', title: '試合の日を登録しよう', text: 'カレンダーの日付を長押しすると、試合の日に⭐がつくよ。', marks: [{ t: 'tap', x: 58, y: 52, label: '長押し', pos: 'up' }] },
-      { img: 'matches', title: '試合名を書こう', text: '試合名を書いておくと、「〇月の試合」にならんで見られるよ。', marks: [{ t: 'circle', x: 50, y: 70, w: 90, h: 14, label: '〇月の試合', pos: 'up' }] },
-      { img: 'question', title: 'アスリートに質問しよう', text: 'プロのアスリートに質問ができるよ。\nアスリート交流チャンネルのアスリートの方々が答えてくれるよ。', marks: [{ t: 'tap', x: 50, y: 80, label: 'ここをタップ', pos: 'up' }] },
-      { img: 'question-form', title: '聞きたいことを書いて送ろう', text: '聞いてみたいことを書いて、「送信する」を押そう。', marks: [{ t: 'tap', x: 70, y: 78, label: '送信する', pos: 'up' }] },
-      { img: 'calendar', title: '日付をタップして、毎日の記録へ', text: 'カレンダーの日付をタップすると、その日の記録のページに入れるよ。', marks: [{ t: 'tap', x: 44, y: 52, label: 'タップ', pos: 'up' }] },
-      { img: 'month-goal', title: '月間目標を書こう', text: '今月がんばることを書こう。', marks: [{ t: 'circle', x: 50, y: 30, w: 90, h: 12, label: '月間目標', pos: 'down' }] },
-      { img: 'tasks', title: '「そのためにやること」を作ろう', text: '月間目標のために、毎日やることをリストにしよう。\n🤖 AIで自動で作ることもできるよ。', marks: [{ t: 'circle', x: 50, y: 55, w: 90, h: 20, label: 'やることリスト', pos: 'up' }, { t: 'tap', x: 74, y: 40, label: 'AIで作る', pos: 'up' }] },
-      { img: 'tasks-check', title: 'やったらチェックして消そう', text: 'やったことには、チェックを入れて消していこう。\n忘れずにね！', marks: [{ t: 'tap', x: 12, y: 50, label: 'チェック', pos: 'down' }] },
-      { img: 'record', title: '今日のことを書こう', text: 'コンディション（今日の調子）、メニュー（やった練習）、よかった点、改善点を書こう。\n書くのを止めると、自動で保存されるよ。', marks: [{ t: 'circle', x: 50, y: 50, w: 92, h: 60, label: 'ここに書く', pos: 'up' }] },
-      { img: 'media', title: '動画・写真をのせよう', text: '練習の動画や写真をのせておくと、あとで見くらべられるよ。', marks: [{ t: 'tap', x: 50, y: 60, label: 'タップして選ぶ', pos: 'up' }] },
-      { img: 'submit', title: '書けたら「登録」！', text: '最後に「登録」を押そう。', marks: [{ t: 'tap', x: 50, y: 60, label: '登録', pos: 'up' }] },
+      { img: 'launcher', title: '「日記を記入」から入ろう', text: 'アプリを開いたら、「日記を記入」をタップしよう。', marks: [{ t: 'circle', x: 29.9, y: 52.7, w: 33, h: 16, label: 'ここをタップ', pos: 'up' }] },
+      { img: 'home', title: '叶える目標を書こう', text: '叶えたい目標を書いておこう。\nアプリを開くたびに、毎日目に入るよ。', marks: [{ t: 'circle', x: 50, y: 23.2, w: 82, h: 6.5, label: 'ここに書く', pos: 'down' }] },
+      { img: 'home', title: '試合の日を登録しよう', text: 'カレンダーの日付を長押しすると、試合の日に⭐がつくよ。', marks: [{ t: 'tap', x: 73.6, y: 59.9, label: '長押し', pos: 'up' }] },
+      { img: 'matches', title: '試合名を書こう', text: '試合名を書いておくと、「〇月の試合」にならんで見られるよ。', marks: [{ t: 'circle', x: 50, y: 74.3, w: 88, h: 15, label: '試合名を書く', pos: 'up' }] },
+      { img: 'launcher', title: 'アスリートに質問しよう', text: 'プロのアスリートに質問ができるよ。\nアスリート交流チャンネルのアスリートの方々が答えてくれるよ。', marks: [{ t: 'circle', x: 70.1, y: 52.7, w: 33, h: 16, label: 'ここをタップ', pos: 'up' }] },
+      { img: 'question-form', title: '聞きたいことを書いて送ろう', text: '聞いてみたいことを書いて、「送信する」を押そう。', marks: [{ t: 'circle', x: 50, y: 82.9, w: 92, h: 13, label: '聞きたいことを書く', pos: 'up' }, { t: 'tap', x: 73.3, y: 94.4 }] },
+      { img: 'home', title: '日付をタップして、毎日の記録へ', text: 'カレンダーの日付をタップすると、その日の記録のページに入れるよ。', marks: [{ t: 'tap', x: 26.3, y: 60.3, label: 'タップ', pos: 'up' }] },
+      { img: 'tasks', title: '月間目標を書こう', text: '今月がんばることを書こう。', marks: [{ t: 'circle', x: 50, y: 29.7, w: 82, h: 6.5, label: 'ここに書く', pos: 'down' }] },
+      { img: 'tasks', title: '「そのためにやること」を作ろう', text: '月間目標のために、毎日やることをリストにしよう。\n🤖 AIで自動で作ることもできるよ。', marks: [{ t: 'tap', x: 70, y: 35, label: 'AIで作る', pos: 'up' }, { t: 'circle', x: 50, y: 47.6, w: 84, h: 21, label: 'やることリスト', pos: 'down' }] },
+      { img: 'tasks-check', title: 'やったらチェックして消そう', text: 'やったことには、チェックを入れて消していこう。\n忘れずにね！', marks: [{ t: 'tap', x: 14, y: 39.9, label: 'チェック', pos: 'down', al: 'l' }] },
+      { img: 'record', title: '今日のことを書こう', text: 'コンディション（今日の調子）をえらんで、メニュー（やった練習）を書こう。\n書くのを止めると、自動で保存されるよ。', marks: [{ t: 'circle', x: 50, y: 34.8, w: 88, h: 56, label: '今日の調子', pos: 'up' }, { t: 'circle', x: 50, y: 73.6, w: 82, h: 11, label: 'やった練習', pos: 'down' }] },
+      { img: 'submit', title: 'よかった点・改善点を書いて「登録」！', text: 'よかったこと、次に直したいことを書いたら、最後に「登録」を押そう。', marks: [{ t: 'circle', x: 50, y: 43, w: 82, h: 7, label: '登録', pos: 'down' }] },
+      { img: 'media', title: '動画・写真をのせよう', text: '練習の動画や写真をのせておくと、あとで見くらべられるよ。', marks: [{ t: 'circle', x: 50, y: 86.2, w: 82, h: 16.5, label: 'タップして選ぶ', pos: 'up' }] },
     ];
     if (IS_SOLO) {
-      pages.push({ img: 'memo', title: 'メモを書こう', text: '「明日はこうしたい」「次の試合で意識したいこと」など、自由に書けるよ。\n書くのを止めると、自動で保存されるよ。', marks: [{ t: 'circle', x: 50, y: 50, w: 92, h: 18, label: 'メモ', pos: 'up' }] });
+      pages.push({ img: 'memo', title: 'メモを書こう', text: '「明日はこうしたい」「次の試合で意識したいこと」など、自由に書けるよ。\n書くのを止めると、自動で保存されるよ。', marks: [] });
     } else {
-      pages.push({ img: 'coach', title: 'コーチとやりとりしよう', text: 'コーチからのコメントがとどくよ。\nメッセージで、コーチと話すこともできるよ。\n🔔 ベルを押すと、新しいお知らせが見られるよ。', marks: [{ t: 'circle', x: 50, y: 35, w: 92, h: 14, label: 'コーチコメント', pos: 'down' }, { t: 'circle', x: 50, y: 75, w: 92, h: 22, label: 'メッセージ', pos: 'up' }] });
+      pages.push({ img: 'coach', title: 'コーチコメントを見よう', text: 'コーチからのコメントが、ここにとどくよ。', marks: [{ t: 'circle', x: 50, y: 43.2, w: 82, h: 13, label: 'コーチコメント', pos: 'up' }] });
+      pages.push({ img: 'messages', title: 'コーチとメッセージで話そう', text: '書いて「送信」を押すと、コーチにとどくよ。', marks: [{ t: 'circle', x: 50, y: 50.5, w: 84, h: 52, label: 'メッセージ', pos: 'up' }, { t: 'tap', x: 81.8, y: 87.8, label: '送信', pos: 'up', al: 'r' }] });
+      pages.push({ img: 'home', title: '🔔 ベルでお知らせを見よう', text: 'コーチからのメッセージやコメントがとどくと、ベルに数字が出るよ。\n押すと、新しいお知らせが見られるよ。', marks: [{ t: 'tap', x: 87.3, y: 6.4, label: 'お知らせ', pos: 'down', al: 'r' }] });
     }
     pages.push({ big: '🔥', title: 'さあ、はじめよう！', text: 'わからなくなったら、いつでも右上の「？」を押してね。', end: true });
     return pages;
   }
   function manualMarkHtml(m) {
-    const label = m.label ? `<span class="man-label ${m.pos === 'down' ? 'down' : 'up'}">${escapeHtml(m.label)}</span>` : '';
+    const label = m.label ? `<span class="man-label ${m.pos === 'down' ? 'down' : 'up'} ${m.al || ''}">${escapeHtml(m.label)}</span>` : '';
     if (m.t === 'circle') return `<div class="man-mark man-circle" style="left:${m.x}%;top:${m.y}%;width:${m.w}%;height:${m.h}%;">${label}</div>`;
     return `<div class="man-mark man-tap" style="left:${m.x}%;top:${m.y}%;">${label}</div>`;
   }
@@ -3310,7 +3315,7 @@ async function boot(user, profile) {
       <div class="man-top"><span class="man-top-title">使い方</span><button type="button" class="man-close" id="man-close">とじる ✕</button></div>
       <div class="man-track" id="man-track">${pages.map(pg => {
         const no = pg.big ? '' : `${++stepNo} / ${steps}`;
-        const shot = pg.big ? `<div class="man-big">${pg.big}</div>` : `<div class="man-shot"><div class="man-shot-ph">（ここに画面の写真が入ります）</div><img src="manual/${pg.img}.jpg" alt="" loading="lazy" onerror="this.remove()">${(pg.marks || []).map(manualMarkHtml).join('')}</div>`;
+        const shot = pg.big ? `<div class="man-big">${pg.big}</div>` : `<div class="man-shot"><div class="man-shot-ph">（ここに画面の写真が入ります）</div><img src="manual/${pg.img}.jpg" alt="" loading="lazy" onload="if(this.previousElementSibling)this.previousElementSibling.remove()" onerror="this.remove()">${(pg.marks || []).map(manualMarkHtml).join('')}</div>`;
         return `<section class="man-page">${shot}<div class="man-text">${no ? `<div class="man-step">${no}</div>` : ''}<div class="man-h">${escapeHtml(pg.title)}</div><div class="man-p">${escapeHtml(pg.text)}</div></div></section>`;
       }).join('')}</div>
       <div class="man-bottom"><button type="button" class="man-nav" id="man-prev">← もどる</button><div class="man-dots" id="man-dots">${pages.map(() => '<span class="man-dot"></span>').join('')}</div><button type="button" class="man-nav next" id="man-next">つぎへ →</button></div>`;
