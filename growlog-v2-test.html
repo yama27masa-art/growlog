@@ -251,7 +251,7 @@ textarea:focus { outline: none; border-color: var(--navy); background: var(--sur
 .sess-time-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
 .sess-time { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--border2); border-radius: 10px; background: var(--surface2); color: var(--text); font-size: 18px; font-weight: 700; font-family: inherit; font-variant-numeric: tabular-nums; text-align: center; cursor: pointer; }
 .sess-time.empty { color: var(--text-faint); font-weight: 500; }
-.tw-ov { position: fixed; inset: 0; z-index: 3100; background: rgba(0,0,0,0); display: flex; align-items: flex-end; transition: background .2s; }
+.tw-ov { position: fixed; inset: 0; z-index: 3100; overscroll-behavior: contain; touch-action: none; background: rgba(0,0,0,0); display: flex; align-items: flex-end; transition: background .2s; }
 .tw-ov.show { background: rgba(0,0,0,0.5); }
 .tw-sheet { width: 100%; max-width: 520px; margin: 0 auto; background: #1C1C1E; color: #fff; border-radius: 26px 26px 0 0; padding: 16px 18px calc(22px + env(safe-area-inset-bottom)); transform: translateY(100%); transition: transform .22s ease; }
 .tw-ov.show .tw-sheet { transform: none; }
@@ -261,8 +261,9 @@ textarea:focus { outline: none; border-color: var(--navy); background: var(--sur
 .tw-ok { background: #F39237; border-color: #F39237; font-size: 22px; font-weight: 900; }
 .tw-body { position: relative; display: flex; justify-content: center; gap: 28px; height: 220px; margin: 14px 0 6px; }
 .tw-bar { position: absolute; left: 0; right: 0; top: 88px; height: 44px; border-radius: 12px; background: #2C2C2E; pointer-events: none; }
-.tw-col { position: relative; width: 84px; height: 220px; overflow-y: auto; scroll-snap-type: y mandatory; padding: 88px 0; box-sizing: border-box; scrollbar-width: none; -webkit-overflow-scrolling: touch; -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); }
+.tw-col { position: relative; width: 84px; height: 220px; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; padding: 88px 0; box-sizing: border-box; scrollbar-width: none; -webkit-overflow-scrolling: touch; -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); }
 .tw-col::-webkit-scrollbar { display: none; }
+.tw-col { touch-action: pan-y; }
 .tw-item { height: 44px; line-height: 44px; text-align: center; font-size: 28px; font-variant-numeric: tabular-nums; scroll-snap-align: center; cursor: pointer; }
 .tw-clear { display: block; margin: 6px auto 0; background: none; border: none; color: #8E8E93; font-size: 13px; text-decoration: underline; font-family: inherit; cursor: pointer; }
 .sess-tilde { color: var(--text3); font-weight: 700; }
@@ -4358,6 +4359,13 @@ async function boot(user, profile) {
     </div>`;
     document.body.appendChild(ov);
     requestAnimationFrame(() => ov.classList.add('show'));
+    // ドラムを回している間、うしろの画面が動かないように止めておく
+    const lockY = window.scrollY;
+    const bodyStyle = document.body.style;
+    const prevBody = { position: bodyStyle.position, top: bodyStyle.top, left: bodyStyle.left, right: bodyStyle.right, overflow: bodyStyle.overflow };
+    Object.assign(bodyStyle, { position: 'fixed', top: `-${lockY}px`, left: '0', right: '0', overflow: 'hidden' });
+    ov.addEventListener('touchmove', ev => { if (!ev.target.closest('.tw-col')) ev.preventDefault(); }, { passive: false });
+    const unlock = () => { Object.assign(bodyStyle, prevBody); window.scrollTo(0, lockY); };
     const cols = [...ov.querySelectorAll('.tw-col')];
     const shade = (col) => {
       const c = col.scrollTop / ITEM;
@@ -4374,7 +4382,8 @@ async function boot(user, profile) {
     cols[0].scrollTop = h0 * ITEM;
     cols[1].scrollTop = Math.min(11, Math.round(m0 / 5)) * ITEM;
     cols.forEach(shade);
-    const close = () => { ov.classList.remove('show'); setTimeout(() => ov.remove(), 200); };
+    let closed = false;
+    const close = () => { if (closed) return; closed = true; unlock(); ov.classList.remove('show'); setTimeout(() => ov.remove(), 200); };
     ov.addEventListener('click', ev => { if (ev.target === ov) close(); });
     ov.querySelector('.tw-x').onclick = close;
     ov.querySelector('.tw-ok').onclick = () => {
