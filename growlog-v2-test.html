@@ -139,7 +139,8 @@ body { margin: 0; background: var(--page-bg); color: var(--text); font-family: v
 .avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: var(--border); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--text2); vertical-align: middle; overflow: hidden; }
 .head-title { display: flex; align-items: center; min-width: 0; }
 .head-title .avatar { width: 44px; height: 44px; margin-right: 10px; font-size: 16px; border: 2px solid rgba(255,255,255,0.35); }
-.head-title .head-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.head-title .head-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.head-title .head-name.wrap2 { white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.25; }
 .head { padding-bottom: 10px; }
 .head-eyebrow { margin-bottom: 6px; }
 .match-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
@@ -247,6 +248,41 @@ textarea:focus { outline: none; border-color: var(--navy); background: var(--sur
 .tri-opt.active { border-color: var(--navy); background: var(--navy-light); }
 .tri-opt.active .tri-opt-text { color: var(--navy); font-weight: 700; }
 .coach-comment { margin-top: 8px; }
+/* ===== 使い方マニュアル（選手） ===== */
+.head-help-btn { width: 44px; }
+.head-help-q { font-size: 26px; font-weight: 900; color: var(--navy); line-height: 1; }
+.man-ov { position: fixed; inset: 0; z-index: 3000; background: #121212; color: #fff; display: flex; flex-direction: column; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.man-top { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 4px; }
+.man-top-title { font-size: 13px; font-weight: 700; color: #A0AEC0; }
+.man-close { background: none; border: 1px solid #3A3A3A; color: #fff; border-radius: 16px; padding: 6px 14px; font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer; }
+.man-track { flex: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.man-track::-webkit-scrollbar { display: none; }
+.man-page { flex: 0 0 100%; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; padding: 6px 20px 0; box-sizing: border-box; min-height: 0; }
+.man-shot { position: relative; height: min(56vh, 520px); aspect-ratio: 9 / 19.5; border-radius: 18px; overflow: hidden; border: 2px solid #3A3A3A; background: #1E1E1E; flex-shrink: 0; }
+.man-shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.man-shot-ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12px; color: #6B7280; padding: 12px; }
+.man-mark { position: absolute; transform: translate(-50%, -50%); pointer-events: none; }
+.man-circle { border: 3px solid #E8804A; border-radius: 14px; box-shadow: 0 0 0 4px rgba(232,128,74,0.25); animation: manPulse 1.6s ease-in-out infinite; }
+.man-tap { width: 44px; height: 44px; border-radius: 50%; background: rgba(232,128,74,0.35); border: 3px solid #E8804A; animation: manPulse 1.2s ease-in-out infinite; }
+.man-label { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; background: #E8804A; color: #121212; font-size: 13px; font-weight: 900; padding: 4px 10px; border-radius: 12px; }
+.man-label.up { bottom: calc(100% + 10px); } .man-label.down { top: calc(100% + 10px); }
+.man-label.up::after, .man-label.down::after { content: ''; position: absolute; left: 50%; transform: translateX(-50%); border: 7px solid transparent; }
+.man-label.up::after { top: 100%; border-top-color: #E8804A; } .man-label.down::after { bottom: 100%; border-bottom-color: #E8804A; }
+@keyframes manPulse { 0%,100% { box-shadow: 0 0 0 3px rgba(232,128,74,0.25); } 50% { box-shadow: 0 0 0 9px rgba(232,128,74,0.08); } }
+.man-text { width: 100%; max-width: 420px; margin-top: 14px; }
+.man-step { font-size: 12px; font-weight: 900; color: #E8804A; letter-spacing: 0.05em; }
+.man-h { font-size: 19px; font-weight: 900; margin: 2px 0 6px; line-height: 1.35; }
+.man-p { font-size: 14.5px; line-height: 1.75; color: #D7DCE3; white-space: pre-wrap; }
+.man-big { font-size: 64px; margin-top: 12vh; }
+.man-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px 14px; }
+.man-dots { display: flex; gap: 4px; justify-content: center; flex: 1; min-width: 0; }
+.man-dot { width: 5px; height: 5px; border-radius: 50%; background: #3A3A3A; flex-shrink: 0; }
+.man-dot.on { background: #E8804A; width: 12px; border-radius: 3px; }
+.man-nav { min-width: 76px; padding: 11px 12px; border-radius: 22px; font-size: 14px; font-weight: 900; font-family: inherit; cursor: pointer; border: 1px solid #3A3A3A; background: #1E1E1E; color: #fff; }
+.man-nav.next { background: #E8804A; border-color: #E8804A; color: #121212; }
+.man-nav[disabled] { visibility: hidden; }
+
+.solo-old-text { font-size: 13px; color: var(--text2); background: var(--surface2); border: 1px solid var(--border2); border-radius: 10px; padding: 8px 10px; white-space: pre-wrap; line-height: 1.6; }
 .coach-comment-label { font-size: 10.5px; font-weight: 700; color: var(--text2); margin-bottom: 4px; display: flex; align-items: center; gap: 5px; }
 .coach-comment textarea { background: var(--navy-light); border-color: var(--border2); min-height: 36px; font-size: 13px; }
 .coach-comment textarea[readonly] { background: var(--surface2); color: var(--text2); cursor: default; }
@@ -593,6 +629,13 @@ html[data-theme="dream-notebook"] .brand-logo { --brand-text: #F2F2F2; }
 .inbox-allread { display: block; margin: 0 0 10px auto; background: none; border: none; color: var(--text3); font-family: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
 .head-bell-img { width: 26px; height: 32px; display: block; margin: auto; }
 .head-cal-img { width: 30px; height: 30px; display: block; margin: auto; }
+@media (max-width: 380px) {
+  .head-btns { gap: 6px; }
+  .head-new-btn, .head-cal-btn { width: 50px; height: 50px; border-radius: 14px; }
+  .head-help-btn { width: 36px; }
+  .head-bell-img { width: 21px; height: 26px; } .head-cal-img { width: 25px; height: 25px; }
+  .head-title .avatar { width: 36px; height: 36px; margin-right: 8px; }
+}
 .launcher-main { flex: 1; width: 100%; max-width: 520px; display: flex; flex-direction: column; justify-content: center; gap: clamp(36px, 7vh, 64px); padding: 16px 0 8vh; }
 .launcher-main .quote-card { margin-top: 0; }
 .launcher-tiles-area { width: 100%; display: flex; justify-content: center; }
@@ -2709,7 +2752,7 @@ async function renderCoachArchiveScreen(user, profile) {
     </div>
     <div class="wrap">
       <div class="removed-banner">
-        ${members.length ? `<select class="modal-select archive-select" id="archive-player">${members.map((m, i) => `<option value="${i}">${escapeHtml(m.data.displayName || '選手')}さん</option>`).join('')}</select>` : '<div class="removed-banner-text">このチームの選手が見つかりませんでした。</div>'}
+        ${members.length ? `<select class="modal-select archive-select" id="archive-player">${members.map((m, i) => `<option value="${i}">${escapeHtml(m.data.displayName || '選手')}</option>`).join('')}</select>` : '<div class="removed-banner-text">このチームの選手が見つかりませんでした。</div>'}
         <div class="removed-refresh-row"><button class="removed-refresh-btn" id="archive-back">← 戻る</button></div>
       </div>
       <div class="cal" id="removed-cal"></div>
@@ -3008,6 +3051,8 @@ async function boot(user, profile) {
   // チームごとに分けるもの（メッセージ・コーチコメント・コーチの動画・見たよ・書いてね・既読）は、
   // 前のやりとりを移し終えた選手（teamDataSplit）だけ、チームごとの置き場所（tday など）を使う
   const MY_TEAMS = isCoach ? [profile.teamCode].filter(Boolean) : [profile.teamCode, ...(profile.extraTeamCodes || [])].filter(Boolean);
+  // 個人プランの選手（チームに入っていない）。コーチがいないので、ベル・コーチコメント・メッセージを出さず、代わりに「メモ」を出す
+  const IS_SOLO = !isCoach && !profile.teamCode;
   const SPLIT_BY_UID = { [user.uid]: !!profile.teamDataSplit };
   TEAM.forEach(m => { if (m.split) SPLIT_BY_UID[m.uid] = true; });
   const CUR_TEAM_KEY = `selfplus.curTeam.${user.uid}`;
@@ -3220,6 +3265,92 @@ async function boot(user, profile) {
     return `<div class="free-card">${escapeHtml(text)}</div>`;
   }
 
+  // ===== 使い方マニュアル（選手）=====
+  // 写真は manual フォルダ（growlog-v2.html と同じ場所）に置く。印の位置は写真の左上を0、右下を100とした％
+  // t: 'circle'（四角い丸で囲む。w・h は大きさの％）／'tap'（指で押すところ）。label の下向き=up（印の上に出す）、down（印の下に出す）
+  function manualPages() {
+    const pages = [
+      { big: '📘', title: 'Self+ の使い方', text: '毎日の記録のつけ方を、じゅんばんに説明するよ。\n左右にスワイプしてめくってね。' },
+      { img: 'home', title: '叶えたい目標を書こう', text: '叶えたい目標を書いておこう。\nアプリを開くたびに、毎日目に入るよ。', marks: [{ t: 'circle', x: 50, y: 24, w: 90, h: 12, label: 'ここに書く', pos: 'down' }] },
+      { img: 'calendar', title: '試合の日を登録しよう', text: 'カレンダーの日付を長押しすると、試合の日に⭐がつくよ。', marks: [{ t: 'tap', x: 58, y: 52, label: '長押し', pos: 'up' }] },
+      { img: 'matches', title: '試合名を書こう', text: '試合名を書いておくと、「〇月の試合」にならんで見られるよ。', marks: [{ t: 'circle', x: 50, y: 70, w: 90, h: 14, label: '〇月の試合', pos: 'up' }] },
+      { img: 'question', title: 'アスリートに質問しよう', text: 'プロのアスリートに質問ができるよ。\nアスリート交流チャンネルのアスリートの方々が答えてくれるよ。', marks: [{ t: 'tap', x: 50, y: 80, label: 'ここをタップ', pos: 'up' }] },
+      { img: 'question-form', title: '聞きたいことを書いて送ろう', text: '聞いてみたいことを書いて、「送信する」を押そう。', marks: [{ t: 'tap', x: 70, y: 78, label: '送信する', pos: 'up' }] },
+      { img: 'calendar', title: '日付をタップして、毎日の記録へ', text: 'カレンダーの日付をタップすると、その日の記録のページに入れるよ。', marks: [{ t: 'tap', x: 44, y: 52, label: 'タップ', pos: 'up' }] },
+      { img: 'month-goal', title: '月間目標を書こう', text: '今月がんばることを書こう。', marks: [{ t: 'circle', x: 50, y: 30, w: 90, h: 12, label: '月間目標', pos: 'down' }] },
+      { img: 'tasks', title: '「そのためにやること」を作ろう', text: '月間目標のために、毎日やることをリストにしよう。\n🤖 AIで自動で作ることもできるよ。', marks: [{ t: 'circle', x: 50, y: 55, w: 90, h: 20, label: 'やることリスト', pos: 'up' }, { t: 'tap', x: 74, y: 40, label: 'AIで作る', pos: 'up' }] },
+      { img: 'tasks-check', title: 'やったらチェックして消そう', text: 'やったことには、チェックを入れて消していこう。\n忘れずにね！', marks: [{ t: 'tap', x: 12, y: 50, label: 'チェック', pos: 'down' }] },
+      { img: 'record', title: '今日のことを書こう', text: 'コンディション（今日の調子）、メニュー（やった練習）、よかった点、改善点を書こう。\n書くのを止めると、自動で保存されるよ。', marks: [{ t: 'circle', x: 50, y: 50, w: 92, h: 60, label: 'ここに書く', pos: 'up' }] },
+      { img: 'media', title: '動画・写真をのせよう', text: '練習の動画や写真をのせておくと、あとで見くらべられるよ。', marks: [{ t: 'tap', x: 50, y: 60, label: 'タップして選ぶ', pos: 'up' }] },
+      { img: 'submit', title: '書けたら「登録」！', text: '最後に「登録」を押そう。', marks: [{ t: 'tap', x: 50, y: 60, label: '登録', pos: 'up' }] },
+    ];
+    if (IS_SOLO) {
+      pages.push({ img: 'memo', title: 'メモを書こう', text: '「明日はこうしたい」「次の試合で意識したいこと」など、自由に書けるよ。\n書くのを止めると、自動で保存されるよ。', marks: [{ t: 'circle', x: 50, y: 50, w: 92, h: 18, label: 'メモ', pos: 'up' }] });
+    } else {
+      pages.push({ img: 'coach', title: 'コーチとやりとりしよう', text: 'コーチからのコメントがとどくよ。\nメッセージで、コーチと話すこともできるよ。\n🔔 ベルを押すと、新しいお知らせが見られるよ。', marks: [{ t: 'circle', x: 50, y: 35, w: 92, h: 14, label: 'コーチコメント', pos: 'down' }, { t: 'circle', x: 50, y: 75, w: 92, h: 22, label: 'メッセージ', pos: 'up' }] });
+    }
+    pages.push({ big: '🔥', title: 'さあ、はじめよう！', text: 'わからなくなったら、いつでも右上の「？」を押してね。', end: true });
+    return pages;
+  }
+  function manualMarkHtml(m) {
+    const label = m.label ? `<span class="man-label ${m.pos === 'down' ? 'down' : 'up'}">${escapeHtml(m.label)}</span>` : '';
+    if (m.t === 'circle') return `<div class="man-mark man-circle" style="left:${m.x}%;top:${m.y}%;width:${m.w}%;height:${m.h}%;">${label}</div>`;
+    return `<div class="man-mark man-tap" style="left:${m.x}%;top:${m.y}%;">${label}</div>`;
+  }
+  const MANUAL_SEEN_KEY = `manualseen:${user.uid}`;
+  function openManual() {
+    const pages = manualPages();
+    const steps = pages.filter(pg => !pg.big).length;
+    let stepNo = 0;
+    const ov = document.createElement('div');
+    ov.className = 'man-ov';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-label', '使い方');
+    ov.innerHTML = `
+      <div class="man-top"><span class="man-top-title">使い方</span><button type="button" class="man-close" id="man-close">とじる ✕</button></div>
+      <div class="man-track" id="man-track">${pages.map(pg => {
+        const no = pg.big ? '' : `${++stepNo} / ${steps}`;
+        const shot = pg.big ? `<div class="man-big">${pg.big}</div>` : `<div class="man-shot"><div class="man-shot-ph">（ここに画面の写真が入ります）</div><img src="manual/${pg.img}.jpg" alt="" loading="lazy" onerror="this.remove()">${(pg.marks || []).map(manualMarkHtml).join('')}</div>`;
+        return `<section class="man-page">${shot}<div class="man-text">${no ? `<div class="man-step">${no}</div>` : ''}<div class="man-h">${escapeHtml(pg.title)}</div><div class="man-p">${escapeHtml(pg.text)}</div></div></section>`;
+      }).join('')}</div>
+      <div class="man-bottom"><button type="button" class="man-nav" id="man-prev">← もどる</button><div class="man-dots" id="man-dots">${pages.map(() => '<span class="man-dot"></span>').join('')}</div><button type="button" class="man-nav next" id="man-next">つぎへ →</button></div>`;
+    document.body.appendChild(ov);
+    const track = ov.querySelector('#man-track');
+    const prev = ov.querySelector('#man-prev'), next = ov.querySelector('#man-next');
+    const dots = [...ov.querySelectorAll('.man-dot')];
+    let cur = 0;
+    const update = () => {
+      cur = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+      dots.forEach((d, i) => d.classList.toggle('on', i === cur));
+      prev.disabled = cur === 0;
+      next.textContent = cur === pages.length - 1 ? 'はじめる！' : 'つぎへ →';
+    };
+    const go = (i) => track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' });
+    track.addEventListener('scroll', () => requestAnimationFrame(update));
+    const close = () => { ov.remove(); kvSet(MANUAL_SEEN_KEY, String(Date.now())).catch(() => {}); };
+    prev.onclick = () => go(Math.max(0, cur - 1));
+    next.onclick = () => { if (cur >= pages.length - 1) close(); else go(cur + 1); };
+    ov.querySelector('#man-close').onclick = close;
+    update();
+  }
+  // 初めての選手には、使い方を自動で1回だけ見せる（今までの選手も、この更新のあとに1回）
+  let manualChecked = false;
+  async function maybeAutoShowManual() {
+    if (isCoach || manualChecked) return;
+    manualChecked = true;
+    try { const r = await kvGet(MANUAL_SEEN_KEY); if (!r || !r.value) openManual(); } catch (e) {}
+  }
+  // 上の選手名：長い名前は文字を小さくして、切れずに全部見せる（22px → 最小14px。それでも入らなければ2行）
+  function fitHeadName() {
+    const el = document.querySelector('#head-title .head-name');
+    if (!el) return;
+    el.classList.remove('wrap2');
+    let size = 22;
+    el.style.fontSize = size + 'px';
+    while (size > 14 && el.scrollWidth > el.clientWidth + 1) { size -= 1; el.style.fontSize = size + 'px'; }
+    if (el.scrollWidth > el.clientWidth + 1) el.classList.add('wrap2');
+  }
+  window.addEventListener('resize', () => fitHeadName());
   async function render() {
     const player = TEAM.find(r => r.uid === state.playerId);
     const showHome = !isCoach && state.view === 'home';
@@ -3228,11 +3359,12 @@ async function boot(user, profile) {
       <div class="head">
         <div class="head-text">
           <div class="head-eyebrow"><span class="brand-badge" id="brand-to-top" role="button" aria-label="トップへ" style="cursor:pointer;">Self+</span>${escapeHtml(profile.sport || '')}</div>
-          <div class="head-title" id="head-title">${player ? avatarHtml(player.photo, player.name) + `<span class="head-name">${escapeHtml(player.name)}さん</span>` : ''}</div>
+          <div class="head-title" id="head-title">${player ? avatarHtml(player.photo, player.name) + `<span class="head-name">${escapeHtml(player.name)}${isCoach ? '' : 'さん'}</span>` : ''}</div>
           ${teamSwitchHtml()}
         </div>
         <div class="head-btns">
-          <button class="head-new-btn" id="head-new-btn" aria-label="新着"><img class="head-bell-img" src="${HEAD_BELL_ICON}" alt=""><span class="head-new-badge ${inboxUnreadCount() ? 'on' : ''}" id="head-new-badge">${inboxBadgeText()}</span></button>
+          ${!isCoach ? `<button class="head-new-btn head-help-btn" id="head-help-btn" aria-label="使い方"><span class="head-help-q">？</span></button>` : ''}
+          ${IS_SOLO ? '' : `<button class="head-new-btn" id="head-new-btn" aria-label="新着"><img class="head-bell-img" src="${HEAD_BELL_ICON}" alt=""><span class="head-new-badge ${inboxUnreadCount() ? 'on' : ''}" id="head-new-badge">${inboxBadgeText()}</span></button>`}
           ${showCalToggle ? `<button class="head-cal-btn" id="head-cal-btn" aria-label="カレンダーを開く"><img class="head-cal-img" src="${HEAD_CAL_ICON}" alt=""></button>` : ''}
         </div>
       </div>
@@ -3257,6 +3389,7 @@ async function boot(user, profile) {
         ${legalLinksHtml()}
       </div>
     `;
+    fitHeadName();
     document.getElementById('settings-link').onclick = () => openSettingsModal();
     document.getElementById('logout-link').onclick = () => appSignOut();
     const portalLinkEl = document.getElementById('portal-link');
@@ -3270,6 +3403,9 @@ async function boot(user, profile) {
     if (calBtn) calBtn.onclick = () => { state.calExpanded = !state.calExpanded; renderCalendar(); };
     const newBtn = document.getElementById('head-new-btn');
     if (newBtn) newBtn.onclick = () => openInbox();
+    const helpBtn = document.getElementById('head-help-btn');
+    if (helpBtn) helpBtn.onclick = () => openManual();
+    maybeAutoShowManual();
     const titleEl = document.getElementById('head-title');
     if (titleEl && !isCoach && state.view === 'detail') {
       titleEl.style.cursor = 'pointer';
@@ -3427,7 +3563,7 @@ async function boot(user, profile) {
         await flushGoalSave();
         state.playerId = btn.dataset.id;
         const titleEl = document.getElementById('head-title');
-        if (titleEl) { const pl = TEAM.find(r => r.uid === state.playerId); titleEl.innerHTML = avatarHtml(pl.photo, pl.name) + `<span class="head-name">${escapeHtml(pl.name)}さん</span>`; }
+        if (titleEl) { const pl = TEAM.find(r => r.uid === state.playerId); titleEl.innerHTML = avatarHtml(pl.photo, pl.name) + `<span class="head-name">${escapeHtml(pl.name)}</span>`; fitHeadName(); }
         renderTabs();
         state.calExpanded = false;
         await renderCalendar();
@@ -3919,6 +4055,7 @@ async function boot(user, profile) {
     if (data.gameGoodComment === undefined) data.gameGoodComment = '';
     if (data.gameIssueComment === undefined) data.gameIssueComment = '';
     if (data.playerUpdatedAt === undefined) data.playerUpdatedAt = null;
+    if (data.memo === undefined) data.memo = '';
     if (data.important === undefined) data.important = false;
     // コーチコメントは1つにまとめた。前の「よかった点」「改善点」のコメントは消さずに残し、
     // まだ1つのコメント（coachComment）がない日は、2つをつなげて見せる
@@ -4052,6 +4189,13 @@ async function boot(user, profile) {
       <div class="tri-opt ${value === o.v ? 'active' : ''}" data-group="${group}" data-value="${o.v}">
         <span class="tri-opt-icon">${o.icon}</span><span class="tri-opt-text">${o.label}</span>
       </div>`).join('')}</div>`;
+  }
+  // 個人プランの「メモ」。チームにいたころのコーチコメントが残っている日は、読むだけで下に見せる
+  function soloMemoHtml(e) {
+    const old = (e.coachComment || '').trim();
+    return `<div class="rec-block memo"><div class="card-label">📝 メモ${savedMarkHtml('f-memo')}</div>
+      <textarea id="f-memo" placeholder="明日はこうしたい、次の試合で意識したいこと など">${escapeHtml(e.memo || '')}</textarea>
+      ${old ? `<div class="coach-comment"><div class="coach-comment-label">💬 前のコーチコメント</div><div class="solo-old-text">${escapeHtml(old)}</div></div>` : ''}</div>`;
   }
   function coachCommentHtml(id, value) {
     const isCoach = state.role === 'coach';
@@ -4698,7 +4842,7 @@ async function boot(user, profile) {
             if (state.playerId === studentUid && TEAM.length) {
               state.playerId = TEAM[0].uid;
               const titleEl = document.getElementById('head-title');
-              if (titleEl) titleEl.textContent = TEAM[0].name + 'さん';
+              if (titleEl) { titleEl.innerHTML = avatarHtml(TEAM[0].photo, TEAM[0].name) + `<span class="head-name">${escapeHtml(TEAM[0].name)}</span>`; fitHeadName(); }
             }
             renderTabs();
           } catch (e) {
@@ -4742,7 +4886,8 @@ async function boot(user, profile) {
           <textarea id="f-good" placeholder="意識したことや、うまくいったこと">${escapeHtml(e.good)}</textarea></div>
         <div class="rec-block issue"><div class="card-label">△ 改善点${savedMarkHtml('f-issue')}</div>
           <textarea id="f-issue" placeholder="難しかったこと、次に直したいこと">${escapeHtml(e.issue)}</textarea>
-          ${coachCommentHtml('f-coach-comment', e.coachComment)}</div>
+          ${IS_SOLO ? '' : coachCommentHtml('f-coach-comment', e.coachComment)}</div>
+        ${IS_SOLO ? soloMemoHtml(e) : ''}
         ${isCoach ? `<div class="menu-send-row"><button class="submit-btn" id="menu-send-btn">登録</button><span class="menu-send-status" id="menu-send-status"></span></div>` : `
         <div class="submit-row">
           <button type="button" class="submit-btn ${e.submittedAt ? 'done' : ''}" id="submit-btn">${e.submittedAt ? '✓ 登録済み（もう一度登録する）' : '登録'}</button>
@@ -4775,6 +4920,9 @@ async function boot(user, profile) {
         <div class="video-err" id="v-err"></div>
         ${isCoach ? targetPickerHtml('video', state.videoTarget) : ''}
       </div>
+      ${IS_SOLO ? (e.thread.length ? `<div class="thread-card"><div class="thread-title">前のメッセージ</div>
+        <div class="thread">${e.thread.map(m => `<div class="msg"><div class="msg-meta">${escapeHtml(m.authorName || (m.author === 'coach' ? 'コーチ' : '自分'))} ・ ${escapeHtml(m.ts || '')}</div><div class="msg-bubble">${escapeHtml(m.text || '')}</div></div>`).join('')}</div>
+        <div class="thread-send-to">チームにいたころのやりとりです（読むだけ）</div></div>` : '') : `
       <div class="thread-card">
         <div class="thread-title">メッセージ</div>
         ${threadNoticeHtml(e)}
@@ -4786,7 +4934,7 @@ async function boot(user, profile) {
         </div>
         <div class="thread-input"><textarea id="t-input" aria-label="メッセージ"></textarea><button id="t-send">送信</button></div>
         <div class="thread-send-to">${formatSelectedLabel(state.selected)}の日記に送ります</div>
-      </div>
+      </div>`}
     `;
     document.getElementById('v-add').onclick = async () => {
       const title = document.getElementById('v-title').value.trim();
@@ -4942,14 +5090,15 @@ async function boot(user, profile) {
         });
       };
     });
-    ['f-menu', 'f-good', 'f-issue', 'f-coach-comment'].forEach(id => {
+    ['f-menu', 'f-good', 'f-issue', 'f-coach-comment', 'f-memo'].forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
       autosizeTextarea(el);
       if (el.readOnly) return;
       el.addEventListener('input', () => { autosizeTextarea(el); scheduleAutoSave(id); });
     });
-    document.getElementById('t-send').onclick = () => sendThread();
+    const tSendEl = document.getElementById('t-send');
+    if (tSendEl) tSendEl.onclick = () => sendThread();
     fillThreadHistory();
     document.querySelectorAll('[data-msg-del]').forEach(btn => {
       btn.onclick = () => {
@@ -5109,7 +5258,7 @@ async function boot(user, profile) {
     overlay.innerHTML = `
       <div class="team-sheet media-sheet" role="dialog" aria-label="これまでの動画・写真">
         <div class="team-sheet-grip"></div>
-        <div class="team-sheet-title">これまでの動画・写真${isCoach && player ? `（${escapeHtml(player.name)}さん）` : ''}</div>
+        <div class="team-sheet-title">これまでの動画・写真${isCoach && player ? `（${escapeHtml(player.name)}）` : ''}</div>
         <div class="media-scroll" id="media-scroll"><div class="media-empty" id="media-loading">読み込み中…</div></div>
       </div>`;
     document.body.appendChild(overlay);
@@ -5536,6 +5685,8 @@ async function boot(user, profile) {
     const gameIssueEl = document.getElementById('f-game-issue');
     if (gameGoodEl) state.entry.gameGood = gameGoodEl.value;
     if (gameIssueEl) state.entry.gameIssue = gameIssueEl.value;
+    const memoEl = document.getElementById('f-memo');
+    if (memoEl) state.entry.memo = memoEl.value;
     if (state.role === 'coach') {
       const commentEl = document.getElementById('f-coach-comment');
       if (commentEl) state.entry.coachComment = commentEl.value;
