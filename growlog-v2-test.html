@@ -249,7 +249,22 @@ textarea:focus { outline: none; border-color: var(--navy); background: var(--sur
 .tri-opt.active .tri-opt-text { color: var(--navy); font-weight: 700; }
 .coach-comment { margin-top: 8px; }
 .sess-time-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
-.sess-time { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--border2); border-radius: 10px; background: var(--surface2); color: var(--text); font-size: 16px; font-family: inherit; font-variant-numeric: tabular-nums; -webkit-appearance: none; appearance: none; text-align: center; }
+.sess-time { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--border2); border-radius: 10px; background: var(--surface2); color: var(--text); font-size: 18px; font-weight: 700; font-family: inherit; font-variant-numeric: tabular-nums; text-align: center; cursor: pointer; }
+.sess-time.empty { color: var(--text-faint); font-weight: 500; }
+.tw-ov { position: fixed; inset: 0; z-index: 3100; background: rgba(0,0,0,0); display: flex; align-items: flex-end; transition: background .2s; }
+.tw-ov.show { background: rgba(0,0,0,0.5); }
+.tw-sheet { width: 100%; max-width: 520px; margin: 0 auto; background: #1C1C1E; color: #fff; border-radius: 26px 26px 0 0; padding: 16px 18px calc(22px + env(safe-area-inset-bottom)); transform: translateY(100%); transition: transform .22s ease; }
+.tw-ov.show .tw-sheet { transform: none; }
+.tw-head { display: flex; align-items: center; justify-content: space-between; }
+.tw-title { font-size: 17px; font-weight: 800; }
+.tw-x, .tw-ok { width: 46px; height: 46px; border-radius: 50%; border: 1px solid #3A3A3C; background: #2C2C2E; color: #fff; font-size: 20px; font-family: inherit; cursor: pointer; }
+.tw-ok { background: #F39237; border-color: #F39237; font-size: 22px; font-weight: 900; }
+.tw-body { position: relative; display: flex; justify-content: center; gap: 28px; height: 220px; margin: 14px 0 6px; }
+.tw-bar { position: absolute; left: 0; right: 0; top: 88px; height: 44px; border-radius: 12px; background: #2C2C2E; pointer-events: none; }
+.tw-col { position: relative; width: 84px; height: 220px; overflow-y: auto; scroll-snap-type: y mandatory; padding: 88px 0; box-sizing: border-box; scrollbar-width: none; -webkit-overflow-scrolling: touch; -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); }
+.tw-col::-webkit-scrollbar { display: none; }
+.tw-item { height: 44px; line-height: 44px; text-align: center; font-size: 28px; font-variant-numeric: tabular-nums; scroll-snap-align: center; cursor: pointer; }
+.tw-clear { display: block; margin: 6px auto 0; background: none; border: none; color: #8E8E93; font-size: 13px; text-decoration: underline; font-family: inherit; cursor: pointer; }
 .sess-tilde { color: var(--text3); font-weight: 700; }
 .sess-no { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 10px; background: var(--navy-light); color: var(--navy); font-size: 11px; font-weight: 800; }
 .sess-menu-label { margin-top: 2px; }
@@ -4321,13 +4336,54 @@ async function boot(user, profile) {
       </div>`).join('')}</div>`;
   }
   // ★4：時間（5分おき）→ メニュー を1組にして、「＋」で最大4組まで増やせる
-  const SESSION_TIME_OPTS = (() => {
-    const list = [];
-    for (let k = 0; k < 288; k++) { const m = ((k + 60) % 288) * 5; list.push(`${pad(Math.floor(m / 60))}:${pad(m % 60)}`); } // 5:00から始めて、夜中の分は最後に
-    return list;
-  })();
+  // ★4：時間はボタン。押すと、iPhoneの目覚ましのようなドラム（時・分）が下から出る
   function sessionTimeSelectHtml(kind, i, value) {
-    return `<select class="sess-time" data-sess-${kind}="${i}" aria-label="${kind === 'start' ? '開始時間' : '終了時間'}"><option value="">--:--</option>${SESSION_TIME_OPTS.map(t => `<option value="${t}" ${t === value ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+    return `<button type="button" class="sess-time ${value ? '' : 'empty'}" data-sess-${kind}="${i}" data-value="${value || ''}" aria-label="${kind === 'start' ? '開始時間' : '終了時間'}">${value || '--:--'}</button>`;
+  }
+  function setSessTime(el, v) { el.dataset.value = v || ''; el.textContent = v || '--:--'; el.classList.toggle('empty', !v); }
+  function openTimeWheel(title, value, onDone) {
+    const ITEM = 44;
+    const hours = Array.from({ length: 24 }, (_, k) => k);
+    const mins = Array.from({ length: 12 }, (_, k) => k * 5);
+    const [h0, m0] = (value || '09:00').split(':').map(Number);
+    const ov = document.createElement('div');
+    ov.className = 'tw-ov';
+    ov.innerHTML = `<div class="tw-sheet" role="dialog" aria-label="${escapeAttr(title)}">
+      <div class="tw-head"><button type="button" class="tw-x" aria-label="やめる">✕</button><div class="tw-title">${escapeHtml(title)}</div><button type="button" class="tw-ok" aria-label="決定">✓</button></div>
+      <div class="tw-body"><div class="tw-bar"></div>
+        <div class="tw-col" data-col="h">${hours.map(v => `<div class="tw-item">${v}</div>`).join('')}</div>
+        <div class="tw-col" data-col="m">${mins.map(v => `<div class="tw-item">${pad(v)}</div>`).join('')}</div>
+      </div>
+      ${value ? '<button type="button" class="tw-clear">時間を消す</button>' : ''}
+    </div>`;
+    document.body.appendChild(ov);
+    requestAnimationFrame(() => ov.classList.add('show'));
+    const cols = [...ov.querySelectorAll('.tw-col')];
+    const shade = (col) => {
+      const c = col.scrollTop / ITEM;
+      [...col.children].forEach((it, k) => {
+        const d = Math.min(Math.abs(k - c), 3.5);
+        it.style.opacity = String(1 - d * 0.26);
+        it.style.transform = `scale(${1 - d * 0.06})`;
+      });
+    };
+    cols.forEach(col => {
+      col.addEventListener('scroll', () => requestAnimationFrame(() => shade(col)));
+      [...col.children].forEach((it, k) => { it.onclick = () => col.scrollTo({ top: k * ITEM, behavior: 'smooth' }); });
+    });
+    cols[0].scrollTop = h0 * ITEM;
+    cols[1].scrollTop = Math.min(11, Math.round(m0 / 5)) * ITEM;
+    cols.forEach(shade);
+    const close = () => { ov.classList.remove('show'); setTimeout(() => ov.remove(), 200); };
+    ov.addEventListener('click', ev => { if (ev.target === ov) close(); });
+    ov.querySelector('.tw-x').onclick = close;
+    ov.querySelector('.tw-ok').onclick = () => {
+      const h = Math.max(0, Math.min(23, Math.round(cols[0].scrollTop / ITEM)));
+      const m = Math.max(0, Math.min(11, Math.round(cols[1].scrollTop / ITEM))) * 5;
+      close(); onDone(`${pad(h)}:${pad(m)}`);
+    };
+    const clr = ov.querySelector('.tw-clear');
+    if (clr) clr.onclick = () => { close(); onDone(''); };
   }
   function sessionsEditHtml(e) {
     const list = e.sessions && e.sessions.length ? e.sessions : entrySessions(e);
@@ -4345,8 +4401,8 @@ async function boot(user, profile) {
   // 画面に入っている時間とメニューを、state.entry に入れる
   function syncSessionsFromDom() {
     const list = (state.entry.sessions || []).map(x => ({ ...x }));
-    document.querySelectorAll('[data-sess-start]').forEach(el => { const i = +el.dataset.sessStart; if (list[i]) list[i].start = el.value; });
-    document.querySelectorAll('[data-sess-end]').forEach(el => { const i = +el.dataset.sessEnd; if (list[i]) list[i].end = el.value; });
+    document.querySelectorAll('[data-sess-start]').forEach(el => { const i = +el.dataset.sessStart; if (list[i]) list[i].start = el.dataset.value || ''; });
+    document.querySelectorAll('[data-sess-end]').forEach(el => { const i = +el.dataset.sessEnd; if (list[i]) list[i].end = el.dataset.value || ''; });
     document.querySelectorAll('[data-sess-menu]').forEach(el => { const i = +el.dataset.sessMenu; if (list[i]) list[i].menu = el.value; });
     if (!list.length) return;
     state.entry.sessions = list;
@@ -4359,14 +4415,19 @@ async function boot(user, profile) {
   }
   function wireSessions() {
     document.querySelectorAll('[data-sess-start], [data-sess-end]').forEach(el => {
-      el.onchange = () => {
-        const i = el.dataset.sessStart !== undefined ? el.dataset.sessStart : el.dataset.sessEnd;
-        // 開始を選んで終了が空なら、2時間後を入れておく（あとで直せる）
-        if (el.dataset.sessStart !== undefined && el.value) {
-          const endEl = document.querySelector(`[data-sess-end="${i}"]`);
-          if (endEl && !endEl.value) endEl.value = timeAfter(el.value, 120);
-        }
-        scheduleAutoSave(`f-time-${i}`);
+      el.onclick = () => {
+        const isStart = el.dataset.sessStart !== undefined;
+        const i = isStart ? el.dataset.sessStart : el.dataset.sessEnd;
+        const startEl = document.querySelector(`[data-sess-start="${i}"]`);
+        const endEl = document.querySelector(`[data-sess-end="${i}"]`);
+        // 終了が空なら、開始の2時間後から選びはじめる
+        const initial = el.dataset.value || (!isStart && startEl.dataset.value ? timeAfter(startEl.dataset.value, 120) : '');
+        openTimeWheel(isStart ? '開始時間' : '終了時間', initial, (v) => {
+          setSessTime(el, v);
+          // 開始を選んで終了が空なら、2時間後を入れておく（あとで直せる）
+          if (isStart && v && endEl && !endEl.dataset.value) setSessTime(endEl, timeAfter(v, 120));
+          scheduleAutoSave(`f-time-${i}`);
+        });
       };
     });
     document.querySelectorAll('textarea[data-sess-menu]').forEach(el => {
