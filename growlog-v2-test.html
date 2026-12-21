@@ -248,6 +248,15 @@ textarea:focus { outline: none; border-color: var(--navy); background: var(--sur
 .tri-opt.active { border-color: var(--navy); background: var(--navy-light); }
 .tri-opt.active .tri-opt-text { color: var(--navy); font-weight: 700; }
 .coach-comment { margin-top: 8px; }
+.sess-time-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.sess-time { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--border2); border-radius: 10px; background: var(--surface2); color: var(--text); font-size: 16px; font-family: inherit; font-variant-numeric: tabular-nums; -webkit-appearance: none; appearance: none; text-align: center; }
+.sess-tilde { color: var(--text3); font-weight: 700; }
+.sess-no { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 10px; background: var(--navy-light); color: var(--navy); font-size: 11px; font-weight: 800; }
+.sess-menu-label { margin-top: 2px; }
+.sess-del { margin-left: auto; background: none; border: 1px solid var(--border2); color: var(--text3); border-radius: 12px; padding: 3px 10px; font-size: 11.5px; font-family: inherit; cursor: pointer; }
+.sess-add { display: block; width: 100%; margin-top: 12px; padding: 11px; border: 1px dashed var(--navy); border-radius: 10px; background: transparent; color: var(--navy); font-size: 13.5px; font-weight: 800; font-family: inherit; cursor: pointer; }
+.sess-add + .rec-block { margin-top: 18px; }
+.sess-ro-time { font-size: 12px; font-weight: 800; color: var(--navy); margin: 8px 0 4px; }
 /* ===== 使い方マニュアル（選手） ===== */
 .head-book-img { width: 32px; height: 32px; display: block; margin: auto; }
 .man-ov { position: fixed; inset: 0; z-index: 3000; background: #121212; color: #fff; display: flex; flex-direction: column; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
@@ -460,6 +469,10 @@ input::placeholder, textarea::placeholder { color: var(--text-faint); }
 .role-opt.active { border-color: var(--navy); background: var(--navy); color: #fff; }
 .auth-btn { width: 100%; margin-top: 18px; padding: 12px; border: none; border-radius: 10px; background: var(--navy); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; }
 .auth-forgot { text-align: center; margin-top: 12px; font-size: 12.5px; color: var(--text2); text-decoration: underline; cursor: pointer; }
+.mail-help { margin-top: 12px; border: 1px solid var(--border2); border-radius: 10px; padding: 8px 12px; background: var(--surface2); font-size: 12.5px; line-height: 1.7; color: var(--text2); }
+.mail-help summary { cursor: pointer; font-weight: 800; color: var(--text); }
+.mail-help ol { margin: 8px 0 2px; padding-left: 20px; }
+.mail-help li + li { margin-top: 4px; }
 .auth-mail-note { margin-top: 12px; font-size: 11.5px; line-height: 1.6; color: var(--text3); }
 .auth-msg { font-size: 12.5px; margin-top: 10px; padding: 8px 10px; border-radius: 8px; }
 .auth-msg.err { background: var(--rust-light); color: var(--rust); }
@@ -469,6 +482,10 @@ input::placeholder, textarea::placeholder { color: var(--text-faint); }
 .footer-links { display: flex; justify-content: space-between; flex-wrap: wrap; padding: 14px 0 6px; gap: 8px 4px; }
 .footer-links > * { flex: 0 0 auto; padding: 0; }
 .footer-links.footer-links-2 { justify-content: center; gap: 8px 32px; }
+.btn-spin { display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px; border: 2px solid rgba(255,255,255,0.35); border-top-color: #fff; border-radius: 50%; animation: btnSpin .8s linear infinite; }
+.btn-spin.big { width: 28px; height: 28px; margin: 0; border-width: 3px; border-color: var(--border2); border-top-color: var(--navy); }
+@keyframes btnSpin { to { transform: rotate(360deg); } }
+.auth-btn[disabled] { opacity: 0.75; cursor: default; }
 .err-screen { display: flex; align-items: center; justify-content: center; min-height: 60vh; padding: 30px; text-align: center; color: var(--text2); font-size: 14px; }
 /* ── paywall ── */
 .pay-wrap { min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 50px 16px; background: var(--bg); }
@@ -1413,6 +1430,23 @@ const ID_PATTERN = /^[a-z0-9_]{4,20}$/;
 function idToEmail(id) { return `${id.toLowerCase()}@${ID_EMAIL_DOMAIN}`; }
 function isIdEmail(email) { return (email || '').toLowerCase().endsWith('@' + ID_EMAIL_DOMAIN); }
 function toLoginEmail(input) { const v = (input || '').trim(); return v.includes('@') ? v : idToEmail(v); }
+// ★7：ボタンを押したら「処理中…」にして、終わるまで押せなくする（二重登録を防ぐ）
+let authBusy = false;
+function authBtnLabel() { return authMode === 'signup' ? '仮登録する' : 'ログイン'; }
+function setAuthBusy(on) {
+  authBusy = on;
+  const btn = document.getElementById('a-submit');
+  if (!btn) return;
+  btn.disabled = on;
+  btn.innerHTML = on ? '<span class="btn-spin"></span>処理中…' : authBtnLabel();
+}
+// ★7：登録の途中でプロフィールの保存が止まったときのために、この端末に登録内容を覚えておく（次のログインで作り直す）
+const PENDING_PROFILE_KEY = 'selfplus.pendingProfile';
+function savePendingProfile(uid, data, coachMode) { try { localStorage.setItem(PENDING_PROFILE_KEY, JSON.stringify({ uid, data, coachMode: coachMode || null, at: Date.now() })); } catch (e) {} }
+function loadPendingProfile(uid) {
+  try { const v = JSON.parse(localStorage.getItem(PENDING_PROFILE_KEY) || 'null'); return v && v.uid === uid && v.data && Date.now() - v.at < 30 * 86400000 ? v : null; } catch (e) { return null; }
+}
+function clearPendingProfile() { try { localStorage.removeItem(PENDING_PROFILE_KEY); } catch (e) {} }
 let signupInProgress = false; // ID登録中は、プロフィール保存が終わるまで自動ログイン処理を待たせる
 
 // ── アカウント削除（Appleガイドライン5.1.1(v)対応）──
@@ -1661,7 +1695,19 @@ let authRole = 'student';
 let authCoachMode = 'new';
 let authStudentMode = 'team'; // 'team'（招待コードでチームに参加）| 'individual'（個人アカウント。Web版とiOSアプリ）
 
-function renderAuth() {
+// ★5：選び直し（コーチ／選手、個人で使う など）で描き直しても、入力した内容は消さない（パスワードは消す）
+function collectAuthInputs() {
+  const vals = {};
+  app.querySelectorAll('.auth-box input[id^="a-"], .auth-box select[id^="a-"]').forEach(el => {
+    if (el.id === 'a-pass') return;
+    vals[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+  });
+  return vals;
+}
+function renderAuth(opts = {}) {
+  const keptInputs = collectAuthInputs();
+  const keptMsgEl = opts.keepMsg ? document.querySelector('#a-msg .auth-msg') : null;
+  const keptMsg = keptMsgEl ? { html: keptMsgEl.innerHTML, type: keptMsgEl.classList.contains('err') ? 'err' : 'ok' } : null;
   app.innerHTML = `
     <div class="auth-wrap"><div class="auth-box">
       <div class="auth-title"><span class="brand-logo"><span class="bl-word">Self</span><span class="bl-plus"><svg viewBox="-12 -12 124 124" aria-hidden="true"><defs><filter id="blGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter></defs><path class="blp-gap" d="M34 4H66V34H96V66H66V96H34V66H4V34H34Z"/><path class="blp-glow" filter="url(#blGlow)" d="M34 4H66V34H96V66H66V96H34V66H4V34H34Z"/><path class="blp-line" d="M34 4H66V34H96V66H66V96H34V66H4V34H34Z"/></svg></span></span></div>
@@ -1741,11 +1787,20 @@ function renderAuth() {
             <span><a data-legal="terms">利用規約</a>と<a data-legal="privacy">プライバシーポリシー</a>に同意します。18歳未満の方は、保護者の同意を得たうえで登録してください。</span>
           </label>
         ` : ''}
-        <button id="a-submit" class="auth-btn">${authMode==='signup' ? '仮登録する' : 'ログイン'}</button>
+        <button id="a-submit" class="auth-btn" ${authBusy ? 'disabled' : ''}>${authBusy ? '<span class="btn-spin"></span>処理中…' : authBtnLabel()}</button>
         ${authMode === 'login' ? `<div class="auth-forgot" id="a-forgot">パスワードをお忘れですか？</div>
         <div class="auth-forgot" id="a-resend">確認メールが届かない方はこちら（もう一度送る）</div>` : ''}
         <div class="auth-mail-note">※IDで登録した選手は、パスワードを忘れたらコーチに再設定を頼んでください。<br>※メールが届かない場合は、迷惑メールフォルダもご確認ください。送信元は noreply@yakyu-nikki.firebaseapp.com です。携帯会社のメール（docomo・au・SoftBank等）は届かないことがあるため、Gmail等のご利用をおすすめします。</div>
         <div id="a-msg"></div>
+        ${authMode === 'signup' || pendingAuthNotice ? `<details class="mail-help" ${pendingAuthNotice && pendingAuthNotice.type === 'ok' ? 'open' : ''}>
+          <summary>📩 確認メールが届かないとき</summary>
+          <ol>
+            <li><b>迷惑メールフォルダ</b>を見てください。iCloud は「迷惑メール」、Gmail は「迷惑メール」や「プロモーション」に入ることがあります。</li>
+            <li>送り主は <b>noreply@yakyu-nikki.firebaseapp.com</b> です。<b>docomo・au・SoftBank</b> のメールの人は、メールの受信設定で <b>yakyu-nikki.firebaseapp.com</b> を「受け取る」に入れてください。</li>
+            <li>そのあと、ログインのタブの「確認メールが届かない方はこちら（もう一度送る）」を押してください。</li>
+            <li>それでも届かないときは、Gmail のアドレスで登録すると届きやすいです。</li>
+          </ol>
+        </details>` : ''}
       </div>
       ${legalLinksHtml()}
     </div></div>
@@ -1772,9 +1827,17 @@ function renderAuth() {
     toggleBtn.textContent = showing ? '表示' : '隠す';
   };
   wireLegalLinks(app);
+  Object.entries(keptInputs).forEach(([id, v]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (el.type === 'checkbox') el.checked = !!v;
+    else if (v && !el.value) el.value = v;
+  });
   if (pendingAuthNotice) {
     showAuthMsg(pendingAuthNotice.text, pendingAuthNotice.type);
     pendingAuthNotice = null;
+  } else if (keptMsg) {
+    showAuthMsg(keptMsg.html, keptMsg.type);
   }
 }
 function birthYearOptions() {
@@ -1811,6 +1874,7 @@ async function handleForgotPassword() {
 async function rollbackSignupAccount(cred) {
   try {
     await cred.user.delete();
+    clearPendingProfile();
     return true;
   } catch (e) {
     console.error('signup rollback failed:', e);
@@ -1818,6 +1882,12 @@ async function rollbackSignupAccount(cred) {
   }
 }
 async function handleSignup() {
+  if (authBusy) return;
+  setAuthBusy(true);
+  try { await handleSignupInner(); }
+  finally { signupInProgress = false; setAuthBusy(false); }
+}
+async function handleSignupInner() {
   const agreeEl = document.getElementById('a-agree');
   if (!agreeEl || !agreeEl.checked) { showAuthMsg('利用規約とプライバシーポリシーへの同意が必要です', 'err'); return; }
   const name = document.getElementById('a-name').value.trim();
@@ -1873,7 +1943,8 @@ async function handleSignup() {
     // Firestoreへの問い合わせ（招待コードの検証・発行）はセキュリティルール上
     // 認証済みユーザーでないと permission-denied になるため、
     // 先にFirebase Authenticationのアカウント作成を済ませる。
-    if (isIdSignup) signupInProgress = true;
+    // 登録が終わるまで、自動ログインの処理（画面の描き直し）を待たせる
+    signupInProgress = true;
     cred = await createUserWithEmailAndPassword(auth, signupEmail, password);
 
     if (isIndividualSignup) {
@@ -1938,7 +2009,9 @@ async function handleSignup() {
     if (isIndividualSignup) {
       Object.assign(profileData, { accountType: 'individual' });
     }
+    savePendingProfile(cred.user.uid, profileData, authRole === 'coach' ? authCoachMode : null);
     await setDoc(doc(db, 'users', cred.user.uid), profileData);
+    clearPendingProfile();
     // 新しいチームを作った場合：保存した直後にもう一度、同じコードの別チームがないか確認する。
     // ごくまれに他のコーチと同時に同じコードが発行された場合は、自分のコードを発行し直す
     // ごくまれに他のコーチと同時に同じコードで登録された場合は、登録を取り消して選び直してもらう
@@ -1965,8 +2038,15 @@ async function handleSignup() {
     } else {
       showAuthMsg('仮登録できました。届いた確認メールのリンクを開いてから、ログインしてください。メールが届かない場合は迷惑メールフォルダもご確認ください。', 'ok');
     }
-  } catch (e) {
+    // ★8：仮登録のあとは、いったんログアウトした状態に戻す。
+    //   （メール確認がまだのまま入っていると、確認後に同じアカウントでログインしても次の画面へ進めなかったため）
+    const okMsgEl = document.querySelector('#a-msg .auth-msg');
+    pendingAuthNotice = { text: okMsgEl ? okMsgEl.innerHTML : '仮登録できました。届いた確認メールのリンクを開いてから、ログインしてください。', type: 'ok' };
+    authMode = 'login';
     signupInProgress = false;
+    authBusy = false;
+    await appSignOut();
+  } catch (e) {
     if (isIdSignup && (e.code || '').includes('email-already-in-use')) {
       showAuthMsg('そのIDはすでに使われています。別のIDにしてください。', 'err');
       submitBtn.disabled = false;
@@ -2015,6 +2095,12 @@ async function handleResendVerification() {
   }
 }
 async function handleLogin() {
+  if (authBusy) return;
+  setAuthBusy(true);
+  try { await handleLoginInner(); }
+  finally { setAuthBusy(false); }
+}
+async function handleLoginInner() {
   const rawInput = document.getElementById('a-email').value.trim();
   lastAuthEmail = rawInput;
   const email = toLoginEmail(rawInput);
@@ -2040,6 +2126,8 @@ async function handleLogin() {
       await appSignOut();
       return;
     }
+    // ★8：前から同じアカウントで入ったままだと、自動の画面切りかえが起きないので、ここで次の画面へ進める
+    if (routedUid !== cred.user.uid) routeAuthUser(auth.currentUser);
   } catch (e) { showAuthMsg(translateError(e), 'err'); }
 }
 function translateError(e) {
@@ -2054,9 +2142,14 @@ function translateError(e) {
 }
 
 /* ────────── 起動フロー ────────── */
-onAuthStateChanged(auth, async (user) => {
-  if (signupInProgress) return; // ID登録の途中（プロフィール保存前）は何もしない
+let routedUid = null; // 今の画面を出しているアカウント（同じ人の二重の画面切りかえを防ぐ）
+onAuthStateChanged(auth, (user) => routeAuthUser(user));
+async function routeAuthUser(user) {
+  if (signupInProgress) return; // 登録の途中（プロフィール保存前）は何もしない
   if (user && (user.emailVerified || isIdEmail(user.email))) {
+    routedUid = user.uid;
+    // ★7：契約の確認などで数秒かかるので、すぐ「読み込み中」を出す
+    app.innerHTML = `<div class="err-screen"><div><span class="btn-spin big"></span><div style="margin-top:12px;">読み込み中…</div></div></div>`;
     try {
       let profSnap;
       try {
@@ -2067,6 +2160,18 @@ onAuthStateChanged(auth, async (user) => {
         return;
       }
       if (!profSnap.exists()) {
+        // ★7：この端末で登録の途中に止まっていたら、覚えておいた登録内容でプロフィールを作り直す
+        const pending = loadPendingProfile(user.uid);
+        if (pending) {
+          try {
+            const pd = pending.data;
+            if (pd.role === 'coach' && pending.coachMode === 'new' && await isTeamCodeTaken(pd.teamCode, user.uid)) throw new Error('team code taken');
+            await setDoc(doc(db, 'users', user.uid), pd);
+            clearPendingProfile();
+            location.reload();
+            return;
+          } catch (e) { console.warn('[signup] プロフィールを作り直せませんでした', e); }
+        }
         // 登録の途中で止まったアカウントなど。ここから動けなくならないよう、ログアウトと読み込み直しのボタンを出す
         app.innerHTML = `<div class="err-screen">プロフィールが見つかりませんでした。<br>登録がとちゅうで止まった可能性があります。<br>読み込み直しても直らないときは、ログアウトして、お問い合わせからご連絡ください。
           <div style="margin-top:18px;display:flex;gap:10px;justify-content:center;"><button type="button" class="removed-refresh-btn" id="noprof-reload">読み込み直す</button><button type="button" class="removed-refresh-btn" id="noprof-logout">ログアウト</button></div></div>`;
@@ -2118,9 +2223,10 @@ onAuthStateChanged(auth, async (user) => {
       app.innerHTML = `<div class="err-screen">読み込みに失敗しました：${e.message}</div>`;
     }
   } else {
-    renderAuth();
+    routedUid = null;
+    renderAuth({ keepMsg: true });
   }
-});
+}
 
 async function routeStudent(user, profile) {
   // チームから外れた（コーチに削除された）選手は、担当コーチ検索より前にここで検知する
@@ -2647,7 +2753,7 @@ function mountReadonlyDiary(viewUid, profile, rState, opts = {}) {
             ${c4 ? `<span>${c4.icon} 体:${c4.label}</span>` : ''}
           </div>
         </div>
-        ${data.menu ? `<div class="card"><div class="card-label">メニュー<span class="tri-sub">（練習内容や大会で意識したこと）</span></div><div class="removed-readonly-text">${escapeHtml(data.menu)}</div></div>` : ''}
+        ${sessionsReadonlyHtml(data)}
         ${data.good ? `<div class="card good"><div class="card-label">◎ よかった点</div><div class="removed-readonly-text">${escapeHtml(data.good)}</div></div>` : ''}
         ${data.issue ? `<div class="card issue"><div class="card-label">△ 改善点</div><div class="removed-readonly-text">${escapeHtml(data.issue)}</div></div>` : ''}
         ${(() => { const c = data.coachComment !== undefined ? data.coachComment : mergedOldComment(data); return c ? `<div class="card"><div class="card-label">💬 コーチコメント</div><div class="removed-readonly-text">${escapeHtml(c)}</div></div>` : ''; })()}
@@ -2985,9 +3091,26 @@ function escapeHtml(s) { return (s || '').replace(/[&<>"']/g, c => ({ '&': '&amp
 // 何か入っているかどうかを見る（★重要フラグだけが立ってるケースなどを除外するため）。
 // boot()の中だけでなく、離脱後の生徒画面（renderRemovedStudentScreen）からも使うため、
 // どちらからも呼べるようにトップレベルで定義する。
+// ★4：練習・試合時間とメニュー（2部練などで最大4つ）。1つ目のメニューは、今までどおり data.menu にも入れる
+const SESSION_MAX = 4;
+function entrySessions(data) {
+  const list = Array.isArray(data && data.sessions) && data.sessions.length
+    ? data.sessions.map(x => ({ start: (x && x.start) || '', end: (x && x.end) || '', menu: (x && x.menu) || '' }))
+    : [{ start: '', end: '', menu: '' }];
+  list[0].menu = (data && data.menu) || ''; // 1つ目は data.menu が正（前のアプリで書いた分もそのまま見える）
+  return list.slice(0, SESSION_MAX);
+}
+function sessionTimeText(x) { return x.start || x.end ? `${x.start || '--:--'}〜${x.end || '--:--'}` : ''; }
+// 前の記録の画面など、読むだけの所で使う
+function sessionsReadonlyHtml(data) {
+  const list = entrySessions(data).filter(x => x.menu.trim() || x.start || x.end);
+  if (!list.length) return '';
+  return `<div class="card"><div class="card-label">メニュー<span class="tri-sub">（練習内容や大会で意識したこと）</span></div>${list.map((x, i) =>
+    `${list.length > 1 || sessionTimeText(x) ? `<div class="sess-ro-time">🕐 ${list.length > 1 ? `${i + 1}部　` : ''}${escapeHtml(sessionTimeText(x) || '時間なし')}</div>` : ''}<div class="removed-readonly-text">${escapeHtml(x.menu)}</div>`).join('')}</div>`;
+}
 function hasEntryContent(data) {
   if (!data) return false;
-  const textFields = [data.menu, data.good, data.issue, data.gameGood, data.gameIssue];
+  const textFields = [data.menu, data.good, data.issue, data.gameGood, data.gameIssue, ...entrySessions(data).map(x => x.menu + x.start + x.end)];
   if (textFields.some(v => (v || '').trim())) return true;
   if (Array.isArray(data.videos) && data.videos.length) return true;
   if (Array.isArray(data.thread) && data.thread.length) return true;
@@ -4062,6 +4185,7 @@ async function boot(user, profile) {
     if (data.gameIssueComment === undefined) data.gameIssueComment = '';
     if (data.playerUpdatedAt === undefined) data.playerUpdatedAt = null;
     if (data.memo === undefined) data.memo = '';
+    data.sessions = entrySessions(data);
     if (data.important === undefined) data.important = false;
     // コーチコメントは1つにまとめた。前の「よかった点」「改善点」のコメントは消さずに残し、
     // まだ1つのコメント（coachComment）がない日は、2つをつなげて見せる
@@ -4195,6 +4319,83 @@ async function boot(user, profile) {
       <div class="tri-opt ${value === o.v ? 'active' : ''}" data-group="${group}" data-value="${o.v}">
         <span class="tri-opt-icon">${o.icon}</span><span class="tri-opt-text">${o.label}</span>
       </div>`).join('')}</div>`;
+  }
+  // ★4：時間（5分おき）→ メニュー を1組にして、「＋」で最大4組まで増やせる
+  const SESSION_TIME_OPTS = (() => {
+    const list = [];
+    for (let k = 0; k < 288; k++) { const m = ((k + 60) % 288) * 5; list.push(`${pad(Math.floor(m / 60))}:${pad(m % 60)}`); } // 5:00から始めて、夜中の分は最後に
+    return list;
+  })();
+  function sessionTimeSelectHtml(kind, i, value) {
+    return `<select class="sess-time" data-sess-${kind}="${i}" aria-label="${kind === 'start' ? '開始時間' : '終了時間'}"><option value="">--:--</option>${SESSION_TIME_OPTS.map(t => `<option value="${t}" ${t === value ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+  }
+  function sessionsEditHtml(e) {
+    const list = e.sessions && e.sessions.length ? e.sessions : entrySessions(e);
+    const many = list.length > 1;
+    return list.map((x, i) => {
+      const menuId = i === 0 ? 'f-menu' : `f-menu-${i}`;
+      return `<div class="rec-block sess-block">
+        <div class="card-label">🕐 練習・試合時間${many ? `<span class="sess-no">${i + 1}部</span>` : ''}${savedMarkHtml(`f-time-${i}`)}${i > 0 ? `<button type="button" class="sess-del" data-sess-del="${i}">✕ 消す</button>` : ''}</div>
+        <div class="sess-time-row">${sessionTimeSelectHtml('start', i, x.start)}<span class="sess-tilde">〜</span>${sessionTimeSelectHtml('end', i, x.end)}</div>
+        <div class="card-label sess-menu-label">メニュー${many ? `<span class="sess-no">${i + 1}部</span>` : ''}<span class="tri-sub">（練習内容や大会で意識したこと）</span>${savedMarkHtml(menuId)}</div>
+        <textarea id="${menuId}" data-sess-menu="${i}" placeholder="${i === 0 ? '今日やった練習内容を書こう' : 'この時間にやった練習内容を書こう'}">${escapeHtml(x.menu)}</textarea>
+      </div>`;
+    }).join('') + (list.length < SESSION_MAX ? `<button type="button" class="sess-add" id="sess-add">＋ 時間とメニューを追加（2部練など）</button>` : '');
+  }
+  // 画面に入っている時間とメニューを、state.entry に入れる
+  function syncSessionsFromDom() {
+    const list = (state.entry.sessions || []).map(x => ({ ...x }));
+    document.querySelectorAll('[data-sess-start]').forEach(el => { const i = +el.dataset.sessStart; if (list[i]) list[i].start = el.value; });
+    document.querySelectorAll('[data-sess-end]').forEach(el => { const i = +el.dataset.sessEnd; if (list[i]) list[i].end = el.value; });
+    document.querySelectorAll('[data-sess-menu]').forEach(el => { const i = +el.dataset.sessMenu; if (list[i]) list[i].menu = el.value; });
+    if (!list.length) return;
+    state.entry.sessions = list;
+    state.entry.menu = list[0].menu;
+  }
+  function timeAfter(t, minutes) {
+    const [h, m] = t.split(':').map(Number);
+    const v = Math.min(h * 60 + m + minutes, 23 * 60 + 55);
+    return `${pad(Math.floor(v / 60))}:${pad(v % 60)}`;
+  }
+  function wireSessions() {
+    document.querySelectorAll('[data-sess-start], [data-sess-end]').forEach(el => {
+      el.onchange = () => {
+        const i = el.dataset.sessStart !== undefined ? el.dataset.sessStart : el.dataset.sessEnd;
+        // 開始を選んで終了が空なら、2時間後を入れておく（あとで直せる）
+        if (el.dataset.sessStart !== undefined && el.value) {
+          const endEl = document.querySelector(`[data-sess-end="${i}"]`);
+          if (endEl && !endEl.value) endEl.value = timeAfter(el.value, 120);
+        }
+        scheduleAutoSave(`f-time-${i}`);
+      };
+    });
+    document.querySelectorAll('textarea[data-sess-menu]').forEach(el => {
+      if (el.id === 'f-menu') return; // 1つ目は、ほかの欄といっしょに準備する
+      autosizeTextarea(el);
+      el.addEventListener('input', () => { autosizeTextarea(el); scheduleAutoSave(el.id); });
+    });
+    const addBtn = document.getElementById('sess-add');
+    if (addBtn) addBtn.onclick = async () => {
+      clearTimeout(autoSaveTimer); autoSaveFields = new Set();
+      syncSessionsFromDom();
+      if (state.entry.sessions.length >= SESSION_MAX) return;
+      state.entry.sessions.push({ start: '', end: '', menu: '' });
+      await saveEntry();
+      renderPanel();
+      const last = document.querySelector(`[data-sess-start="${state.entry.sessions.length - 1}"]`);
+      if (last) last.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    };
+    document.querySelectorAll('[data-sess-del]').forEach(btn => {
+      btn.onclick = async () => {
+        const i = +btn.dataset.sessDel;
+        if (!confirm(`${i + 1}部の時間とメニューを消しますか？`)) return;
+        clearTimeout(autoSaveTimer); autoSaveFields = new Set();
+        syncSessionsFromDom();
+        state.entry.sessions.splice(i, 1);
+        await saveEntry();
+        renderPanel();
+      };
+    });
   }
   // 個人プランの「メモ」。チームにいたころのコーチコメントが残っている日は、読むだけで下に見せる
   function soloMemoHtml(e) {
@@ -4885,9 +5086,8 @@ async function boot(user, profile) {
         <div class="tri-group"><div class="tri-group-label">体<span class="tri-sub">（ボディ面）</span></div>${triSelectHtml('body', e.body, CONDITION_OPTS)}</div>
       </div>
       <div class="card record-card">
-        <div class="rec-block"><div class="card-label">メニュー<span class="tri-sub">（練習内容や大会で意識したこと）</span>${savedMarkHtml('f-menu')}</div>
-          <textarea id="f-menu" placeholder="今日やった練習内容を書こう">${escapeHtml(e.menu)}</textarea>
-          ${isCoach ? targetPickerHtml('menu', state.menuTarget) : ''}</div>
+        ${sessionsEditHtml(e)}
+        ${isCoach ? `<div class="rec-block">${targetPickerHtml('menu', state.menuTarget)}</div>` : ''}
         <div class="rec-block good"><div class="card-label">◎ よかった点${savedMarkHtml('f-good')}</div>
           <textarea id="f-good" placeholder="意識したことや、うまくいったこと">${escapeHtml(e.good)}</textarea></div>
         <div class="rec-block issue"><div class="card-label">△ 改善点${savedMarkHtml('f-issue')}</div>
@@ -5039,8 +5239,9 @@ async function boot(user, profile) {
       menuSendBtn.onclick = async () => {
         clearTimeout(autoSaveTimer);
         autoSaveFields = new Set();
-        const text = document.getElementById('f-menu').value;
-        state.entry.menu = text;
+        syncSessionsFromDom();
+        const text = state.entry.menu;
+        const sessionsCopy = state.entry.sessions.map(x => ({ ...x }));
         const status = document.getElementById('menu-send-status');
         menuSendBtn.disabled = true;
         if (status) status.textContent = '保存中…';
@@ -5048,7 +5249,7 @@ async function boot(user, profile) {
           await saveEntry();
           const others = resolveTargetUids(state.menuTarget).filter(uid => uid !== state.playerId);
           for (const uid of others) {
-            await mergeIntoOtherEntry(uid, (data) => { data.menu = text; });
+            await mergeIntoOtherEntry(uid, (data) => { data.menu = text; data.sessions = sessionsCopy.map(x => ({ ...x })); });
           }
           if (status) status.textContent = '保存しました';
         } catch (e) {
@@ -5103,6 +5304,7 @@ async function boot(user, profile) {
       if (el.readOnly) return;
       el.addEventListener('input', () => { autosizeTextarea(el); scheduleAutoSave(id); });
     });
+    wireSessions();
     const tSendEl = document.getElementById('t-send');
     if (tSendEl) tSendEl.onclick = () => sendThread();
     fillThreadHistory();
@@ -5685,6 +5887,7 @@ async function boot(user, profile) {
   }
   async function saveEntry() {
     state.entry.menu = document.getElementById('f-menu').value; // コーチは、ほかの選手への共有だけ「登録」ボタンで行う
+    syncSessionsFromDom();
     state.entry.good = document.getElementById('f-good').value;
     state.entry.issue = document.getElementById('f-issue').value;
     const gameGoodEl = document.getElementById('f-game-good');
