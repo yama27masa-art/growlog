@@ -1806,13 +1806,13 @@ function renderAuth(opts = {}) {
         <button id="a-submit" class="auth-btn" ${authBusy ? 'disabled' : ''}>${authBusy ? '<span class="btn-spin"></span>処理中…' : authBtnLabel()}</button>
         ${authMode === 'login' ? `<div class="auth-forgot" id="a-forgot">パスワードをお忘れですか？</div>
         <div class="auth-forgot" id="a-resend">確認メールが届かない方はこちら（もう一度送る）</div>` : ''}
-        <div class="auth-mail-note">※IDで登録した選手は、パスワードを忘れたらコーチに再設定を頼んでください。<br>※メールが届かない場合は、迷惑メールフォルダもご確認ください。送信元は noreply@yakyu-nikki.firebaseapp.com です。携帯会社のメール（docomo・au・SoftBank等）は届かないことがあるため、Gmail等のご利用をおすすめします。</div>
+        <div class="auth-mail-note">※IDで登録した選手は、パスワードを忘れたらコーチに再設定を頼んでください。<br>※メールが届かない場合は、迷惑メールフォルダもご確認ください。送信元は noreply@growlogapp.com（Self+）です。携帯会社のメール（docomo・au・SoftBank等）は届かないことがあるため、Gmail等のご利用をおすすめします。</div>
         <div id="a-msg"></div>
         ${authMode === 'signup' || pendingAuthNotice ? `<details class="mail-help" ${pendingAuthNotice && pendingAuthNotice.type === 'ok' ? 'open' : ''}>
           <summary>📩 確認メールが届かないとき</summary>
           <ol>
             <li><b>迷惑メールフォルダ</b>を見てください。iCloud は「迷惑メール」、Gmail は「迷惑メール」や「プロモーション」に入ることがあります。</li>
-            <li>送り主は <b>noreply@yakyu-nikki.firebaseapp.com</b> です。<b>docomo・au・SoftBank</b> のメールの人は、メールの受信設定で <b>yakyu-nikki.firebaseapp.com</b> を「受け取る」に入れてください。</li>
+            <li>送り主は <b>noreply@growlogapp.com</b>（Self+）です。<b>docomo・au・SoftBank</b> のメールの人は、メールの受信設定で <b>growlogapp.com</b> を「受け取る」に入れてください。</li>
             <li>そのあと、ログインのタブの「確認メールが届かない方はこちら（もう一度送る）」を押してください。</li>
             <li>それでも届かないときは、Gmail のアドレスで登録すると届きやすいです。</li>
           </ol>
@@ -4347,13 +4347,16 @@ async function boot(user, profile) {
     const hours = Array.from({ length: 24 }, (_, k) => k);
     const mins = Array.from({ length: 12 }, (_, k) => k * 5);
     const [h0, m0] = (value || '09:00').split(':').map(Number);
+    // ぐるぐる回るように、数字を何周分か並べて、いつも真ん中の周に戻す
+    const LOOPS = 7, MID = 3;
+    const loopItems = (labels) => Array.from({ length: LOOPS }, () => labels.map(t => `<div class="tw-item">${t}</div>`).join('')).join('');
     const ov = document.createElement('div');
     ov.className = 'tw-ov';
     ov.innerHTML = `<div class="tw-sheet" role="dialog" aria-label="${escapeAttr(title)}">
       <div class="tw-head"><button type="button" class="tw-x" aria-label="やめる">✕</button><div class="tw-title">${escapeHtml(title)}</div><button type="button" class="tw-ok" aria-label="決定">✓</button></div>
       <div class="tw-body"><div class="tw-bar"></div>
-        <div class="tw-col" data-col="h">${hours.map(v => `<div class="tw-item">${v}</div>`).join('')}</div>
-        <div class="tw-col" data-col="m">${mins.map(v => `<div class="tw-item">${pad(v)}</div>`).join('')}</div>
+        <div class="tw-col" data-col="h">${loopItems(hours.map(v => String(v)))}</div>
+        <div class="tw-col" data-col="m">${loopItems(mins.map(v => pad(v)))}</div>
       </div>
       ${value ? '<button type="button" class="tw-clear">時間を消す</button>' : ''}
     </div>`;
@@ -4375,20 +4378,28 @@ async function boot(user, profile) {
         it.style.transform = `scale(${1 - d * 0.06})`;
       });
     };
-    cols.forEach(col => {
-      col.addEventListener('scroll', () => requestAnimationFrame(() => shade(col)));
+    const sizes = [24, 12];
+    const pick = (ci) => { const n = sizes[ci]; const k = Math.round(cols[ci].scrollTop / ITEM); return ((k % n) + n) % n; };
+    const recenter = (ci) => { const col = cols[ci]; col.scrollTop = (MID * sizes[ci] + pick(ci)) * ITEM; shade(col); };
+    cols.forEach((col, ci) => {
+      let t = null;
+      col.addEventListener('scroll', () => {
+        requestAnimationFrame(() => shade(col));
+        clearTimeout(t);
+        t = setTimeout(() => recenter(ci), 140); // 止まったら真ん中の周に戻す（見た目は変わらない）
+      });
       [...col.children].forEach((it, k) => { it.onclick = () => col.scrollTo({ top: k * ITEM, behavior: 'smooth' }); });
     });
-    cols[0].scrollTop = h0 * ITEM;
-    cols[1].scrollTop = Math.min(11, Math.round(m0 / 5)) * ITEM;
+    cols[0].scrollTop = (MID * 24 + (h0 % 24)) * ITEM;
+    cols[1].scrollTop = (MID * 12 + Math.min(11, Math.round(m0 / 5))) * ITEM;
     cols.forEach(shade);
     let closed = false;
     const close = () => { if (closed) return; closed = true; unlock(); ov.classList.remove('show'); setTimeout(() => ov.remove(), 200); };
     ov.addEventListener('click', ev => { if (ev.target === ov) close(); });
     ov.querySelector('.tw-x').onclick = close;
     ov.querySelector('.tw-ok').onclick = () => {
-      const h = Math.max(0, Math.min(23, Math.round(cols[0].scrollTop / ITEM)));
-      const m = Math.max(0, Math.min(11, Math.round(cols[1].scrollTop / ITEM))) * 5;
+      const h = pick(0);
+      const m = pick(1) * 5;
       close(); onDone(`${pad(h)}:${pad(m)}`);
     };
     const clr = ov.querySelector('.tw-clear');
