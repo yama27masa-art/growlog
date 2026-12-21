@@ -5626,8 +5626,8 @@ async function boot(user, profile) {
     const base = `selfplus_${(date || '').replace(/-/g, '')}_${Date.now().toString().slice(-5)}`;
     return `${base}.${ext}`;
   }
-  async function fetchWithProgress(url, onPct) {
-    const res = await fetch(url);
+  async function fetchWithProgress(url, onPct, signal) {
+    const res = await fetch(url, { signal });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const total = Number(res.headers.get('Content-Length')) || 0;
     if (!res.body || !res.body.getReader || !total) return await res.blob();
@@ -5641,15 +5641,38 @@ async function boot(user, profile) {
     }
     return new Blob(chunks, { type: res.headers.get('Content-Type') || '' });
   }
+  // 開いた瞬間から裏で準備を始める（見ているあいだに終わるように）。閉じたら止める
   function wireMediaSave(v, date, btn, note) {
     const info = mediaSaveInfo(v);
-    const label = btn.textContent;
-    let file = null;
+    const word = info.kind === 'photo' ? '写真' : '動画';
+    const ctrl = new AbortController();
+    let file = null, failed = false;
     const setNote = (t, err) => { if (note) { note.textContent = t || ''; note.classList.toggle('err', !!err); } };
+    const setReady = () => { btn.disabled = false; btn.textContent = `📥 ${word}を保存`; btn.classList.add('ready'); setNote(''); };
+    const prepare = async () => {
+      failed = false; file = null;
+      btn.disabled = true; btn.classList.remove('ready');
+      btn.textContent = '保存の準備中…'; setNote('');
+      let blob = null;
+      for (const url of info.urls) {
+        if (ctrl.signal.aborted) return;
+        try { blob = await fetchWithProgress(url, pct => { btn.textContent = `保存の準備中… ${pct}%`; }, ctrl.signal); break; }
+        catch (e) { blob = null; if (ctrl.signal.aborted) return; }
+      }
+      if (!blob || !blob.size) {
+        failed = true;
+        btn.disabled = false; btn.textContent = `⬇ ${word}を保存`;
+        setNote(info.kind === 'video' ? 'まだ保存できません。あげたばかりの動画は、変換が終わるまで少し待ってください。' : '保存できませんでした。電波のよいところで、もう一度お試しください。', true);
+        return;
+      }
+      const type = blob.type || (info.kind === 'photo' ? 'image/jpeg' : 'video/mp4');
+      file = new File([blob], mediaFileName(v, date, info.kind, type), { type });
+      setReady();
+    };
     const share = async () => {
       // iPhone：共有画面から「ビデオを保存」「画像を保存」で写真アプリに入る
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file] }); setNote(''); }
+        try { await navigator.share({ files: [file] }); }
         catch (e) { if (e && e.name !== 'AbortError') setNote('保存できませんでした。もう一度押してください。', true); }
         return;
       }
@@ -5660,28 +5683,9 @@ async function boot(user, profile) {
       setTimeout(() => URL.revokeObjectURL(a.href), 60000);
       setNote('ダウンロードしました。');
     };
-    btn.onclick = async () => {
-      if (file) { await share(); return; }
-      btn.disabled = true; setNote('');
-      btn.textContent = '準備中…';
-      let blob = null;
-      for (const url of info.urls) {
-        try { blob = await fetchWithProgress(url, pct => { btn.textContent = `準備中… ${pct}%`; }); break; }
-        catch (e) { blob = null; }
-      }
-      btn.disabled = false;
-      if (!blob || !blob.size) {
-        btn.textContent = label;
-        setNote(info.kind === 'video' ? 'まだ保存できません。あげたばかりの動画は、変換が終わるまで少し待ってください。' : '保存できませんでした。電波のよいところで、もう一度お試しください。', true);
-        return;
-      }
-      const type = blob.type || (info.kind === 'photo' ? 'image/jpeg' : 'video/mp4');
-      file = new File([blob], mediaFileName(v, date, info.kind, type), { type });
-      // 準備に時間がかかると、そのまま共有画面を出せないことがあるので、もう一度押してもらう
-      btn.textContent = '📥 写真アプリに保存する';
-      btn.classList.add('ready');
-      setNote('準備ができました。上のボタンを押して、「' + (info.kind === 'photo' ? '画像' : 'ビデオ') + 'を保存」を選んでください。');
-    };
+    btn.onclick = () => { if (file) share(); else if (failed) prepare(); };
+    prepare();
+    return () => ctrl.abort();
   }
   // 1つを大きく見る。fromGallery のときは「この日の日記を開く」を出す
   function openMediaViewer(v, date, fromGallery, galleryOverlay) {
@@ -5702,12 +5706,13 @@ async function boot(user, profile) {
       ${fromGallery ? '<button type="button" class="media-viewer-open">この日の日記を開く</button>' : ''}`;
     document.body.appendChild(viewer);
     const saveBtn = viewer.querySelector('.media-save-btn');
-    if (saveBtn) wireMediaSave(v, date, saveBtn, viewer.querySelector('.media-save-note'));
-    viewer.querySelector('.media-viewer-close').onclick = () => viewer.remove();
-    viewer.addEventListener('click', (ev) => { if (ev.target === viewer) viewer.remove(); });
+    const stopSave = saveBtn ? wireMediaSave(v, date, saveBtn, viewer.querySelector('.media-save-note')) : null;
+    const closeViewer = () => { if (stopSave) stopSave(); viewer.remove(); };
+    viewer.querySelector('.media-viewer-close').onclick = closeViewer;
+    viewer.addEventListener('click', (ev) => { if (ev.target === viewer) closeViewer(); });
     const openBtn = viewer.querySelector('.media-viewer-open');
     if (openBtn) openBtn.onclick = async () => {
-      viewer.remove();
+      closeViewer();
       if (galleryOverlay) galleryOverlay.remove();
       await openDate(date);
     };
