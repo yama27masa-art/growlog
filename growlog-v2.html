@@ -345,6 +345,12 @@ input::placeholder, textarea::placeholder { color: var(--text-faint); }
 .media-viewer img { max-width: 100%; max-height: 68vh; object-fit: contain; border-radius: 6px; }
 .media-viewer-frame { width: 100%; max-width: 720px; aspect-ratio: 16 / 9; border: 0; border-radius: 6px; background: #000; }
 .media-viewer-link { color: #fff; font-size: 14px; font-weight: 700; }
+.media-save-btn { border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.1); color: #fff; border-radius: 999px; padding: 11px 22px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; min-width: 180px; }
+.media-save-btn.ready { background: #E8804A; border-color: #E8804A; color: #121212; }
+.media-save-btn:disabled { opacity: 0.75; }
+.media-save-note { color: rgba(255,255,255,0.8); font-size: 12px; text-align: center; min-height: 1em; max-width: 320px; }
+.media-save-note.err { color: #FF8A80; }
+.video-item .media-save-mini { color: var(--navy); font-size: 16px; font-weight: 700; }
 .media-viewer-open { border: none; background: var(--rust); color: #fff; border-radius: 999px; padding: 12px 22px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .video-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
 .video-item { display: flex; align-items: center; gap: 8px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; }
@@ -5184,8 +5190,8 @@ async function boot(user, profile) {
       <div class="card"><div class="card-label-row"><div class="card-label">動画・写真</div><button type="button" class="media-all-btn" id="media-all-btn">これまでの動画・写真</button></div>
         <div class="video-list" id="video-list">
           ${e.videos.map((v, i) => v && v.type === 'photo'
-            ? `<div class="video-item"><img class="photo-thumb" src="${escapeAttr(v.url)}" alt="" data-photo-i="${i}" loading="lazy"><span class="photo-title" data-photo-i="${i}">${escapeHtml(v.title || '写真')}</span><button data-i="${i}" class="video-del">✕</button></div>`
-            : `<div class="video-item"><a href="${escapeAttr(v.url)}" target="_blank" rel="noopener">${escapeHtml(v.title || v.url)}</a><button data-i="${i}" class="video-del">✕</button></div>`).join('') || '<div class="thread-empty">まだ動画・写真はありません</div>'}
+            ? `<div class="video-item"><img class="photo-thumb" src="${escapeAttr(v.url)}" alt="" data-photo-i="${i}" loading="lazy"><span class="photo-title" data-photo-i="${i}">${escapeHtml(v.title || '写真')}</span>${mediaSaveInfo(v) ? `<button type="button" class="media-save-mini" data-save-i="${i}" aria-label="保存">⬇</button>` : ''}<button data-i="${i}" class="video-del">✕</button></div>`
+            : `<div class="video-item"><a href="${escapeAttr(v.url)}" target="_blank" rel="noopener">${escapeHtml(v.title || v.url)}</a>${mediaSaveInfo(v) ? `<button type="button" class="media-save-mini" data-save-i="${i}" aria-label="保存">⬇</button>` : ''}<button data-i="${i}" class="video-del">✕</button></div>`).join('') || '<div class="thread-empty">まだ動画・写真はありません</div>'}
         </div>
         <input id="v-title" class="video-title-shared" placeholder="タイトル（動画・写真）">
         <div class="video-add"><input id="v-url" placeholder="外部URL"><button id="v-add">追加</button></div>
@@ -5235,6 +5241,10 @@ async function boot(user, profile) {
     if (mediaAllBtn) mediaAllBtn.onclick = () => openMediaGallery();
     panel.querySelectorAll('[data-photo-i]').forEach(el => {
       el.onclick = () => { const v = state.entry.videos[parseInt(el.dataset.photoI, 10)]; if (v) openMediaViewer(v, state.selected, false); };
+    });
+    // 動画・写真を、自分のスマホに保存する（日記を見られる人＝選手本人とチームのコーチ）
+    panel.querySelectorAll('[data-save-i]').forEach(el => {
+      el.onclick = () => { const v = state.entry.videos[parseInt(el.dataset.saveI, 10)]; if (v) openMediaViewer(v, state.selected, false); };
     });
     const submitBtn = document.getElementById('submit-btn');
     if (submitBtn) {
@@ -5593,6 +5603,90 @@ async function boot(user, profile) {
     }
     await loadMore();
   }
+  // ===== 動画・写真の保存 =====
+  // 写真：そのままの画像。動画：Bunny が作っている MP4（重すぎないよう 720p から順にさがす）
+  const BUNNY_MP4_HOST = 'vz-41ef86f2-471.b-cdn.net';
+  function bunnyVideoIdOf(v) {
+    if (v.videoId) return v.videoId;
+    const m = /iframe\.mediadelivery\.net\/embed\/\d+\/([0-9a-f-]{36})/i.exec(v.url || '');
+    return m ? m[1] : '';
+  }
+  function mediaSaveInfo(v) {
+    if (!v || !v.url) return null;
+    if (v.type === 'photo') return { kind: 'photo', urls: [v.url] };
+    const id = bunnyVideoIdOf(v);
+    if (!id) return null; // 外部URL（YouTubeなど）は保存できない
+    let host = BUNNY_MP4_HOST;
+    const hm = /^https:\/\/([^/]+)\//.exec(v.hlsUrl || '');
+    if (hm) host = hm[1];
+    return { kind: 'video', urls: ['720p', '480p', '360p', '1080p', '240p'].map(r => `https://${host}/${id}/play_${r}.mp4`) };
+  }
+  function mediaFileName(v, date, kind, type) {
+    const ext = kind === 'photo' ? ((type || '').includes('png') ? 'png' : 'jpg') : 'mp4';
+    const base = `selfplus_${(date || '').replace(/-/g, '')}_${Date.now().toString().slice(-5)}`;
+    return `${base}.${ext}`;
+  }
+  async function fetchWithProgress(url, onPct, signal) {
+    const res = await fetch(url, { signal });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const total = Number(res.headers.get('Content-Length')) || 0;
+    if (!res.body || !res.body.getReader || !total) return await res.blob();
+    const reader = res.body.getReader();
+    const chunks = []; let got = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value); got += value.length;
+      onPct(Math.min(99, Math.round(got / total * 100)));
+    }
+    return new Blob(chunks, { type: res.headers.get('Content-Type') || '' });
+  }
+  // 開いた瞬間から裏で準備を始める（見ているあいだに終わるように）。閉じたら止める
+  function wireMediaSave(v, date, btn, note) {
+    const info = mediaSaveInfo(v);
+    const word = info.kind === 'photo' ? '写真' : '動画';
+    const ctrl = new AbortController();
+    let file = null, failed = false;
+    const setNote = (t, err) => { if (note) { note.textContent = t || ''; note.classList.toggle('err', !!err); } };
+    const setReady = () => { btn.disabled = false; btn.textContent = `📥 ${word}を保存`; btn.classList.add('ready'); setNote(''); };
+    const prepare = async () => {
+      failed = false; file = null;
+      btn.disabled = true; btn.classList.remove('ready');
+      btn.textContent = '保存の準備中…'; setNote('');
+      let blob = null;
+      for (const url of info.urls) {
+        if (ctrl.signal.aborted) return;
+        try { blob = await fetchWithProgress(url, pct => { btn.textContent = `保存の準備中… ${pct}%`; }, ctrl.signal); break; }
+        catch (e) { blob = null; if (ctrl.signal.aborted) return; }
+      }
+      if (!blob || !blob.size) {
+        failed = true;
+        btn.disabled = false; btn.textContent = `⬇ ${word}を保存`;
+        setNote(info.kind === 'video' ? 'まだ保存できません。あげたばかりの動画は、変換が終わるまで少し待ってください。' : '保存できませんでした。電波のよいところで、もう一度お試しください。', true);
+        return;
+      }
+      const type = blob.type || (info.kind === 'photo' ? 'image/jpeg' : 'video/mp4');
+      file = new File([blob], mediaFileName(v, date, info.kind, type), { type });
+      setReady();
+    };
+    const share = async () => {
+      // iPhone：共有画面から「ビデオを保存」「画像を保存」で写真アプリに入る
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file] }); }
+        catch (e) { if (e && e.name !== 'AbortError') setNote('保存できませんでした。もう一度押してください。', true); }
+        return;
+      }
+      // パソコンなど：ダウンロードとして保存
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(file); a.download = file.name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      setNote('ダウンロードしました。');
+    };
+    btn.onclick = () => { if (file) share(); else if (failed) prepare(); };
+    prepare();
+    return () => ctrl.abort();
+  }
   // 1つを大きく見る。fromGallery のときは「この日の日記を開く」を出す
   function openMediaViewer(v, date, fromGallery, galleryOverlay) {
     const viewer = document.createElement('div');
@@ -5608,13 +5702,17 @@ async function boot(user, profile) {
       <div class="media-viewer-date">${formatSelectedLabel(date)}</div>
       ${body}
       ${v.title ? `<div class="media-viewer-title">${escapeHtml(v.title)}</div>` : ''}
+      ${mediaSaveInfo(v) ? `<button type="button" class="media-save-btn">⬇ ${v.type === 'photo' ? '写真' : '動画'}を保存</button><div class="media-save-note"></div>` : ''}
       ${fromGallery ? '<button type="button" class="media-viewer-open">この日の日記を開く</button>' : ''}`;
     document.body.appendChild(viewer);
-    viewer.querySelector('.media-viewer-close').onclick = () => viewer.remove();
-    viewer.addEventListener('click', (ev) => { if (ev.target === viewer) viewer.remove(); });
+    const saveBtn = viewer.querySelector('.media-save-btn');
+    const stopSave = saveBtn ? wireMediaSave(v, date, saveBtn, viewer.querySelector('.media-save-note')) : null;
+    const closeViewer = () => { if (stopSave) stopSave(); viewer.remove(); };
+    viewer.querySelector('.media-viewer-close').onclick = closeViewer;
+    viewer.addEventListener('click', (ev) => { if (ev.target === viewer) closeViewer(); });
     const openBtn = viewer.querySelector('.media-viewer-open');
     if (openBtn) openBtn.onclick = async () => {
-      viewer.remove();
+      closeViewer();
       if (galleryOverlay) galleryOverlay.remove();
       await openDate(date);
     };
