@@ -139,7 +139,8 @@ body { margin: 0; background: var(--page-bg); color: var(--text); font-family: v
 .avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: var(--border); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--text2); vertical-align: middle; overflow: hidden; }
 .head-title { display: flex; align-items: center; min-width: 0; }
 .head-title .avatar { width: 44px; height: 44px; margin-right: 10px; font-size: 16px; border: 2px solid rgba(255,255,255,0.35); }
-.head-title .head-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.head-title .head-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.head-title .head-name.wrap2 { white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.25; }
 .head { padding-bottom: 10px; }
 .head-eyebrow { margin-bottom: 6px; }
 .match-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
@@ -247,6 +248,67 @@ textarea:focus { outline: none; border-color: var(--navy); background: var(--sur
 .tri-opt.active { border-color: var(--navy); background: var(--navy-light); }
 .tri-opt.active .tri-opt-text { color: var(--navy); font-weight: 700; }
 .coach-comment { margin-top: 8px; }
+.sess-time-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.sess-time { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--border2); border-radius: 10px; background: var(--surface2); color: var(--text); font-size: 18px; font-weight: 700; font-family: inherit; font-variant-numeric: tabular-nums; text-align: center; cursor: pointer; }
+.sess-time.empty { color: var(--text-faint); font-weight: 500; }
+.tw-ov { position: fixed; inset: 0; z-index: 3100; overscroll-behavior: contain; touch-action: none; background: rgba(0,0,0,0); display: flex; align-items: flex-end; transition: background .2s; }
+.tw-ov.show { background: rgba(0,0,0,0.5); }
+.tw-sheet { width: 100%; max-width: 520px; margin: 0 auto; background: #1C1C1E; color: #fff; border-radius: 26px 26px 0 0; padding: 16px 18px calc(22px + env(safe-area-inset-bottom)); transform: translateY(100%); transition: transform .22s ease; }
+.tw-ov.show .tw-sheet { transform: none; }
+.tw-head { display: flex; align-items: center; justify-content: space-between; }
+.tw-title { font-size: 17px; font-weight: 800; }
+.tw-x, .tw-ok { width: 46px; height: 46px; border-radius: 50%; border: 1px solid #3A3A3C; background: #2C2C2E; color: #fff; font-size: 20px; font-family: inherit; cursor: pointer; }
+.tw-ok { background: #F39237; border-color: #F39237; font-size: 22px; font-weight: 900; }
+.tw-body { position: relative; display: flex; justify-content: center; gap: 28px; height: 220px; margin: 14px 0 6px; }
+.tw-bar { position: absolute; left: 0; right: 0; top: 88px; height: 44px; border-radius: 12px; background: #2C2C2E; pointer-events: none; }
+.tw-col { position: relative; width: 84px; height: 220px; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; padding: 88px 0; box-sizing: border-box; scrollbar-width: none; -webkit-overflow-scrolling: touch; -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); }
+.tw-col::-webkit-scrollbar { display: none; }
+.tw-col { touch-action: pan-y; }
+.tw-item { height: 44px; line-height: 44px; text-align: center; font-size: 28px; font-variant-numeric: tabular-nums; scroll-snap-align: center; cursor: pointer; }
+.tw-clear { display: block; margin: 6px auto 0; background: none; border: none; color: #8E8E93; font-size: 13px; text-decoration: underline; font-family: inherit; cursor: pointer; }
+.sess-tilde { color: var(--text3); font-weight: 700; }
+.sess-no { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 10px; background: var(--navy-light); color: var(--navy); font-size: 11px; font-weight: 800; }
+.sess-menu-label { margin-top: 2px; }
+.sess-del { margin-left: auto; background: none; border: 1px solid var(--border2); color: var(--text3); border-radius: 12px; padding: 3px 10px; font-size: 11.5px; font-family: inherit; cursor: pointer; }
+.sess-add { display: block; width: 100%; margin-top: 12px; padding: 11px; border: 1px dashed var(--navy); border-radius: 10px; background: transparent; color: var(--navy); font-size: 13.5px; font-weight: 800; font-family: inherit; cursor: pointer; }
+.sess-add + .rec-block { margin-top: 18px; }
+.sess-ro-time { font-size: 12px; font-weight: 800; color: var(--navy); margin: 8px 0 4px; }
+/* ===== 使い方マニュアル（選手） ===== */
+.head-book-img { width: 32px; height: 32px; display: block; margin: auto; }
+.man-ov { position: fixed; inset: 0; z-index: 3000; background: #121212; color: #fff; display: flex; flex-direction: column; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.man-top { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 4px; }
+.man-top-title { font-size: 13px; font-weight: 700; color: #A0AEC0; }
+.man-close { background: none; border: 1px solid #3A3A3A; color: #fff; border-radius: 16px; padding: 6px 14px; font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer; }
+.man-track { flex: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.man-track::-webkit-scrollbar { display: none; }
+.man-page { flex: 0 0 100%; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; padding: 6px 20px 0; box-sizing: border-box; min-height: 0; }
+.man-shot { position: relative; height: min(56vh, 520px); aspect-ratio: 600 / 1216; border-radius: 18px; overflow: hidden; border: 2px solid #3A3A3A; background: #1E1E1E; flex-shrink: 0; }
+.man-shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.man-shot-ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12px; color: #6B7280; padding: 12px; }
+.man-mark { position: absolute; transform: translate(-50%, -50%); pointer-events: none; }
+.man-circle { border: 3px solid #E8804A; border-radius: 14px; box-shadow: 0 0 0 4px rgba(232,128,74,0.25); animation: manPulse 1.6s ease-in-out infinite; }
+.man-tap { width: 44px; height: 44px; border-radius: 50%; background: rgba(232,128,74,0.35); border: 3px solid #E8804A; animation: manPulse 1.2s ease-in-out infinite; }
+.man-label { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; background: #E8804A; color: #121212; font-size: 13px; font-weight: 900; padding: 4px 10px; border-radius: 12px; }
+.man-label.up { bottom: calc(100% + 10px); } .man-label.down { top: calc(100% + 10px); }
+.man-label.up::after, .man-label.down::after { content: ''; position: absolute; left: 50%; transform: translateX(-50%); border: 7px solid transparent; }
+.man-label.up::after { top: 100%; border-top-color: #E8804A; } .man-label.down::after { bottom: 100%; border-bottom-color: #E8804A; }
+.man-label.l { left: 0; transform: none; } .man-label.r { left: auto; right: 0; transform: none; }
+.man-label.l::after { left: 16px; transform: none; } .man-label.r::after { left: auto; right: 16px; transform: none; }
+@keyframes manPulse { 0%,100% { box-shadow: 0 0 0 3px rgba(232,128,74,0.25); } 50% { box-shadow: 0 0 0 9px rgba(232,128,74,0.08); } }
+.man-text { width: 100%; max-width: 420px; margin-top: 14px; }
+.man-step { font-size: 12px; font-weight: 900; color: #E8804A; letter-spacing: 0.05em; }
+.man-h { font-size: 19px; font-weight: 900; margin: 2px 0 6px; line-height: 1.35; }
+.man-p { font-size: 14.5px; line-height: 1.75; color: #D7DCE3; white-space: pre-wrap; }
+.man-big { font-size: 64px; margin-top: 12vh; }
+.man-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px 14px; }
+.man-dots { display: flex; gap: 4px; justify-content: center; flex: 1; min-width: 0; }
+.man-dot { width: 5px; height: 5px; border-radius: 50%; background: #3A3A3A; flex-shrink: 0; }
+.man-dot.on { background: #E8804A; width: 12px; border-radius: 3px; }
+.man-nav { min-width: 76px; padding: 11px 12px; border-radius: 22px; font-size: 14px; font-weight: 900; font-family: inherit; cursor: pointer; border: 1px solid #3A3A3A; background: #1E1E1E; color: #fff; }
+.man-nav.next { background: #E8804A; border-color: #E8804A; color: #121212; }
+.man-nav[disabled] { visibility: hidden; }
+
+.solo-old-text { font-size: 13px; color: var(--text2); background: var(--surface2); border: 1px solid var(--border2); border-radius: 10px; padding: 8px 10px; white-space: pre-wrap; line-height: 1.6; }
 .coach-comment-label { font-size: 10.5px; font-weight: 700; color: var(--text2); margin-bottom: 4px; display: flex; align-items: center; gap: 5px; }
 .coach-comment textarea { background: var(--navy-light); border-color: var(--border2); min-height: 36px; font-size: 13px; }
 .coach-comment textarea[readonly] { background: var(--surface2); color: var(--text2); cursor: default; }
@@ -423,6 +485,10 @@ input::placeholder, textarea::placeholder { color: var(--text-faint); }
 .role-opt.active { border-color: var(--navy); background: var(--navy); color: #fff; }
 .auth-btn { width: 100%; margin-top: 18px; padding: 12px; border: none; border-radius: 10px; background: var(--navy); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; }
 .auth-forgot { text-align: center; margin-top: 12px; font-size: 12.5px; color: var(--text2); text-decoration: underline; cursor: pointer; }
+.mail-help { margin-top: 12px; border: 1px solid var(--border2); border-radius: 10px; padding: 8px 12px; background: var(--surface2); font-size: 12.5px; line-height: 1.7; color: var(--text2); }
+.mail-help summary { cursor: pointer; font-weight: 800; color: var(--text); }
+.mail-help ol { margin: 8px 0 2px; padding-left: 20px; }
+.mail-help li + li { margin-top: 4px; }
 .auth-mail-note { margin-top: 12px; font-size: 11.5px; line-height: 1.6; color: var(--text3); }
 .auth-msg { font-size: 12.5px; margin-top: 10px; padding: 8px 10px; border-radius: 8px; }
 .auth-msg.err { background: var(--rust-light); color: var(--rust); }
@@ -432,6 +498,10 @@ input::placeholder, textarea::placeholder { color: var(--text-faint); }
 .footer-links { display: flex; justify-content: space-between; flex-wrap: wrap; padding: 14px 0 6px; gap: 8px 4px; }
 .footer-links > * { flex: 0 0 auto; padding: 0; }
 .footer-links.footer-links-2 { justify-content: center; gap: 8px 32px; }
+.btn-spin { display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px; border: 2px solid rgba(255,255,255,0.35); border-top-color: #fff; border-radius: 50%; animation: btnSpin .8s linear infinite; }
+.btn-spin.big { width: 28px; height: 28px; margin: 0; border-width: 3px; border-color: var(--border2); border-top-color: var(--navy); }
+@keyframes btnSpin { to { transform: rotate(360deg); } }
+.auth-btn[disabled] { opacity: 0.75; cursor: default; }
 .err-screen { display: flex; align-items: center; justify-content: center; min-height: 60vh; padding: 30px; text-align: center; color: var(--text2); font-size: 14px; }
 /* ── paywall ── */
 .pay-wrap { min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 50px 16px; background: var(--bg); }
@@ -593,6 +663,12 @@ html[data-theme="dream-notebook"] .brand-logo { --brand-text: #F2F2F2; }
 .inbox-allread { display: block; margin: 0 0 10px auto; background: none; border: none; color: var(--text3); font-family: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
 .head-bell-img { width: 26px; height: 32px; display: block; margin: auto; }
 .head-cal-img { width: 30px; height: 30px; display: block; margin: auto; }
+@media (max-width: 380px) {
+  .head-btns { gap: 6px; }
+  .head-new-btn, .head-cal-btn { width: 50px; height: 50px; border-radius: 14px; }
+  .head-bell-img { width: 21px; height: 26px; } .head-cal-img { width: 25px; height: 25px; } .head-book-img { width: 27px; height: 27px; }
+  .head-title .avatar { width: 36px; height: 36px; margin-right: 8px; }
+}
 .launcher-main { flex: 1; width: 100%; max-width: 520px; display: flex; flex-direction: column; justify-content: center; gap: clamp(36px, 7vh, 64px); padding: 16px 0 8vh; }
 .launcher-main .quote-card { margin-top: 0; }
 .launcher-tiles-area { width: 100%; display: flex; justify-content: center; }
@@ -1370,6 +1446,23 @@ const ID_PATTERN = /^[a-z0-9_]{4,20}$/;
 function idToEmail(id) { return `${id.toLowerCase()}@${ID_EMAIL_DOMAIN}`; }
 function isIdEmail(email) { return (email || '').toLowerCase().endsWith('@' + ID_EMAIL_DOMAIN); }
 function toLoginEmail(input) { const v = (input || '').trim(); return v.includes('@') ? v : idToEmail(v); }
+// ★7：ボタンを押したら「処理中…」にして、終わるまで押せなくする（二重登録を防ぐ）
+let authBusy = false;
+function authBtnLabel() { return authMode === 'signup' ? '仮登録する' : 'ログイン'; }
+function setAuthBusy(on) {
+  authBusy = on;
+  const btn = document.getElementById('a-submit');
+  if (!btn) return;
+  btn.disabled = on;
+  btn.innerHTML = on ? '<span class="btn-spin"></span>処理中…' : authBtnLabel();
+}
+// ★7：登録の途中でプロフィールの保存が止まったときのために、この端末に登録内容を覚えておく（次のログインで作り直す）
+const PENDING_PROFILE_KEY = 'selfplus.pendingProfile';
+function savePendingProfile(uid, data, coachMode) { try { localStorage.setItem(PENDING_PROFILE_KEY, JSON.stringify({ uid, data, coachMode: coachMode || null, at: Date.now() })); } catch (e) {} }
+function loadPendingProfile(uid) {
+  try { const v = JSON.parse(localStorage.getItem(PENDING_PROFILE_KEY) || 'null'); return v && v.uid === uid && v.data && Date.now() - v.at < 30 * 86400000 ? v : null; } catch (e) { return null; }
+}
+function clearPendingProfile() { try { localStorage.removeItem(PENDING_PROFILE_KEY); } catch (e) {} }
 let signupInProgress = false; // ID登録中は、プロフィール保存が終わるまで自動ログイン処理を待たせる
 
 // ── アカウント削除（Appleガイドライン5.1.1(v)対応）──
@@ -1618,7 +1711,19 @@ let authRole = 'student';
 let authCoachMode = 'new';
 let authStudentMode = 'team'; // 'team'（招待コードでチームに参加）| 'individual'（個人アカウント。Web版とiOSアプリ）
 
-function renderAuth() {
+// ★5：選び直し（コーチ／選手、個人で使う など）で描き直しても、入力した内容は消さない（パスワードは消す）
+function collectAuthInputs() {
+  const vals = {};
+  app.querySelectorAll('.auth-box input[id^="a-"], .auth-box select[id^="a-"]').forEach(el => {
+    if (el.id === 'a-pass') return;
+    vals[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+  });
+  return vals;
+}
+function renderAuth(opts = {}) {
+  const keptInputs = collectAuthInputs();
+  const keptMsgEl = opts.keepMsg ? document.querySelector('#a-msg .auth-msg') : null;
+  const keptMsg = keptMsgEl ? { html: keptMsgEl.innerHTML, type: keptMsgEl.classList.contains('err') ? 'err' : 'ok' } : null;
   app.innerHTML = `
     <div class="auth-wrap"><div class="auth-box">
       <div class="auth-title"><span class="brand-logo"><span class="bl-word">Self</span><span class="bl-plus"><svg viewBox="-12 -12 124 124" aria-hidden="true"><defs><filter id="blGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter></defs><path class="blp-gap" d="M34 4H66V34H96V66H66V96H34V66H4V34H34Z"/><path class="blp-glow" filter="url(#blGlow)" d="M34 4H66V34H96V66H66V96H34V66H4V34H34Z"/><path class="blp-line" d="M34 4H66V34H96V66H66V96H34V66H4V34H34Z"/></svg></span></span></div>
@@ -1698,11 +1803,20 @@ function renderAuth() {
             <span><a data-legal="terms">利用規約</a>と<a data-legal="privacy">プライバシーポリシー</a>に同意します。18歳未満の方は、保護者の同意を得たうえで登録してください。</span>
           </label>
         ` : ''}
-        <button id="a-submit" class="auth-btn">${authMode==='signup' ? '仮登録する' : 'ログイン'}</button>
+        <button id="a-submit" class="auth-btn" ${authBusy ? 'disabled' : ''}>${authBusy ? '<span class="btn-spin"></span>処理中…' : authBtnLabel()}</button>
         ${authMode === 'login' ? `<div class="auth-forgot" id="a-forgot">パスワードをお忘れですか？</div>
         <div class="auth-forgot" id="a-resend">確認メールが届かない方はこちら（もう一度送る）</div>` : ''}
-        <div class="auth-mail-note">※IDで登録した選手は、パスワードを忘れたらコーチに再設定を頼んでください。<br>※メールが届かない場合は、迷惑メールフォルダもご確認ください。送信元は noreply@yakyu-nikki.firebaseapp.com です。携帯会社のメール（docomo・au・SoftBank等）は届かないことがあるため、Gmail等のご利用をおすすめします。</div>
+        <div class="auth-mail-note">※IDで登録した選手は、パスワードを忘れたらコーチに再設定を頼んでください。<br>※メールが届かない場合は、迷惑メールフォルダもご確認ください。送信元は noreply@growlogapp.com（Self+）です。携帯会社のメール（docomo・au・SoftBank等）は届かないことがあるため、Gmail等のご利用をおすすめします。</div>
         <div id="a-msg"></div>
+        ${authMode === 'signup' || pendingAuthNotice ? `<details class="mail-help" ${pendingAuthNotice && pendingAuthNotice.type === 'ok' ? 'open' : ''}>
+          <summary>📩 確認メールが届かないとき</summary>
+          <ol>
+            <li><b>迷惑メールフォルダ</b>を見てください。iCloud は「迷惑メール」、Gmail は「迷惑メール」や「プロモーション」に入ることがあります。</li>
+            <li>送り主は <b>noreply@growlogapp.com</b>（Self+）です。<b>docomo・au・SoftBank</b> のメールの人は、メールの受信設定で <b>growlogapp.com</b> を「受け取る」に入れてください。</li>
+            <li>そのあと、ログインのタブの「確認メールが届かない方はこちら（もう一度送る）」を押してください。</li>
+            <li>それでも届かないときは、Gmail のアドレスで登録すると届きやすいです。</li>
+          </ol>
+        </details>` : ''}
       </div>
       ${legalLinksHtml()}
     </div></div>
@@ -1729,9 +1843,17 @@ function renderAuth() {
     toggleBtn.textContent = showing ? '表示' : '隠す';
   };
   wireLegalLinks(app);
+  Object.entries(keptInputs).forEach(([id, v]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (el.type === 'checkbox') el.checked = !!v;
+    else if (v && !el.value) el.value = v;
+  });
   if (pendingAuthNotice) {
     showAuthMsg(pendingAuthNotice.text, pendingAuthNotice.type);
     pendingAuthNotice = null;
+  } else if (keptMsg) {
+    showAuthMsg(keptMsg.html, keptMsg.type);
   }
 }
 function birthYearOptions() {
@@ -1768,6 +1890,7 @@ async function handleForgotPassword() {
 async function rollbackSignupAccount(cred) {
   try {
     await cred.user.delete();
+    clearPendingProfile();
     return true;
   } catch (e) {
     console.error('signup rollback failed:', e);
@@ -1775,6 +1898,12 @@ async function rollbackSignupAccount(cred) {
   }
 }
 async function handleSignup() {
+  if (authBusy) return;
+  setAuthBusy(true);
+  try { await handleSignupInner(); }
+  finally { signupInProgress = false; setAuthBusy(false); }
+}
+async function handleSignupInner() {
   const agreeEl = document.getElementById('a-agree');
   if (!agreeEl || !agreeEl.checked) { showAuthMsg('利用規約とプライバシーポリシーへの同意が必要です', 'err'); return; }
   const name = document.getElementById('a-name').value.trim();
@@ -1830,7 +1959,8 @@ async function handleSignup() {
     // Firestoreへの問い合わせ（招待コードの検証・発行）はセキュリティルール上
     // 認証済みユーザーでないと permission-denied になるため、
     // 先にFirebase Authenticationのアカウント作成を済ませる。
-    if (isIdSignup) signupInProgress = true;
+    // 登録が終わるまで、自動ログインの処理（画面の描き直し）を待たせる
+    signupInProgress = true;
     cred = await createUserWithEmailAndPassword(auth, signupEmail, password);
 
     if (isIndividualSignup) {
@@ -1895,7 +2025,9 @@ async function handleSignup() {
     if (isIndividualSignup) {
       Object.assign(profileData, { accountType: 'individual' });
     }
+    savePendingProfile(cred.user.uid, profileData, authRole === 'coach' ? authCoachMode : null);
     await setDoc(doc(db, 'users', cred.user.uid), profileData);
+    clearPendingProfile();
     // 新しいチームを作った場合：保存した直後にもう一度、同じコードの別チームがないか確認する。
     // ごくまれに他のコーチと同時に同じコードが発行された場合は、自分のコードを発行し直す
     // ごくまれに他のコーチと同時に同じコードで登録された場合は、登録を取り消して選び直してもらう
@@ -1922,8 +2054,15 @@ async function handleSignup() {
     } else {
       showAuthMsg('仮登録できました。届いた確認メールのリンクを開いてから、ログインしてください。メールが届かない場合は迷惑メールフォルダもご確認ください。', 'ok');
     }
-  } catch (e) {
+    // ★8：仮登録のあとは、いったんログアウトした状態に戻す。
+    //   （メール確認がまだのまま入っていると、確認後に同じアカウントでログインしても次の画面へ進めなかったため）
+    const okMsgEl = document.querySelector('#a-msg .auth-msg');
+    pendingAuthNotice = { text: okMsgEl ? okMsgEl.innerHTML : '仮登録できました。届いた確認メールのリンクを開いてから、ログインしてください。', type: 'ok' };
+    authMode = 'login';
     signupInProgress = false;
+    authBusy = false;
+    await appSignOut();
+  } catch (e) {
     if (isIdSignup && (e.code || '').includes('email-already-in-use')) {
       showAuthMsg('そのIDはすでに使われています。別のIDにしてください。', 'err');
       submitBtn.disabled = false;
@@ -1972,6 +2111,12 @@ async function handleResendVerification() {
   }
 }
 async function handleLogin() {
+  if (authBusy) return;
+  setAuthBusy(true);
+  try { await handleLoginInner(); }
+  finally { setAuthBusy(false); }
+}
+async function handleLoginInner() {
   const rawInput = document.getElementById('a-email').value.trim();
   lastAuthEmail = rawInput;
   const email = toLoginEmail(rawInput);
@@ -1997,6 +2142,8 @@ async function handleLogin() {
       await appSignOut();
       return;
     }
+    // ★8：前から同じアカウントで入ったままだと、自動の画面切りかえが起きないので、ここで次の画面へ進める
+    if (routedUid !== cred.user.uid) routeAuthUser(auth.currentUser);
   } catch (e) { showAuthMsg(translateError(e), 'err'); }
 }
 function translateError(e) {
@@ -2011,9 +2158,14 @@ function translateError(e) {
 }
 
 /* ────────── 起動フロー ────────── */
-onAuthStateChanged(auth, async (user) => {
-  if (signupInProgress) return; // ID登録の途中（プロフィール保存前）は何もしない
+let routedUid = null; // 今の画面を出しているアカウント（同じ人の二重の画面切りかえを防ぐ）
+onAuthStateChanged(auth, (user) => routeAuthUser(user));
+async function routeAuthUser(user) {
+  if (signupInProgress) return; // 登録の途中（プロフィール保存前）は何もしない
   if (user && (user.emailVerified || isIdEmail(user.email))) {
+    routedUid = user.uid;
+    // ★7：契約の確認などで数秒かかるので、すぐ「読み込み中」を出す
+    app.innerHTML = `<div class="err-screen"><div><span class="btn-spin big"></span><div style="margin-top:12px;">読み込み中…</div></div></div>`;
     try {
       let profSnap;
       try {
@@ -2024,7 +2176,23 @@ onAuthStateChanged(auth, async (user) => {
         return;
       }
       if (!profSnap.exists()) {
-        app.innerHTML = `<div class="err-screen">プロフィールが見つかりませんでした。サポートにご連絡ください。</div>`;
+        // ★7：この端末で登録の途中に止まっていたら、覚えておいた登録内容でプロフィールを作り直す
+        const pending = loadPendingProfile(user.uid);
+        if (pending) {
+          try {
+            const pd = pending.data;
+            if (pd.role === 'coach' && pending.coachMode === 'new' && await isTeamCodeTaken(pd.teamCode, user.uid)) throw new Error('team code taken');
+            await setDoc(doc(db, 'users', user.uid), pd);
+            clearPendingProfile();
+            location.reload();
+            return;
+          } catch (e) { console.warn('[signup] プロフィールを作り直せませんでした', e); }
+        }
+        // 登録の途中で止まったアカウントなど。ここから動けなくならないよう、ログアウトと読み込み直しのボタンを出す
+        app.innerHTML = `<div class="err-screen">プロフィールが見つかりませんでした。<br>登録がとちゅうで止まった可能性があります。<br>読み込み直しても直らないときは、ログアウトして、お問い合わせからご連絡ください。
+          <div style="margin-top:18px;display:flex;gap:10px;justify-content:center;"><button type="button" class="removed-refresh-btn" id="noprof-reload">読み込み直す</button><button type="button" class="removed-refresh-btn" id="noprof-logout">ログアウト</button></div></div>`;
+        document.getElementById('noprof-reload').onclick = () => location.reload();
+        document.getElementById('noprof-logout').onclick = () => appSignOut();
         return;
       }
       const profile = profSnap.data();
@@ -2071,9 +2239,10 @@ onAuthStateChanged(auth, async (user) => {
       app.innerHTML = `<div class="err-screen">読み込みに失敗しました：${e.message}</div>`;
     }
   } else {
-    renderAuth();
+    routedUid = null;
+    renderAuth({ keepMsg: true });
   }
-});
+}
 
 async function routeStudent(user, profile) {
   // チームから外れた（コーチに削除された）選手は、担当コーチ検索より前にここで検知する
@@ -2600,7 +2769,7 @@ function mountReadonlyDiary(viewUid, profile, rState, opts = {}) {
             ${c4 ? `<span>${c4.icon} 体:${c4.label}</span>` : ''}
           </div>
         </div>
-        ${data.menu ? `<div class="card"><div class="card-label">メニュー<span class="tri-sub">（練習内容や大会で意識したこと）</span></div><div class="removed-readonly-text">${escapeHtml(data.menu)}</div></div>` : ''}
+        ${sessionsReadonlyHtml(data)}
         ${data.good ? `<div class="card good"><div class="card-label">◎ よかった点</div><div class="removed-readonly-text">${escapeHtml(data.good)}</div></div>` : ''}
         ${data.issue ? `<div class="card issue"><div class="card-label">△ 改善点</div><div class="removed-readonly-text">${escapeHtml(data.issue)}</div></div>` : ''}
         ${(() => { const c = data.coachComment !== undefined ? data.coachComment : mergedOldComment(data); return c ? `<div class="card"><div class="card-label">💬 コーチコメント</div><div class="removed-readonly-text">${escapeHtml(c)}</div></div>` : ''; })()}
@@ -2709,7 +2878,7 @@ async function renderCoachArchiveScreen(user, profile) {
     </div>
     <div class="wrap">
       <div class="removed-banner">
-        ${members.length ? `<select class="modal-select archive-select" id="archive-player">${members.map((m, i) => `<option value="${i}">${escapeHtml(m.data.displayName || '選手')}さん</option>`).join('')}</select>` : '<div class="removed-banner-text">このチームの選手が見つかりませんでした。</div>'}
+        ${members.length ? `<select class="modal-select archive-select" id="archive-player">${members.map((m, i) => `<option value="${i}">${escapeHtml(m.data.displayName || '選手')}</option>`).join('')}</select>` : '<div class="removed-banner-text">このチームの選手が見つかりませんでした。</div>'}
         <div class="removed-refresh-row"><button class="removed-refresh-btn" id="archive-back">← 戻る</button></div>
       </div>
       <div class="cal" id="removed-cal"></div>
@@ -2908,6 +3077,7 @@ function phraseHtml(clauses) {
   return (clauses || []).map(cl => `<span class="qc">${cl.map(ph => `<span class="qp">${escapeHtml(ph)}</span>`).join('')}</span>`).join('');
 }
 const HEAD_BELL_ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='3.6 1.6 16.8 21'%3E%3Cpath fill='%23fff' d='M12 1.8c-.9 0-1.6.7-1.6 1.6v.6C7.6 4.7 5.7 7.2 5.7 10.2v4.2l-1.6 2.1c-.4.6 0 1.4.7 1.4h14.4c.7 0 1.1-.8.7-1.4l-1.6-2.1v-4.2c0-3-1.9-5.5-4.7-6.2v-.6c0-.9-.7-1.6-1.6-1.6z'/%3E%3Cpath fill='%23fff' d='M9.2 19.4h5.6a2.8 2.8 0 0 1-5.6 0z'/%3E%3C/svg%3E";
+const HEAD_BOOK_ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M12 6.6C9.8 5 6.8 4.5 2.8 5v13.2c4-.5 7 0 9.2 1.6 2.2-1.6 5.2-2.1 9.2-1.6V5c-4-.5-7 0-9.2 1.6z'/%3E%3Cpath d='M12 6.6v13.2'/%3E%3C/svg%3E";
 const HEAD_CAL_ICON = 'data:image/png;base64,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';
 const LAUNCHER_LOGO_IMG = 'data:image/jpeg;base64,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';
 const LAUNCHER_ATHLETE_IMG = 'data:image/jpeg;base64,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';
@@ -2937,9 +3107,26 @@ function escapeHtml(s) { return (s || '').replace(/[&<>"']/g, c => ({ '&': '&amp
 // 何か入っているかどうかを見る（★重要フラグだけが立ってるケースなどを除外するため）。
 // boot()の中だけでなく、離脱後の生徒画面（renderRemovedStudentScreen）からも使うため、
 // どちらからも呼べるようにトップレベルで定義する。
+// ★4：練習・試合時間とメニュー（2部練などで最大4つ）。1つ目のメニューは、今までどおり data.menu にも入れる
+const SESSION_MAX = 4;
+function entrySessions(data) {
+  const list = Array.isArray(data && data.sessions) && data.sessions.length
+    ? data.sessions.map(x => ({ start: (x && x.start) || '', end: (x && x.end) || '', menu: (x && x.menu) || '' }))
+    : [{ start: '', end: '', menu: '' }];
+  list[0].menu = (data && data.menu) || ''; // 1つ目は data.menu が正（前のアプリで書いた分もそのまま見える）
+  return list.slice(0, SESSION_MAX);
+}
+function sessionTimeText(x) { return x.start || x.end ? `${x.start || '--:--'}〜${x.end || '--:--'}` : ''; }
+// 前の記録の画面など、読むだけの所で使う
+function sessionsReadonlyHtml(data) {
+  const list = entrySessions(data).filter(x => x.menu.trim() || x.start || x.end);
+  if (!list.length) return '';
+  return `<div class="card"><div class="card-label">メニュー<span class="tri-sub">（練習内容や大会で意識したこと）</span></div>${list.map((x, i) =>
+    `${list.length > 1 || sessionTimeText(x) ? `<div class="sess-ro-time">🕐 ${list.length > 1 ? `${i + 1}部　` : ''}${escapeHtml(sessionTimeText(x) || '時間なし')}</div>` : ''}<div class="removed-readonly-text">${escapeHtml(x.menu)}</div>`).join('')}</div>`;
+}
 function hasEntryContent(data) {
   if (!data) return false;
-  const textFields = [data.menu, data.good, data.issue, data.gameGood, data.gameIssue];
+  const textFields = [data.menu, data.good, data.issue, data.gameGood, data.gameIssue, ...entrySessions(data).map(x => x.menu + x.start + x.end)];
   if (textFields.some(v => (v || '').trim())) return true;
   if (Array.isArray(data.videos) && data.videos.length) return true;
   if (Array.isArray(data.thread) && data.thread.length) return true;
@@ -3008,6 +3195,8 @@ async function boot(user, profile) {
   // チームごとに分けるもの（メッセージ・コーチコメント・コーチの動画・見たよ・書いてね・既読）は、
   // 前のやりとりを移し終えた選手（teamDataSplit）だけ、チームごとの置き場所（tday など）を使う
   const MY_TEAMS = isCoach ? [profile.teamCode].filter(Boolean) : [profile.teamCode, ...(profile.extraTeamCodes || [])].filter(Boolean);
+  // 個人プランの選手（チームに入っていない）。コーチがいないので、ベル・コーチコメント・メッセージを出さず、代わりに「メモ」を出す
+  const IS_SOLO = !isCoach && !profile.teamCode;
   const SPLIT_BY_UID = { [user.uid]: !!profile.teamDataSplit };
   TEAM.forEach(m => { if (m.split) SPLIT_BY_UID[m.uid] = true; });
   const CUR_TEAM_KEY = `selfplus.curTeam.${user.uid}`;
@@ -3220,6 +3409,93 @@ async function boot(user, profile) {
     return `<div class="free-card">${escapeHtml(text)}</div>`;
   }
 
+  // ===== 使い方マニュアル（選手）=====
+  // 写真は manual フォルダ（growlog-v2.html と同じ場所）に置く。印の位置は写真の左上を0、右下を100とした％
+  // t: 'circle'（四角い丸で囲む。w・h は大きさの％）／'tap'（指で押すところ）。label の下向き=up（印の上に出す）、down（印の下に出す）
+  function manualPages() {
+    const pages = [
+      { big: '📘', title: 'Self+ の使い方', text: '毎日の記録のつけ方を、じゅんばんに説明するよ。\n左右にスワイプしてめくってね。' },
+      { img: 'launcher', title: '「日記を記入」から入ろう', text: 'アプリを開いたら、「日記を記入」をタップしよう。', marks: [{ t: 'circle', x: 29.9, y: 52.7, w: 33, h: 16, label: 'ここをタップ', pos: 'up' }] },
+      { img: 'home', title: '叶える目標を書こう', text: '叶えたい目標を書いておこう。\nアプリを開くたびに、毎日目に入るよ。', marks: [{ t: 'circle', x: 50, y: 23.2, w: 82, h: 6.5, label: 'ここに書く', pos: 'down' }] },
+      { img: 'home', title: '試合の日を登録しよう', text: 'カレンダーの日付を長押しすると、試合の日に⭐がつくよ。', marks: [{ t: 'tap', x: 73.6, y: 59.9, label: '長押し', pos: 'up' }] },
+      { img: 'matches', title: '試合名を書こう', text: '試合名を書いておくと、「〇月の試合」にならんで見られるよ。', marks: [{ t: 'circle', x: 50, y: 74.3, w: 88, h: 15, label: '試合名を書く', pos: 'up' }] },
+      { img: 'launcher', title: 'アスリートに質問しよう', text: 'プロのアスリートに質問ができるよ。\nアスリート交流チャンネルのアスリートの方々が答えてくれるよ。', marks: [{ t: 'circle', x: 70.1, y: 52.7, w: 33, h: 16, label: 'ここをタップ', pos: 'up' }] },
+      { img: 'question-form', title: '聞きたいことを書いて送ろう', text: '聞いてみたいことを書いて、「送信する」を押そう。', marks: [{ t: 'circle', x: 50, y: 82.9, w: 92, h: 13, label: '聞きたいことを書く', pos: 'up' }, { t: 'tap', x: 73.3, y: 94.4 }] },
+      { img: 'home', title: '日付をタップして、毎日の記録へ', text: 'カレンダーの日付をタップすると、その日の記録のページに入れるよ。', marks: [{ t: 'tap', x: 26.3, y: 60.3, label: 'タップ', pos: 'up' }] },
+      { img: 'tasks', title: '月間目標を書こう', text: '今月がんばることを書こう。', marks: [{ t: 'circle', x: 50, y: 29.7, w: 82, h: 6.5, label: 'ここに書く', pos: 'down' }] },
+      { img: 'tasks', title: '「そのためにやること」を作ろう', text: '月間目標のために、毎日やることをリストにしよう。\n🤖 AIで自動で作ることもできるよ。', marks: [{ t: 'tap', x: 70, y: 35, label: 'AIで作る', pos: 'up' }, { t: 'circle', x: 50, y: 47.6, w: 84, h: 21, label: 'やることリスト', pos: 'down' }] },
+      { img: 'tasks-check', title: 'やったらチェックして消そう', text: 'やったことには、チェックを入れて消していこう。\n忘れずにね！', marks: [{ t: 'tap', x: 14, y: 39.9, label: 'チェック', pos: 'down', al: 'l' }] },
+      { img: 'record', title: '今日のことを書こう', text: 'コンディション（今日の調子）をえらんで、メニュー（やった練習）を書こう。\n書くのを止めると、自動で保存されるよ。', marks: [{ t: 'circle', x: 50, y: 34.8, w: 88, h: 56, label: '今日の調子', pos: 'up' }, { t: 'circle', x: 50, y: 73.6, w: 82, h: 11, label: 'やった練習', pos: 'down' }] },
+      { img: 'submit', title: 'よかった点・改善点を書いて「登録」！', text: 'よかったこと、次に直したいことを書いたら、最後に「登録」を押そう。', marks: [{ t: 'circle', x: 50, y: 43, w: 82, h: 7, label: '登録', pos: 'down' }] },
+      { img: 'media', title: '動画・写真をのせよう', text: '練習の動画や写真をのせておくと、あとで見くらべられるよ。', marks: [{ t: 'circle', x: 50, y: 86.2, w: 82, h: 16.5, label: 'タップして選ぶ', pos: 'up' }] },
+    ];
+    if (!IS_SOLO) {
+      pages.push({ img: 'coach', title: 'コーチコメントを見よう', text: 'コーチからのコメントが、ここにとどくよ。', marks: [{ t: 'circle', x: 50, y: 43.2, w: 82, h: 13, label: 'コーチコメント', pos: 'up' }] });
+      pages.push({ img: 'messages', title: 'コーチとメッセージで話そう', text: '書いて「送信」を押すと、コーチにとどくよ。', marks: [{ t: 'circle', x: 50, y: 50.5, w: 84, h: 52, label: 'メッセージ', pos: 'up' }, { t: 'tap', x: 81.8, y: 87.8, label: '送信', pos: 'up', al: 'r' }] });
+      pages.push({ img: 'home', title: '🔔 ベルでお知らせを見よう', text: 'コーチからのメッセージやコメントがとどくと、ベルに数字が出るよ。\n押すと、新しいお知らせが見られるよ。', marks: [{ t: 'tap', x: 87.3, y: 6.4, label: 'お知らせ', pos: 'down', al: 'r' }] });
+    }
+    pages.push({ big: '🔥', title: 'さあ、はじめよう！', text: 'わからなくなったら、いつでも右上の📖（本のマーク）を押してね。', end: true });
+    return pages;
+  }
+  function manualMarkHtml(m) {
+    const label = m.label ? `<span class="man-label ${m.pos === 'down' ? 'down' : 'up'} ${m.al || ''}">${escapeHtml(m.label)}</span>` : '';
+    if (m.t === 'circle') return `<div class="man-mark man-circle" style="left:${m.x}%;top:${m.y}%;width:${m.w}%;height:${m.h}%;">${label}</div>`;
+    return `<div class="man-mark man-tap" style="left:${m.x}%;top:${m.y}%;">${label}</div>`;
+  }
+  const MANUAL_SEEN_KEY = `manualseen:${user.uid}`;
+  function openManual() {
+    const pages = manualPages();
+    const steps = pages.filter(pg => !pg.big).length;
+    let stepNo = 0;
+    const ov = document.createElement('div');
+    ov.className = 'man-ov';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-label', '使い方');
+    ov.innerHTML = `
+      <div class="man-top"><span class="man-top-title">使い方</span><button type="button" class="man-close" id="man-close">とじる ✕</button></div>
+      <div class="man-track" id="man-track">${pages.map(pg => {
+        const no = pg.big ? '' : `${++stepNo} / ${steps}`;
+        const shot = pg.big ? `<div class="man-big">${pg.big}</div>` : `<div class="man-shot"><div class="man-shot-ph">（ここに画面の写真が入ります）</div><img src="manual/${pg.img}.jpg" alt="" loading="lazy" onload="if(this.previousElementSibling)this.previousElementSibling.remove()" onerror="this.remove()">${(pg.marks || []).map(manualMarkHtml).join('')}</div>`;
+        return `<section class="man-page">${shot}<div class="man-text">${no ? `<div class="man-step">${no}</div>` : ''}<div class="man-h">${escapeHtml(pg.title)}</div><div class="man-p">${escapeHtml(pg.text)}</div></div></section>`;
+      }).join('')}</div>
+      <div class="man-bottom"><button type="button" class="man-nav" id="man-prev">← もどる</button><div class="man-dots" id="man-dots">${pages.map(() => '<span class="man-dot"></span>').join('')}</div><button type="button" class="man-nav next" id="man-next">つぎへ →</button></div>`;
+    document.body.appendChild(ov);
+    const track = ov.querySelector('#man-track');
+    const prev = ov.querySelector('#man-prev'), next = ov.querySelector('#man-next');
+    const dots = [...ov.querySelectorAll('.man-dot')];
+    let cur = 0;
+    const update = () => {
+      cur = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+      dots.forEach((d, i) => d.classList.toggle('on', i === cur));
+      prev.disabled = cur === 0;
+      next.textContent = cur === pages.length - 1 ? 'はじめる！' : 'つぎへ →';
+    };
+    const go = (i) => track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' });
+    track.addEventListener('scroll', () => requestAnimationFrame(update));
+    const close = () => { ov.remove(); kvSet(MANUAL_SEEN_KEY, String(Date.now())).catch(() => {}); };
+    prev.onclick = () => go(Math.max(0, cur - 1));
+    next.onclick = () => { if (cur >= pages.length - 1) close(); else go(cur + 1); };
+    ov.querySelector('#man-close').onclick = close;
+    update();
+  }
+  // 初めての選手には、使い方を自動で1回だけ見せる（今までの選手も、この更新のあとに1回）
+  let manualChecked = false;
+  async function maybeAutoShowManual() {
+    if (isCoach || manualChecked) return;
+    manualChecked = true;
+    try { const r = await kvGet(MANUAL_SEEN_KEY); if (!r || !r.value) openManual(); } catch (e) {}
+  }
+  // 上の選手名：長い名前は文字を小さくして、切れずに全部見せる（22px → 最小14px。それでも入らなければ2行）
+  function fitHeadName() {
+    const el = document.querySelector('#head-title .head-name');
+    if (!el) return;
+    el.classList.remove('wrap2');
+    let size = 22;
+    el.style.fontSize = size + 'px';
+    while (size > 14 && el.scrollWidth > el.clientWidth + 1) { size -= 1; el.style.fontSize = size + 'px'; }
+    if (el.scrollWidth > el.clientWidth + 1) el.classList.add('wrap2');
+  }
+  window.addEventListener('resize', () => fitHeadName());
   async function render() {
     const player = TEAM.find(r => r.uid === state.playerId);
     const showHome = !isCoach && state.view === 'home';
@@ -3228,11 +3504,12 @@ async function boot(user, profile) {
       <div class="head">
         <div class="head-text">
           <div class="head-eyebrow"><span class="brand-badge" id="brand-to-top" role="button" aria-label="トップへ" style="cursor:pointer;">Self+</span>${escapeHtml(profile.sport || '')}</div>
-          <div class="head-title" id="head-title">${player ? avatarHtml(player.photo, player.name) + `<span class="head-name">${escapeHtml(player.name)}さん</span>` : ''}</div>
+          <div class="head-title" id="head-title">${player ? avatarHtml(player.photo, player.name) + `<span class="head-name">${escapeHtml(player.name)}${isCoach ? '' : 'さん'}</span>` : ''}</div>
           ${teamSwitchHtml()}
         </div>
         <div class="head-btns">
-          <button class="head-new-btn" id="head-new-btn" aria-label="新着"><img class="head-bell-img" src="${HEAD_BELL_ICON}" alt=""><span class="head-new-badge ${inboxUnreadCount() ? 'on' : ''}" id="head-new-badge">${inboxBadgeText()}</span></button>
+          ${!isCoach ? `<button class="head-new-btn head-help-btn" id="head-help-btn" aria-label="使い方"><img class="head-book-img" src="${HEAD_BOOK_ICON}" alt=""></button>` : ''}
+          ${IS_SOLO ? '' : `<button class="head-new-btn" id="head-new-btn" aria-label="新着"><img class="head-bell-img" src="${HEAD_BELL_ICON}" alt=""><span class="head-new-badge ${inboxUnreadCount() ? 'on' : ''}" id="head-new-badge">${inboxBadgeText()}</span></button>`}
           ${showCalToggle ? `<button class="head-cal-btn" id="head-cal-btn" aria-label="カレンダーを開く"><img class="head-cal-img" src="${HEAD_CAL_ICON}" alt=""></button>` : ''}
         </div>
       </div>
@@ -3257,6 +3534,7 @@ async function boot(user, profile) {
         ${legalLinksHtml()}
       </div>
     `;
+    fitHeadName();
     document.getElementById('settings-link').onclick = () => openSettingsModal();
     document.getElementById('logout-link').onclick = () => appSignOut();
     const portalLinkEl = document.getElementById('portal-link');
@@ -3270,6 +3548,9 @@ async function boot(user, profile) {
     if (calBtn) calBtn.onclick = () => { state.calExpanded = !state.calExpanded; renderCalendar(); };
     const newBtn = document.getElementById('head-new-btn');
     if (newBtn) newBtn.onclick = () => openInbox();
+    const helpBtn = document.getElementById('head-help-btn');
+    if (helpBtn) helpBtn.onclick = () => openManual();
+    maybeAutoShowManual();
     const titleEl = document.getElementById('head-title');
     if (titleEl && !isCoach && state.view === 'detail') {
       titleEl.style.cursor = 'pointer';
@@ -3427,7 +3708,7 @@ async function boot(user, profile) {
         await flushGoalSave();
         state.playerId = btn.dataset.id;
         const titleEl = document.getElementById('head-title');
-        if (titleEl) { const pl = TEAM.find(r => r.uid === state.playerId); titleEl.innerHTML = avatarHtml(pl.photo, pl.name) + `<span class="head-name">${escapeHtml(pl.name)}さん</span>`; }
+        if (titleEl) { const pl = TEAM.find(r => r.uid === state.playerId); titleEl.innerHTML = avatarHtml(pl.photo, pl.name) + `<span class="head-name">${escapeHtml(pl.name)}</span>`; fitHeadName(); }
         renderTabs();
         state.calExpanded = false;
         await renderCalendar();
@@ -3919,6 +4200,8 @@ async function boot(user, profile) {
     if (data.gameGoodComment === undefined) data.gameGoodComment = '';
     if (data.gameIssueComment === undefined) data.gameIssueComment = '';
     if (data.playerUpdatedAt === undefined) data.playerUpdatedAt = null;
+    if (data.memo === undefined) data.memo = '';
+    data.sessions = entrySessions(data);
     if (data.important === undefined) data.important = false;
     // コーチコメントは1つにまとめた。前の「よかった点」「改善点」のコメントは消さずに残し、
     // まだ1つのコメント（coachComment）がない日は、2つをつなげて見せる
@@ -4052,6 +4335,155 @@ async function boot(user, profile) {
       <div class="tri-opt ${value === o.v ? 'active' : ''}" data-group="${group}" data-value="${o.v}">
         <span class="tri-opt-icon">${o.icon}</span><span class="tri-opt-text">${o.label}</span>
       </div>`).join('')}</div>`;
+  }
+  // ★4：時間（5分おき）→ メニュー を1組にして、「＋」で最大4組まで増やせる
+  // ★4：時間はボタン。押すと、iPhoneの目覚ましのようなドラム（時・分）が下から出る
+  function sessionTimeSelectHtml(kind, i, value) {
+    return `<button type="button" class="sess-time ${value ? '' : 'empty'}" data-sess-${kind}="${i}" data-value="${value || ''}" aria-label="${kind === 'start' ? '開始時間' : '終了時間'}">${value || '--:--'}</button>`;
+  }
+  function setSessTime(el, v) { el.dataset.value = v || ''; el.textContent = v || '--:--'; el.classList.toggle('empty', !v); }
+  function openTimeWheel(title, value, onDone) {
+    const ITEM = 44;
+    const hours = Array.from({ length: 24 }, (_, k) => k);
+    const mins = Array.from({ length: 12 }, (_, k) => k * 5);
+    const [h0, m0] = (value || '09:00').split(':').map(Number);
+    // ぐるぐる回るように、数字を何周分か並べて、いつも真ん中の周に戻す
+    const LOOPS = 7, MID = 3;
+    const loopItems = (labels) => Array.from({ length: LOOPS }, () => labels.map(t => `<div class="tw-item">${t}</div>`).join('')).join('');
+    const ov = document.createElement('div');
+    ov.className = 'tw-ov';
+    ov.innerHTML = `<div class="tw-sheet" role="dialog" aria-label="${escapeAttr(title)}">
+      <div class="tw-head"><button type="button" class="tw-x" aria-label="やめる">✕</button><div class="tw-title">${escapeHtml(title)}</div><button type="button" class="tw-ok" aria-label="決定">✓</button></div>
+      <div class="tw-body"><div class="tw-bar"></div>
+        <div class="tw-col" data-col="h">${loopItems(hours.map(v => String(v)))}</div>
+        <div class="tw-col" data-col="m">${loopItems(mins.map(v => pad(v)))}</div>
+      </div>
+      ${value ? '<button type="button" class="tw-clear">時間を消す</button>' : ''}
+    </div>`;
+    document.body.appendChild(ov);
+    requestAnimationFrame(() => ov.classList.add('show'));
+    // ドラムを回している間、うしろの画面が動かないように止めておく
+    const lockY = window.scrollY;
+    const bodyStyle = document.body.style;
+    const prevBody = { position: bodyStyle.position, top: bodyStyle.top, left: bodyStyle.left, right: bodyStyle.right, overflow: bodyStyle.overflow };
+    Object.assign(bodyStyle, { position: 'fixed', top: `-${lockY}px`, left: '0', right: '0', overflow: 'hidden' });
+    ov.addEventListener('touchmove', ev => { if (!ev.target.closest('.tw-col')) ev.preventDefault(); }, { passive: false });
+    const unlock = () => { Object.assign(bodyStyle, prevBody); window.scrollTo(0, lockY); };
+    const cols = [...ov.querySelectorAll('.tw-col')];
+    const shade = (col) => {
+      const c = col.scrollTop / ITEM;
+      [...col.children].forEach((it, k) => {
+        const d = Math.min(Math.abs(k - c), 3.5);
+        it.style.opacity = String(1 - d * 0.26);
+        it.style.transform = `scale(${1 - d * 0.06})`;
+      });
+    };
+    const sizes = [24, 12];
+    const pick = (ci) => { const n = sizes[ci]; const k = Math.round(cols[ci].scrollTop / ITEM); return ((k % n) + n) % n; };
+    const recenter = (ci) => { const col = cols[ci]; col.scrollTop = (MID * sizes[ci] + pick(ci)) * ITEM; shade(col); };
+    cols.forEach((col, ci) => {
+      let t = null;
+      col.addEventListener('scroll', () => {
+        requestAnimationFrame(() => shade(col));
+        clearTimeout(t);
+        t = setTimeout(() => recenter(ci), 140); // 止まったら真ん中の周に戻す（見た目は変わらない）
+      });
+      [...col.children].forEach((it, k) => { it.onclick = () => col.scrollTo({ top: k * ITEM, behavior: 'smooth' }); });
+    });
+    cols[0].scrollTop = (MID * 24 + (h0 % 24)) * ITEM;
+    cols[1].scrollTop = (MID * 12 + Math.min(11, Math.round(m0 / 5))) * ITEM;
+    cols.forEach(shade);
+    let closed = false;
+    const close = () => { if (closed) return; closed = true; unlock(); ov.classList.remove('show'); setTimeout(() => ov.remove(), 200); };
+    ov.addEventListener('click', ev => { if (ev.target === ov) close(); });
+    ov.querySelector('.tw-x').onclick = close;
+    ov.querySelector('.tw-ok').onclick = () => {
+      const h = pick(0);
+      const m = pick(1) * 5;
+      close(); onDone(`${pad(h)}:${pad(m)}`);
+    };
+    const clr = ov.querySelector('.tw-clear');
+    if (clr) clr.onclick = () => { close(); onDone(''); };
+  }
+  function sessionsEditHtml(e) {
+    const list = e.sessions && e.sessions.length ? e.sessions : entrySessions(e);
+    const many = list.length > 1;
+    return list.map((x, i) => {
+      const menuId = i === 0 ? 'f-menu' : `f-menu-${i}`;
+      return `<div class="rec-block sess-block">
+        <div class="card-label">🕐 練習・試合時間${many ? `<span class="sess-no">${i + 1}部</span>` : ''}${savedMarkHtml(`f-time-${i}`)}${i > 0 ? `<button type="button" class="sess-del" data-sess-del="${i}">✕ 消す</button>` : ''}</div>
+        <div class="sess-time-row">${sessionTimeSelectHtml('start', i, x.start)}<span class="sess-tilde">〜</span>${sessionTimeSelectHtml('end', i, x.end)}</div>
+        <div class="card-label sess-menu-label">メニュー${many ? `<span class="sess-no">${i + 1}部</span>` : ''}<span class="tri-sub">（練習内容や大会で意識したこと）</span>${savedMarkHtml(menuId)}</div>
+        <textarea id="${menuId}" data-sess-menu="${i}" placeholder="${i === 0 ? '今日やった練習内容を書こう' : 'この時間にやった練習内容を書こう'}">${escapeHtml(x.menu)}</textarea>
+      </div>`;
+    }).join('') + (list.length < SESSION_MAX ? `<button type="button" class="sess-add" id="sess-add">＋ 時間とメニューを追加（2部練など）</button>` : '');
+  }
+  // 画面に入っている時間とメニューを、state.entry に入れる
+  function syncSessionsFromDom() {
+    const list = (state.entry.sessions || []).map(x => ({ ...x }));
+    document.querySelectorAll('[data-sess-start]').forEach(el => { const i = +el.dataset.sessStart; if (list[i]) list[i].start = el.dataset.value || ''; });
+    document.querySelectorAll('[data-sess-end]').forEach(el => { const i = +el.dataset.sessEnd; if (list[i]) list[i].end = el.dataset.value || ''; });
+    document.querySelectorAll('[data-sess-menu]').forEach(el => { const i = +el.dataset.sessMenu; if (list[i]) list[i].menu = el.value; });
+    if (!list.length) return;
+    state.entry.sessions = list;
+    state.entry.menu = list[0].menu;
+  }
+  function timeAfter(t, minutes) {
+    const [h, m] = t.split(':').map(Number);
+    const v = Math.min(h * 60 + m + minutes, 23 * 60 + 55);
+    return `${pad(Math.floor(v / 60))}:${pad(v % 60)}`;
+  }
+  function wireSessions() {
+    document.querySelectorAll('[data-sess-start], [data-sess-end]').forEach(el => {
+      el.onclick = () => {
+        const isStart = el.dataset.sessStart !== undefined;
+        const i = isStart ? el.dataset.sessStart : el.dataset.sessEnd;
+        const startEl = document.querySelector(`[data-sess-start="${i}"]`);
+        const endEl = document.querySelector(`[data-sess-end="${i}"]`);
+        // 終了が空なら、開始の2時間後から選びはじめる
+        const initial = el.dataset.value || (!isStart && startEl.dataset.value ? timeAfter(startEl.dataset.value, 120) : '');
+        openTimeWheel(isStart ? '開始時間' : '終了時間', initial, (v) => {
+          setSessTime(el, v);
+          // 開始を選んで終了が空なら、2時間後を入れておく（あとで直せる）
+          if (isStart && v && endEl && !endEl.dataset.value) setSessTime(endEl, timeAfter(v, 120));
+          scheduleAutoSave(`f-time-${i}`);
+        });
+      };
+    });
+    document.querySelectorAll('textarea[data-sess-menu]').forEach(el => {
+      if (el.id === 'f-menu') return; // 1つ目は、ほかの欄といっしょに準備する
+      autosizeTextarea(el);
+      el.addEventListener('input', () => { autosizeTextarea(el); scheduleAutoSave(el.id); });
+    });
+    const addBtn = document.getElementById('sess-add');
+    if (addBtn) addBtn.onclick = async () => {
+      clearTimeout(autoSaveTimer); autoSaveFields = new Set();
+      syncSessionsFromDom();
+      if (state.entry.sessions.length >= SESSION_MAX) return;
+      state.entry.sessions.push({ start: '', end: '', menu: '' });
+      await saveEntry();
+      renderPanel();
+      const last = document.querySelector(`[data-sess-start="${state.entry.sessions.length - 1}"]`);
+      if (last) last.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    };
+    document.querySelectorAll('[data-sess-del]').forEach(btn => {
+      btn.onclick = async () => {
+        const i = +btn.dataset.sessDel;
+        if (!confirm(`${i + 1}部の時間とメニューを消しますか？`)) return;
+        clearTimeout(autoSaveTimer); autoSaveFields = new Set();
+        syncSessionsFromDom();
+        state.entry.sessions.splice(i, 1);
+        await saveEntry();
+        renderPanel();
+      };
+    });
+  }
+  // 個人プランの「メモ」。チームにいたころのコーチコメントが残っている日は、読むだけで下に見せる
+  function soloMemoHtml(e) {
+    const old = (e.coachComment || '').trim();
+    return `<div class="rec-block memo"><div class="card-label">📝 メモ${savedMarkHtml('f-memo')}</div>
+      <textarea id="f-memo" placeholder="明日はこうしたい、次の試合で意識したいこと など">${escapeHtml(e.memo || '')}</textarea>
+      ${old ? `<div class="coach-comment"><div class="coach-comment-label">💬 前のコーチコメント</div><div class="solo-old-text">${escapeHtml(old)}</div></div>` : ''}</div>`;
   }
   function coachCommentHtml(id, value) {
     const isCoach = state.role === 'coach';
@@ -4698,7 +5130,7 @@ async function boot(user, profile) {
             if (state.playerId === studentUid && TEAM.length) {
               state.playerId = TEAM[0].uid;
               const titleEl = document.getElementById('head-title');
-              if (titleEl) titleEl.textContent = TEAM[0].name + 'さん';
+              if (titleEl) { titleEl.innerHTML = avatarHtml(TEAM[0].photo, TEAM[0].name) + `<span class="head-name">${escapeHtml(TEAM[0].name)}</span>`; fitHeadName(); }
             }
             renderTabs();
           } catch (e) {
@@ -4735,14 +5167,14 @@ async function boot(user, profile) {
         <div class="tri-group"><div class="tri-group-label">体<span class="tri-sub">（ボディ面）</span></div>${triSelectHtml('body', e.body, CONDITION_OPTS)}</div>
       </div>
       <div class="card record-card">
-        <div class="rec-block"><div class="card-label">メニュー<span class="tri-sub">（練習内容や大会で意識したこと）</span>${savedMarkHtml('f-menu')}</div>
-          <textarea id="f-menu" placeholder="今日やった練習内容を書こう">${escapeHtml(e.menu)}</textarea>
-          ${isCoach ? targetPickerHtml('menu', state.menuTarget) : ''}</div>
+        ${sessionsEditHtml(e)}
+        ${isCoach ? `<div class="rec-block">${targetPickerHtml('menu', state.menuTarget)}</div>` : ''}
         <div class="rec-block good"><div class="card-label">◎ よかった点${savedMarkHtml('f-good')}</div>
           <textarea id="f-good" placeholder="意識したことや、うまくいったこと">${escapeHtml(e.good)}</textarea></div>
         <div class="rec-block issue"><div class="card-label">△ 改善点${savedMarkHtml('f-issue')}</div>
           <textarea id="f-issue" placeholder="難しかったこと、次に直したいこと">${escapeHtml(e.issue)}</textarea>
-          ${coachCommentHtml('f-coach-comment', e.coachComment)}</div>
+          ${IS_SOLO ? '' : coachCommentHtml('f-coach-comment', e.coachComment)}</div>
+        ${IS_SOLO ? soloMemoHtml(e) : ''}
         ${isCoach ? `<div class="menu-send-row"><button class="submit-btn" id="menu-send-btn">登録</button><span class="menu-send-status" id="menu-send-status"></span></div>` : `
         <div class="submit-row">
           <button type="button" class="submit-btn ${e.submittedAt ? 'done' : ''}" id="submit-btn">${e.submittedAt ? '✓ 登録済み（もう一度登録する）' : '登録'}</button>
@@ -4775,6 +5207,9 @@ async function boot(user, profile) {
         <div class="video-err" id="v-err"></div>
         ${isCoach ? targetPickerHtml('video', state.videoTarget) : ''}
       </div>
+      ${IS_SOLO ? (e.thread.length ? `<div class="thread-card"><div class="thread-title">前のメッセージ</div>
+        <div class="thread">${e.thread.map(m => `<div class="msg"><div class="msg-meta">${escapeHtml(m.authorName || (m.author === 'coach' ? 'コーチ' : '自分'))} ・ ${escapeHtml(m.ts || '')}</div><div class="msg-bubble">${escapeHtml(m.text || '')}</div></div>`).join('')}</div>
+        <div class="thread-send-to">チームにいたころのやりとりです（読むだけ）</div></div>` : '') : `
       <div class="thread-card">
         <div class="thread-title">メッセージ</div>
         ${threadNoticeHtml(e)}
@@ -4786,7 +5221,7 @@ async function boot(user, profile) {
         </div>
         <div class="thread-input"><textarea id="t-input" aria-label="メッセージ"></textarea><button id="t-send">送信</button></div>
         <div class="thread-send-to">${formatSelectedLabel(state.selected)}の日記に送ります</div>
-      </div>
+      </div>`}
     `;
     document.getElementById('v-add').onclick = async () => {
       const title = document.getElementById('v-title').value.trim();
@@ -4885,8 +5320,9 @@ async function boot(user, profile) {
       menuSendBtn.onclick = async () => {
         clearTimeout(autoSaveTimer);
         autoSaveFields = new Set();
-        const text = document.getElementById('f-menu').value;
-        state.entry.menu = text;
+        syncSessionsFromDom();
+        const text = state.entry.menu;
+        const sessionsCopy = state.entry.sessions.map(x => ({ ...x }));
         const status = document.getElementById('menu-send-status');
         menuSendBtn.disabled = true;
         if (status) status.textContent = '保存中…';
@@ -4894,7 +5330,7 @@ async function boot(user, profile) {
           await saveEntry();
           const others = resolveTargetUids(state.menuTarget).filter(uid => uid !== state.playerId);
           for (const uid of others) {
-            await mergeIntoOtherEntry(uid, (data) => { data.menu = text; });
+            await mergeIntoOtherEntry(uid, (data) => { data.menu = text; data.sessions = sessionsCopy.map(x => ({ ...x })); });
           }
           if (status) status.textContent = '保存しました';
         } catch (e) {
@@ -4942,14 +5378,16 @@ async function boot(user, profile) {
         });
       };
     });
-    ['f-menu', 'f-good', 'f-issue', 'f-coach-comment'].forEach(id => {
+    ['f-menu', 'f-good', 'f-issue', 'f-coach-comment', 'f-memo'].forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
       autosizeTextarea(el);
       if (el.readOnly) return;
       el.addEventListener('input', () => { autosizeTextarea(el); scheduleAutoSave(id); });
     });
-    document.getElementById('t-send').onclick = () => sendThread();
+    wireSessions();
+    const tSendEl = document.getElementById('t-send');
+    if (tSendEl) tSendEl.onclick = () => sendThread();
     fillThreadHistory();
     document.querySelectorAll('[data-msg-del]').forEach(btn => {
       btn.onclick = () => {
@@ -5109,7 +5547,7 @@ async function boot(user, profile) {
     overlay.innerHTML = `
       <div class="team-sheet media-sheet" role="dialog" aria-label="これまでの動画・写真">
         <div class="team-sheet-grip"></div>
-        <div class="team-sheet-title">これまでの動画・写真${isCoach && player ? `（${escapeHtml(player.name)}さん）` : ''}</div>
+        <div class="team-sheet-title">これまでの動画・写真${isCoach && player ? `（${escapeHtml(player.name)}）` : ''}</div>
         <div class="media-scroll" id="media-scroll"><div class="media-empty" id="media-loading">読み込み中…</div></div>
       </div>`;
     document.body.appendChild(overlay);
@@ -5530,12 +5968,15 @@ async function boot(user, profile) {
   }
   async function saveEntry() {
     state.entry.menu = document.getElementById('f-menu').value; // コーチは、ほかの選手への共有だけ「登録」ボタンで行う
+    syncSessionsFromDom();
     state.entry.good = document.getElementById('f-good').value;
     state.entry.issue = document.getElementById('f-issue').value;
     const gameGoodEl = document.getElementById('f-game-good');
     const gameIssueEl = document.getElementById('f-game-issue');
     if (gameGoodEl) state.entry.gameGood = gameGoodEl.value;
     if (gameIssueEl) state.entry.gameIssue = gameIssueEl.value;
+    const memoEl = document.getElementById('f-memo');
+    if (memoEl) state.entry.memo = memoEl.value;
     if (state.role === 'coach') {
       const commentEl = document.getElementById('f-coach-comment');
       if (commentEl) state.entry.coachComment = commentEl.value;
