@@ -1384,7 +1384,7 @@ function openProQuestionModal(profile) {
         <input class="modal-select" id="proq-name" value="${escapeHtml(profile.displayName || '')}">
       </div>
       <div class="modal-field">
-        <div class="modal-label">競技名</div>
+        <div class="modal-label">競技・活動名</div>
         <input class="modal-select" id="proq-sport" value="${escapeHtml(profile.sport || '')}">
       </div>
       <div class="modal-field">
@@ -1752,8 +1752,8 @@ function renderAuth(opts = {}) {
             <div class="role-opt ${authRole==='student'?'active':''}" data-role="student">選手・生徒</div>
             <div class="role-opt ${authRole==='coach'?'active':''}" data-role="coach">コーチ</div>
           </div>
-          <label>競技名</label>
-          <input id="a-sport" type="text" placeholder="例）野球、サッカー、バスケットボール">
+          <label>競技・活動名</label>
+          <input id="a-sport" type="text" placeholder="例）野球、サッカー、ピアノ、吹奏楽">
           ${authRole === 'coach' ? `
             <label>チーム</label>
             <div class="role-row">
@@ -3157,7 +3157,7 @@ function sessionTimeText(x) { return x.start || x.end ? `${x.start || '--:--'}�
 function sessionsReadonlyHtml(data) {
   const list = entrySessions(data).filter(x => x.menu.trim() || x.start || x.end);
   if (!list.length) return '';
-  return `<div class="card"><div class="card-label">メニュー<span class="tri-sub">（練習内容や大会で意識したこと）</span></div>${list.map((x, i) =>
+  return `<div class="card"><div class="card-label">メニュー<span class="tri-sub">（やったこと・意識したこと）</span></div>${list.map((x, i) =>
     `${list.length > 1 || sessionTimeText(x) ? `<div class="sess-ro-time">🕐 ${list.length > 1 ? `${i + 1}部　` : ''}${escapeHtml(sessionTimeText(x) || '時間なし')}</div>` : ''}<div class="removed-readonly-text">${escapeHtml(x.menu)}</div>`).join('')}</div>`;
 }
 function hasEntryContent(data) {
@@ -4464,10 +4464,10 @@ async function boot(user, profile) {
       return `<div class="rec-block sess-block">
         <div class="card-label">🕐 活動時間${many ? `<span class="sess-no">${i + 1}部</span>` : ''}${savedMarkHtml(`f-time-${i}`)}${i > 0 ? `<button type="button" class="sess-del" data-sess-del="${i}">✕ 消す</button>` : ''}</div>
         <div class="sess-time-row">${sessionTimeSelectHtml('start', i, x.start)}<span class="sess-tilde">〜</span>${sessionTimeSelectHtml('end', i, x.end)}</div>
-        <div class="card-label sess-menu-label">メニュー${many ? `<span class="sess-no">${i + 1}部</span>` : ''}<span class="tri-sub">（練習内容や大会で意識したこと）</span>${savedMarkHtml(menuId)}</div>
-        <textarea id="${menuId}" data-sess-menu="${i}" placeholder="${i === 0 ? '今日やった練習内容を書こう' : 'この時間にやった練習内容を書こう'}">${escapeHtml(x.menu)}</textarea>
+        <div class="card-label sess-menu-label">メニュー${many ? `<span class="sess-no">${i + 1}部</span>` : ''}<span class="tri-sub">（やったこと・意識したこと）</span>${savedMarkHtml(menuId)}</div>
+        <textarea id="${menuId}" data-sess-menu="${i}" placeholder="${i === 0 ? '今日やったことを書こう' : 'この時間にやったことを書こう'}">${escapeHtml(x.menu)}</textarea>
       </div>`;
-    }).join('') + (list.length < SESSION_MAX ? `<button type="button" class="sess-add" id="sess-add">＋ 時間とメニューを追加（2部練など）</button>` : '');
+    }).join('') + (list.length < SESSION_MAX ? `<button type="button" class="sess-add" id="sess-add">＋ 時間とメニューを追加（午前と午後など）</button>` : '');
   }
   // 画面に入っている時間とメニューを、state.entry に入れる
   function syncSessionsFromDom() {
@@ -4533,7 +4533,7 @@ async function boot(user, profile) {
   function soloMemoHtml(e) {
     const old = (e.coachComment || '').trim();
     return `<div class="rec-block memo"><div class="card-label">📝 メモ${savedMarkHtml('f-memo')}</div>
-      <textarea id="f-memo" placeholder="明日はこうしたい、次の試合で意識したいこと など">${escapeHtml(e.memo || '')}</textarea>
+      <textarea id="f-memo" placeholder="明日はこうしたい、次に意識したいこと など">${escapeHtml(e.memo || '')}</textarea>
       ${old ? `<div class="coach-comment"><div class="coach-comment-label">💬 前のコーチコメント</div><div class="solo-old-text">${escapeHtml(old)}</div></div>` : ''}</div>`;
   }
   function coachCommentHtml(id, value) {
