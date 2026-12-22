@@ -2,6 +2,7 @@
 <html lang="ja" data-theme="dream-notebook">
 <head>
 <meta charset="UTF-8">
+<meta name="app-version" content="20261222-03">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <title>Self+</title>
 <link rel="manifest" href="manifest.json">
@@ -1651,7 +1652,9 @@ async function kvGet(key) {
   return { value: snap.data().value };
 }
 async function kvSet(key, value) {
-  await setDoc(doc(db, 'kv', key), { key, value, updatedAt: Date.now() });
+  window.__spWrites = (window.__spWrites || 0) + 1; // 保存の途中で、新しい版への切り替えが起きないようにする
+  try { await setDoc(doc(db, 'kv', key), { key, value, updatedAt: Date.now() }); }
+  finally { window.__spWrites--; }
   return true;
 }
 async function kvList(prefix, withValues) {
@@ -5467,6 +5470,7 @@ async function boot(user, profile) {
   }
   // ── 動画アップロード（アップ中でも他の画面に移れるよう、進み具合は画面の外で管理する）──
   const videoUp = { active: false, pct: 0, ctx: null };
+  window.__spUploading = () => videoUp.active;
   const VIDEO_CHUNK_SIZE = 25 * 1024 * 1024; // 小分けの大きさ（25MB）
   function ensureVideoUpBanner() {
     let el = document.getElementById('v-up-banner');
@@ -6325,6 +6329,54 @@ async function boot(user, profile) {
 }
 </script>
 <script>
+// ── 新しい版への自動切り替え（Web版だけ。URLは変わらない）──
+// 開いたときと、5分以上はなれて戻ったときに、公開中の版（先頭の app-version）を確かめる。
+// 書きかけ・保存中・アップ中・小さな画面を開いているとき・もう操作を始めたときは切り替えず、次の機会に回す。
+// ※ 公開するたびに、先頭の app-version を新しい番号（日付-連番）に上げること
+(function () {
+  const cap = window.Capacitor;
+  if (cap && cap.isNativePlatform && cap.isNativePlatform()) return;
+  const meta = document.querySelector('meta[name="app-version"]');
+  const cur = meta ? meta.content : '';
+  if (!cur || !/^https?:$/.test(location.protocol)) return;
+  const AWAY_MS = 5 * 60 * 1000, TRIED = 'selfplus.updTried';
+  const url = location.pathname;
+  const pick = (html) => { const m = /<meta name="app-version" content="([\w-]+)"/.exec(html); return m ? m[1] : ''; };
+  let hiddenAt = 0, touched = false, checking = false, fileAt = 0;
+  ['pointerdown', 'keydown', 'input'].forEach(t => document.addEventListener(t, () => { touched = true; }, true));
+  document.addEventListener('click', (e) => { if (e.target && e.target.type === 'file') fileAt = Date.now(); }, true);
+  function busy() {
+    if (touched || window.__spWrites > 0 || (window.__spUploading && window.__spUploading())) return true;
+    if (fileAt && Date.now() - fileAt < 30 * 60 * 1000) return true; // 写真・動画を選んでいる（撮っている）途中
+    if (document.querySelector('.modal-overlay, .team-sheet-overlay, .media-viewer, .tw-ov, .man-ov')) return true;
+    const a = document.activeElement;
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+    return [...document.querySelectorAll('input, textarea')].some(el => !/^(checkbox|radio|file|hidden|button)$/.test(el.type) && el.value !== el.defaultValue);
+  }
+  async function check(waitMs) {
+    if (checking) return;
+    checking = true; touched = false;
+    try {
+      const settle = new Promise(r => setTimeout(r, waitMs)); // 止まっていた自動保存が動き出すのを待つ
+      const head = await fetch(url, { cache: 'no-store', headers: { Range: 'bytes=0-999' } });
+      if (!head.ok) return;
+      const next = pick(await head.text());
+      if (!next || next <= cur || sessionStorage.getItem(TRIED) === next) return;
+      await settle;
+      if (busy()) return;
+      const full = await fetch(url, { cache: 'reload' }); // 手元に残っている前の版を、新しい版に入れかえる
+      if (!full.ok || pick(await full.text()) !== next || busy()) return;
+      sessionStorage.setItem(TRIED, next); // 同じ版で何度も読み込み直さない
+      location.reload();
+    } catch (e) { /* 電波がないときなどは、今の版のまま使う */ } finally { checking = false; }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+    if (hiddenAt && Date.now() - hiddenAt >= AWAY_MS) check(1500);
+    hiddenAt = 0;
+  });
+  check(0);
+})();
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').catch(() => {});
