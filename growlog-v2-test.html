@@ -152,6 +152,12 @@ body { margin: 0; background: var(--page-bg); color: var(--text); font-family: v
 .avatar-edit-row { display: flex; align-items: center; gap: 12px; }
 .avatar-edit-row .avatar { width: 56px; height: 56px; font-size: 20px; }
 .avatar-edit-btns { display: flex; flex-direction: column; gap: 6px; }
+.month-time { border-top: 1px dashed var(--border2); margin: 4px 10px 0; padding: 10px 2px; display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; flex-wrap: wrap; }
+.month-time-label { font-size: 12px; font-weight: 700; color: var(--text2); }
+.month-time-val { font-size: 12px; font-weight: 700; color: var(--text); margin-left: auto; white-space: nowrap; }
+.month-time-val b { font-size: 20px; color: var(--navy); margin: 0 1px; font-variant-numeric: tabular-nums; }
+.month-time-days { margin-left: 8px; color: var(--text3); font-weight: 500; }
+.month-time-none { color: var(--text3); font-weight: 500; }
 .match-box { border-top: 1px dashed var(--border2); margin: 4px 10px 0; padding: 10px 2px 12px; }
 .match-box-label { font-size: 12px; font-weight: 700; color: var(--text2); margin-bottom: 6px; }
 .match-box-row { display: flex; align-items: center; gap: 8px; }
@@ -3125,6 +3131,27 @@ function entrySessions(data) {
   list[0].menu = (data && data.menu) || ''; // 1つ目は data.menu が正（前のアプリで書いた分もそのまま見える）
   return list.slice(0, SESSION_MAX);
 }
+// 1つの枠の長さ（分）。開始と終了がそろっている枠だけ数える。終了が開始より早いときは、日をまたいだとみなす
+function sessionMinutes(x) {
+  const toMin = (v) => { const m = /^(\d{1,2}):(\d{2})$/.exec(v || ''); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+  const a = toMin(x.start), b = toMin(x.end);
+  if (a === null || b === null) return 0;
+  return b >= a ? b - a : b + 1440 - a;
+}
+// 月の合計（分）と、時間を入れた日数。まだ来ていない日（予定）は数えない
+function monthPracticeTotal(entries, todayKey) {
+  let minutes = 0, days = 0;
+  Object.keys(entries || {}).forEach(d => {
+    if (d > todayKey) return;
+    const m = entrySessions(entries[d]).reduce((sum, x) => sum + sessionMinutes(x), 0);
+    if (m > 0) { minutes += m; days++; }
+  });
+  return { minutes, days };
+}
+function minutesText(min) {
+  const h = Math.floor(min / 60), m = min % 60;
+  return `${h ? `<b>${h}</b>時間` : ''}${m || !h ? `<b>${m}</b>分` : ''}`;
+}
 function sessionTimeText(x) { return x.start || x.end ? `${x.start || '--:--'}〜${x.end || '--:--'}` : ''; }
 // 前の記録の画面など、読むだけの所で使う
 function sessionsReadonlyHtml(data) {
@@ -3760,6 +3787,10 @@ async function boot(user, profile) {
       <div class="cal-grid">${dows.map(d => `<div class="cal-dow">${d}</div>`).join('')}${cells}</div>
       <div class="cal-loading" id="cal-loading" style="visibility:hidden;">読み込み中…</div>
       <div class="cal-hint">日付を長押しすると、試合の日に⭐マーク</div>
+      <div class="month-time" id="month-time" data-key="${state.playerId}:${y}-${pad(m + 1)}">
+        <div class="month-time-label">🕐 ${m + 1}月の練習・試合時間</div>
+        <div class="month-time-val" id="month-time-val">…</div>
+      </div>
     `;
     if (homeMode) {
       cal.innerHTML = gridHtml + `
@@ -3820,6 +3851,7 @@ async function boot(user, profile) {
       state.monthKey = cacheKey;
       await markUnreadDots(cached.dateStrs, cached.entryCache);
       markImportantStars(cached.entryCache);
+      renderMonthTime(cacheKey, cached.entryCache);
       if (homeMode) renderMatchList();
       return;
     }
@@ -3858,6 +3890,7 @@ async function boot(user, profile) {
       state.monthKey = cacheKey;
       await markUnreadDots(dateStrs, entryCache);
       markImportantStars(entryCache);
+      renderMonthTime(cacheKey, entryCache);
       if (homeMode) renderMatchList();
     } catch (e) {
       console.error('[calendar] renderCalendar failed:', e);
@@ -3867,6 +3900,15 @@ async function boot(user, profile) {
     }
   }
 
+  // カレンダーの下に、その月の練習・試合時間の合計を出す（読み込み中に別の月へ移っていたら書かない）
+  function renderMonthTime(key, entries) {
+    const box = document.getElementById('month-time');
+    const val = document.getElementById('month-time-val');
+    if (!box || !val || box.dataset.key !== key) return;
+    const t = todayParts();
+    const { minutes, days } = monthPracticeTotal(entries, dateKey(t.y, t.m, t.d));
+    val.innerHTML = minutes ? `${minutesText(minutes)}<span class="month-time-days">${days}日</span>` : '<span class="month-time-none">まだ記録がありません</span>';
+  }
   // 読み込んだ月のデータから、⭐（試合の日）をすべて表示する（記録の中身がない日も含む）
   function markImportantStars(entryCache) {
     Object.keys(entryCache || {}).forEach(dateStr => {
