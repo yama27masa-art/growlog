@@ -1764,14 +1764,14 @@ function renderAuth(opts = {}) {
               <div class="auth-hint">同じチームのコーチから教えてもらった<br>「コーチ用コード」（10文字）を入力してください。<br>選手招待コードでは参加できません。</div>
             `}
           ` : `
-            ${!IAP_ENABLED ? '' : `
+            ${(isNativeApp && !IAP_ENABLED) ? '' : `
             <label>使い方</label>
             <div class="role-row">
               <div class="role-opt ${authStudentMode==='team'?'active':''}" data-studentmode="team">チームに参加する</div>
               <div class="role-opt ${authStudentMode==='individual'?'active':''}" data-studentmode="individual">個人で使う</div>
             </div>
             `}
-            ${(!IAP_ENABLED || authStudentMode === 'team') ? `
+            ${((isNativeApp && !IAP_ENABLED) || authStudentMode === 'team') ? `
             <label>選手招待コード</label>
             <input id="a-team" type="text" autocapitalize="characters" autocomplete="off" placeholder="コーチから教えてもらったコード">
             <div class="auth-hint">担当コーチから教えてもらった選手招待コードを入力してください。</div>
@@ -1918,8 +1918,8 @@ async function handleSignupInner() {
   const password = document.getElementById('a-pass').value;
   let teamCode = '';
   let coachKey = '';
-  // 個人アカウントはiOSアプリだけで登録できる（個人プランはApp Storeのアプリ内課金のみ）
-  const isIndividualSignup = authRole === 'student' && authStudentMode === 'individual' && IAP_ENABLED;
+  // 個人アカウントは、Web版（クレジットカード）とiOSアプリ（App Storeのアプリ内課金）で登録できる
+  const isIndividualSignup = authRole === 'student' && authStudentMode === 'individual' && !(isNativeApp && !IAP_ENABLED);
   // チームの選手はIDで登録する（メール確認なし）
   const isIdSignup = authRole === 'student' && !isIndividualSignup;
   let loginId = '';
@@ -2457,8 +2457,11 @@ async function renderRemovedStudentScreen(user, profile, mode = 'removed', opts 
         </div>
         ` : `
         <div class="removed-banner-text">${isIndividual
-          ? '個人プランは、iPhoneのSelf+アプリからお申し込みいただけます。お申し込み後は、同じアカウントでWeb版でも記録を書けます。'
-          : '今までの記録はいつでも閲覧できます。新しく記録を書くには、iPhoneのSelf+アプリから個人プランにお申し込みいただくか、新しいチームに参加してください。'}</div>
+          ? `個人プラン（${planPriceText}）に加入すると、記録を書けるようになります。`
+          : `今までの記録はいつでも閲覧できます。新しく記録を書くには、個人プラン（${planPriceText}）が必要です。`}</div>
+        <button class="removed-reactivate-btn" id="removed-reactivate-btn">${REACTIVATE_LABEL}</button>
+        <div class="pay-terms-note">${planPriceText}・毎月自動更新です（クレジットカードでのお支払い）。「プラン・支払い管理」からいつでも解約でき、解約後も契約期間の終わりまでは使えます。</div>
+        <div id="removed-reactivate-msg"></div>
         `}
         <div class="removed-refresh-row">
           <button class="removed-refresh-btn" id="removed-refresh-btn">${RECHECK_LABEL}</button>
