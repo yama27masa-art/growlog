@@ -2,7 +2,7 @@
 <html lang="ja" data-theme="dream-notebook">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="20261231-03">
+<meta name="app-version" content="20261231-04">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <title>Self+</title>
 <link rel="manifest" href="manifest.json">
@@ -1845,7 +1845,9 @@ function renderAuth(opts = {}) {
             <input id="a-team" type="text" autocapitalize="characters" autocomplete="off" placeholder="コーチから教えてもらったコード">
             <div class="auth-hint">担当コーチから教えてもらった選手招待コードを入力してください。</div>
             ` : `
-            <div class="auth-hint">${IAP_ENABLED
+            <div class="auth-hint">${trialOpen()
+              ? '個人アカウントは、チームに入らずに自分の記録をつけられるプランです。登録した日から30日間は無料です。支払い方法の登録はいりません。無料期間が終わっても、自動でお金はかかりません。'
+              : IAP_ENABLED
               ? '個人アカウントは、チームに入らずに自分の記録をつけられる有料プラン（月額・自動更新）です。登録してログインした後に、App Storeでのお申し込みがあります。'
               : `個人アカウントは、チームに入らずに自分の記録をつけられるプランです（月額${INDIVIDUAL_PLAN.amount.toLocaleString()}円・税込）。登録してログインした後に、プランの手続きがあります。`}</div>
             `}
@@ -2125,7 +2127,7 @@ async function handleSignupInner() {
     } else if (authRole === 'coach') {
       showAuthMsg('仮登録できました。チームに参加しました。届いた確認メールのリンクを開いてから、ログインしてください。メールが届かない場合は迷惑メールフォルダもご確認ください。', 'ok');
     } else if (isIndividualSignup) {
-      showAuthMsg('仮登録できました。届いた確認メールのリンクを開いてからログインし、個人プランの手続きに進んでください。', 'ok');
+      showAuthMsg(trialOpen() ? '仮登録できました。届いた確認メールのリンクを開いてから、ログインしてください。30日間、無料で使えます。' : '仮登録できました。届いた確認メールのリンクを開いてからログインし、個人プランの手続きに進んでください。', 'ok');
     } else {
       showAuthMsg('仮登録できました。届いた確認メールのリンクを開いてから、ログインしてください。メールが届かない場合は迷惑メールフォルダもご確認ください。', 'ok');
     }
@@ -2381,6 +2383,8 @@ async function joinTeamByCode(uid, rawCode) {
 
 // ★5b：無料期間（スポンサー特典・指導者の30日無料。users/{uid}.freeAccessUntil）。運営が Firebase コンソールで付ける。
 // その日の日本時間 23:59 まで使える。freeAccess: true（ずっと無料）がある人はそちらが優先。
+// 2027年にはじめて登録した人には、サーバー（grantTrialOnSignup）が30日分を自動で付ける。
+function trialOpen() { return new Date(Date.now() + 9 * 3600000).getUTCFullYear() === 2027; }
 const FREE_JST = 9 * 3600000, FREE_DAY = 86400000;
 function freeUntilEndMs(p) {
   const v = p && p.freeAccessUntil;
