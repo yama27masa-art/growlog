@@ -2,7 +2,7 @@
 <html lang="ja" data-theme="dream-notebook">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="20261231-01">
+<meta name="app-version" content="20261231-03">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <title>Self+</title>
 <link rel="manifest" href="manifest.json">
@@ -584,6 +584,7 @@ input::placeholder, textarea::placeholder { color: var(--text-faint); }
 .step-two > div { flex: 1; }
 .step-two > div + div { border-left: 1px solid var(--border2); }
 .step-label { font-size: 12.5px; font-weight: 700; color: var(--text2); }
+.step-mark { color: var(--plus-color, var(--rust)); font-size: 18px; font-weight: 900; line-height: 1; margin-right: 4px; }
 .step-num { font-size: 40px; font-weight: 900; line-height: 1.25; font-variant-numeric: tabular-nums; }
 .step-num small { font-size: 14px; margin-left: 3px; }
 .step-num.hot, .step-fx b { color: var(--plus-color, var(--rust)); }
@@ -3594,9 +3595,9 @@ async function boot(user, profile) {
     else if (!c.total) msg = 'ひと言だけでも、大丈夫です。';
     else if (!c.streak) msg = '今日のひと言から、また始めよう。';
     const top = c.streak
-      ? `<div class="step-two"><div><div class="step-label">🔥 連続</div><div class="step-num hot">${c.streak}<small>日</small></div></div><div><div class="step-label">これまで</div><div class="step-num">${c.total}<small>日</small></div></div></div>`
+      ? `<div class="step-two"><div><div class="step-label"><span class="step-mark">+</span>連続記入</div><div class="step-num hot">${c.streak}<small>日</small></div></div><div><div class="step-label">合計</div><div class="step-num">${c.total}<small>日</small></div></div></div>`
       : c.total
-        ? `<div class="step-back">おかえり。</div><div class="step-label">これまで</div><div class="step-num hot">${c.total}<small>日</small></div><div class="step-msg" style="margin-top:2px;">積み上げてきた日は、なくなりません。</div>`
+        ? `<div class="step-back">おかえり。</div><div class="step-label">合計</div><div class="step-num hot">${c.total}<small>日</small></div><div class="step-msg" style="margin-top:2px;">積み上げてきた日は、なくなりません。</div>`
         : `<div class="step-back">最初の一歩を、書いてみよう。</div>`;
     const btn = rest
       ? `${resting ? '' : `<div class="step-msg">${shortDateText(rest.from)}〜${shortDateText(rest.to)}は、お休みの予定です。</div>`}<button type="button" class="step-rest-btn" id="step-rest-end">${resting ? 'お休みを終わりにする' : 'お休みの予定を取り消す'}</button>`
@@ -3679,7 +3680,7 @@ async function boot(user, profile) {
     const ov = document.createElement('div');
     ov.className = 'step-fx';
     ov.setAttribute('role', 'status');
-    ov.innerHTML = `<div class="step-fx-plus"></div><div class="step-fx-main">${c ? `${key === today ? '今日で' : 'これまで'}、<b>${c.total}日${key === today ? '目' : ''}</b>` : '登録しました'}</div>${c && c.streak > 1 ? `<div class="step-fx-sub">🔥 ${c.streak}日連続</div>` : ''}`;
+    ov.innerHTML = `<div class="step-fx-plus"></div><div class="step-fx-main">${c ? `${key === today ? '今日で、' : '合計 '}<b>${c.total}日${key === today ? '目' : ''}</b>` : '登録しました'}</div>${c && c.streak > 1 ? `<div class="step-fx-sub">${c.streak}日連続</div>` : ''}`;
     document.body.appendChild(ov);
     requestAnimationFrame(() => ov.classList.add('show'));
     const close = () => { ov.classList.remove('show'); setTimeout(() => ov.remove(), 260); };
@@ -3697,7 +3698,6 @@ async function boot(user, profile) {
         <div class="launcher-top"><span class="brand-badge">Self+</span><span class="launcher-hello">${escapeHtml(profile.displayName || '')}さん、今日も積み重ねよう</span></div>
         ${teamSwitchHtml() ? `<div class="launcher-team">${teamSwitchHtml()}</div>` : ''}
         <div class="launcher-main${isCoach ? '' : ' has-step'}">
-        ${isCoach ? '' : '<div class="step-card" id="step-card"><div class="step-loading">読み込み中…</div></div>'}
         ${qd ? `
         <div class="quote-card">
           <div class="quote-eyebrow">TODAY'S WORD</div>
@@ -3705,6 +3705,7 @@ async function boot(user, profile) {
           <div class="quote-who">${escapeHtml(qd.name)}${qd.field ? `<span class="quote-field">${escapeHtml(qd.field)}</span>` : ''}</div>
           ${qd.n && qd.n.length ? `<div class="quote-note">${phraseHtml(qd.n)}</div>` : ''}
         </div>` : ''}
+        ${isCoach ? '' : '<div class="step-card" id="step-card"><div class="step-loading">読み込み中…</div></div>'}
         <div class="launcher-tiles-area">
           <div class="launcher-tiles">
             <button type="button" class="launcher-tile" id="tile-diary">
