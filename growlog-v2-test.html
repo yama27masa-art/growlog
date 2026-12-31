@@ -2,7 +2,7 @@
 <html lang="ja" data-theme="dream-notebook">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="20261222-03">
+<meta name="app-version" content="20261231-01">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <title>Self+</title>
 <link rel="manifest" href="manifest.json">
@@ -576,6 +576,53 @@ input::placeholder, textarea::placeholder { color: var(--text-faint); }
 .modal-btn-danger { background: var(--rust); color: #fff; }
 .modal-btn-danger:disabled { opacity: 0.45; cursor: default; }
 
+/* ── 連続記録・お休み・登録の演出 ── */
+.step-card { width: 100%; max-width: 520px; padding: 18px 16px 16px; border-radius: var(--radius); background: var(--card-bg); box-shadow: var(--card-shadow); border: 1px solid rgba(255,255,255,0.10); color: var(--text); text-align: center; min-height: 236px; }
+.step-card[hidden] { display: none; }
+.step-loading { padding-top: 88px; font-size: 12px; color: var(--text3); }
+.step-two { display: flex; }
+.step-two > div { flex: 1; }
+.step-two > div + div { border-left: 1px solid var(--border2); }
+.step-label { font-size: 12.5px; font-weight: 700; color: var(--text2); }
+.step-num { font-size: 40px; font-weight: 900; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.step-num small { font-size: 14px; margin-left: 3px; }
+.step-num.hot, .step-fx b { color: var(--plus-color, var(--rust)); }
+.step-back { font-size: 21px; font-weight: 900; margin-bottom: 6px; }
+.step-week { display: flex; justify-content: space-between; max-width: 380px; margin: 14px auto 0; padding-top: 14px; border-top: 1px dashed var(--border2); font-size: 11.5px; color: var(--text3); }
+.step-day { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin-top: 5px; border-radius: 50%; border: 2px solid transparent; background: rgba(128,128,128,0.16); font-size: 11px; font-weight: 700; color: var(--text2); }
+.step-day.y { background: rgba(232,128,74,0.20); color: var(--plus-color, var(--rust)); font-size: 24px; line-height: 1; padding-bottom: 3px; }
+.step-day.today { border: 2px dashed var(--plus-color, var(--rust)); }
+.step-day.today.none { background: none; font-size: 10px; color: var(--plus-color, var(--rust)); }
+.step-msg { margin-top: 13px; font-size: 13px; line-height: 1.7; color: var(--text2); }
+.step-rest-btn { margin-top: 10px; min-height: 40px; padding: 8px 20px; border-radius: 20px; border: 1px solid var(--border2); background: none; color: var(--text2); font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.step-rest-lead { font-size: 13px; line-height: 1.7; color: var(--text2); text-align: center; margin-bottom: 12px; }
+.step-dates { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; color: var(--text); font-size: 13px; }
+.step-dates input { flex: 1; min-width: 0; font-size: 16px; padding: 10px 8px; border-radius: var(--radius-sm); border: 1px solid var(--border2); background: var(--surface2); color: var(--text); font-family: inherit; }
+.step-err { min-height: 18px; font-size: 12.5px; color: var(--red); text-align: center; margin-bottom: 6px; }
+.step-fx { position: fixed; inset: 0; z-index: 1200; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(13,13,13,0.93); color: #F2F2F2; text-align: center; opacity: 0; transition: opacity .25s ease; }
+.step-fx.show { opacity: 1; }
+.step-fx-plus { position: relative; width: 120px; height: 120px; margin-bottom: 32px; filter: drop-shadow(0 0 8px #FF7A2E); animation: stepPlus 1s ease-out; }
+.step-fx-plus::before, .step-fx-plus::after { content: ''; position: absolute; background: #FF8A45; border-radius: 9px; }
+.step-fx-plus::before { left: 0; right: 0; top: 43px; height: 34px; }
+.step-fx-plus::after { top: 0; bottom: 0; left: 43px; width: 34px; }
+.step-fx-main { font-size: 26px; font-weight: 900; line-height: 1.5; }
+.step-fx-sub { font-size: 14.5px; margin-top: 8px; color: #CFCFCF; }
+@keyframes stepPlus { 0% { transform: scale(.3); filter: drop-shadow(0 0 0 #FF7A2E); } 45% { transform: scale(1.18); filter: drop-shadow(0 0 46px #FF7A2E); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .step-fx-plus { animation: none; } }
+
+/* カードの分だけ、トップ画面の余白をつめる（日記のボタンが最初の画面で見えるように） */
+.launcher-main.has-step { justify-content: flex-start; gap: 20px; padding: 14px 0 28px; }
+.has-step .quote-card { padding: 16px 18px 14px; }
+@media (max-width: 374px), (max-height: 740px) {
+  .has-step .step-card { padding: 12px 12px; min-height: 0; }
+  .has-step .step-num { font-size: 32px; }
+  .has-step .step-week { margin-top: 8px; padding-top: 8px; }
+  .has-step .step-msg { margin-top: 8px; }
+  .has-step .step-rest-btn { margin-top: 6px; }
+  .has-step .launcher-tiles { gap: 14px; }
+  .has-step .launcher-icon { width: 96px; height: 96px; }
+}
+
 /* ── contact modal ── */
 .contact-link { text-align: center; font-size: 11.5px; color: var(--text3); cursor: pointer; text-decoration: underline; }
 .modal-overlay { position: fixed; inset: 0; background: rgba(28,25,20,0.45); display: flex; align-items: flex-end; justify-content: center; z-index: 50; }
@@ -995,6 +1042,15 @@ const FCM = isNativeApp
   ? ((window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseMessaging)
       || (typeof window.Capacitor.registerPlugin === 'function' ? window.Capacitor.registerPlugin('FirebaseMessaging') : null))
   : null;
+// ホーム画面のアイコンの数字（iPhoneアプリのみ）。新着の未読の件数と同じにする
+const APP_BADGE = isIOSApp
+  ? ((window.Capacitor.Plugins && window.Capacitor.Plugins.AppBadge)
+      || (typeof window.Capacitor.registerPlugin === 'function' ? window.Capacitor.registerPlugin('AppBadge') : null))
+  : null;
+function setAppBadge(count) {
+  if (!APP_BADGE) return;
+  try { Promise.resolve(APP_BADGE.set({ count })).catch(() => {}); } catch (e) {}
+}
 let pushToken = null;
 let pushUid = null;
 let pendingPushOpen = null;
@@ -1003,7 +1059,8 @@ async function savePushToken(uid, token) {
   try {
     await setDoc(doc(db, 'push_tokens', token), {
       uid,
-      platform: window.Capacitor.getPlatform(),
+      // 'ios-badge'＝アイコンの数字を自分で消せる版。サーバーはこの印がある端末にだけ数字を送る
+      platform: APP_BADGE ? 'ios-badge' : window.Capacitor.getPlatform(),
       updatedAt: serverTimestamp()
     });
   } catch (e) { console.warn('[push] 通知の宛先の保存に失敗しました', e); }
@@ -1031,6 +1088,7 @@ async function unregisterPush() {
 // ログアウトするときは、この端末に前の人の通知が届かないよう宛先を消してから
 async function appSignOut() {
   await unregisterPush();
+  setAppBadge(0);
   return signOut(auth);
 }
 if (FCM) {
@@ -1559,6 +1617,7 @@ async function openDeleteAccountModal(profile) {
       await reauthenticateWithCredential(current, cred);
       pendingAuthNotice = { text: 'アカウントを削除しました。ご利用ありがとうございました。', type: 'ok' };
       await deleteUser(current);
+      setAppBadge(0);
       close();
       // この後 onAuthStateChanged が発火してログイン画面に戻り、上のメッセージが表示される
     } catch (e) {
@@ -2319,7 +2378,7 @@ async function joinTeamByCode(uid, rawCode) {
   }
 }
 
-// ★5b：スポンサー特典の無料期間（users/{uid}.freeAccessUntil）。運営が Firebase コンソールで付ける。
+// ★5b：無料期間（スポンサー特典・指導者の30日無料。users/{uid}.freeAccessUntil）。運営が Firebase コンソールで付ける。
 // その日の日本時間 23:59 まで使える。freeAccess: true（ずっと無料）がある人はそちらが優先。
 const FREE_JST = 9 * 3600000, FREE_DAY = 86400000;
 function freeUntilEndMs(p) {
@@ -2406,8 +2465,8 @@ function mergedOldComment(data) {
   if (g && i) return `◎ よかった点：${g}\n\n△ 改善点：${i}`;
   return g || i || '';
 }
-const FREE_END_TEAM_TEXT = '無料期間が終わりました。\n\n1年間、Self+ を使っていただき\nありがとうございました。\n\n続けて使うかどうかは、\nコーチにご確認ください。\n\nこれまでの記録は、\nこのまま見ることができます。';
-const FREE_END_IND_TEXT = '無料期間が終わりました。\n\n1年間、Self+ を使っていただき\nありがとうございました。\n\n続けて書く場合は、\n個人プランをお申し込みください。\n\nこれまでの記録は、\nこのまま見ることができます。';
+const FREE_END_TEAM_TEXT = '無料期間が終わりました。\n\nSelf+ を使っていただき\nありがとうございました。\n\n続けて使うかどうかは、\nコーチにご確認ください。\n\nこれまでの記録は、\nこのまま見ることができます。';
+const FREE_END_IND_TEXT = '無料期間が終わりました。\n\nSelf+ を使っていただき\nありがとうございました。\n\n続けて書く場合は、\n個人プランをお申し込みください。\n\nこれまでの記録は、\nこのまま見ることができます。';
 async function renderRemovedStudentScreen(user, profile, mode = 'removed', opts = {}) {
   const isCoachInactive = mode === 'coachInactive';
   const freeEnded = !!opts.freeEnded;
@@ -2816,8 +2875,8 @@ function mountReadonlyDiary(viewUid, profile, rState, opts = {}) {
 
 // ★5b：コーチの無料期間が終わった画面。自動で課金はしない。
 // Web版：チームプランの申し込み（今の料金画面）へ。アプリ版：料金・購入ボタン・Web への案内は出さない。
-const FREE_END_COACH_WEB_TEXT = '無料期間が終わりました。\n\n1年間、Self+ を使っていただき\nありがとうございました。\n\n続けて使う場合は、\nWeb版からチームプランを\nお申し込みください。\n\nこれまでの記録は、\nこのまま見ることができます。';
-const FREE_END_COACH_APP_TEXT = '無料期間が終わりました。\n\n1年間、Self+ を使っていただき\nありがとうございました。\n\n続けて使う場合は、お手続きのあと\n「契約状況を更新する」を押してください。\n\nこれまでの記録は、\nこのまま見ることができます。';
+const FREE_END_COACH_WEB_TEXT = '無料期間が終わりました。\n\nSelf+ を使っていただき\nありがとうございました。\n\n続けて使う場合は、\nWeb版からチームプランを\nお申し込みください。\n\nこれまでの記録は、\nこのまま見ることができます。';
+const FREE_END_COACH_APP_TEXT = '無料期間が終わりました。\n\nSelf+ を使っていただき\nありがとうございました。\n\n続けて使う場合は、お手続きのあと\n「契約状況を更新する」を押してください。\n\nこれまでの記録は、\nこのまま見ることができます。';
 function renderFreeEndedCoachScreen(user, profile) {
   app.innerHTML = `
     <div class="pay-wrap"><div class="pay-box">
@@ -3177,6 +3236,64 @@ function hasEntryContent(data) {
   return false;
 }
 
+// ===== 連続記録（書いた日の積み上げ）=====
+// 選手本人の kv「steps:{選手}」に置く： days＝書いた日（月ごとの日の一覧）／ late＝そのうち、翌日より後に書いた日
+// rests＝けが・旅行などのお休み [{ from, to }] ／ checked＝日記と照らし合わせた日
+const STEP_FREE_PER_WEEK = 2; // 1週間（日〜土）に、書かなくても途切れない日数
+function shiftDate(key, n) { const [y, m, d] = key.split('-').map(Number); const t = new Date(y, m - 1, d + n); return dateKey(t.getFullYear(), t.getMonth(), t.getDate()); }
+function dateDow(key) { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d).getDay(); }
+// やったこと・よかった点・改善点の文字
+function stepText(e) {
+  if (!e) return '';
+  return [...entrySessions(e).map(x => x.menu), e.good, e.issue, e.gameGood, e.gameIssue].map(v => (v || '').trim()).filter(Boolean).join('\n');
+}
+// 日記を開いたとき、すでに選手が書いた日か（印がない日は、この機能より前に選手が保存した日）
+function stepWrote(e) { return !!e && !!stepText(e) && (e.stepOk === true || (e.stepOk === undefined && !!(e.playerUpdatedAt || e.submittedAt))); }
+// 選手が保存するとき、この日を「書いた日」に数えるか。base＝開いたときの文字（コーチが送ったメニューだけの日は数えない）
+function stepCounts(e, base, wrote) {
+  const text = stepText(e);
+  if (!text) return false;
+  return wrote || e.stepOk === true || text !== base;
+}
+function stepHas(map, key) { return ((map || {})[key.slice(0, 7)] || []).includes(Number(key.slice(8))); }
+function stepPut(map, key, on) {
+  const ym = key.slice(0, 7), d = Number(key.slice(8));
+  const list = (map[ym] || []).filter(x => x !== d);
+  if (on) list.push(d);
+  if (list.length) map[ym] = list.sort((a, b) => a - b); else delete map[ym];
+}
+function stepEmpty() { return { v: 1, days: {}, late: {}, rests: [], checked: '' }; }
+// 書いた日の印を付ける・外す。変わったら true
+function stepMark(data, key, on, late) {
+  if (stepHas(data.days, key) === on) return false;
+  stepPut(data.days, key, on);
+  stepPut(data.late, key, on && late);
+  return true;
+}
+function stepRestOf(data, key) { return (data.rests || []).find(r => r.from <= key && key <= r.to) || null; }
+// 連続・これまで・今週の印。今日と昨日は、まだ書けるので途切れたことにしない
+function stepCalc(data, todayKey) {
+  const keys = Object.keys(data.days || {}).sort().flatMap(ym => data.days[ym].map(d => `${ym}-${pad(d)}`)).filter(k => k <= todayKey);
+  const yesterday = shiftDate(todayKey, -1);
+  const status = {};
+  let streak = 0, missed = 0, saveYesterday = false;
+  for (let k = keys[0]; k && k <= todayKey; k = shiftDate(k, 1)) {
+    if (dateDow(k) === 0) missed = 0;
+    if (stepHas(data.days, k)) {
+      status[k] = 'y';
+      if (!stepHas(data.late, k)) { streak++; continue; }
+    }
+    if (stepRestOf(data, k)) { if (!status[k]) status[k] = 'r'; continue; }
+    if (k >= yesterday) { if (k === yesterday && streak && missed >= STEP_FREE_PER_WEEK && !status[k]) saveYesterday = true; continue; }
+    if (!streak) continue;
+    missed++;
+    if (missed > STEP_FREE_PER_WEEK) { streak = 0; missed = 0; } else if (!status[k]) status[k] = 'r';
+  }
+  const sunday = shiftDate(todayKey, -dateDow(todayKey));
+  const week = [0, 1, 2, 3, 4, 5, 6].map(i => { const k = shiftDate(sunday, i); return { key: k, mark: status[k] || (stepRestOf(data, k) ? 'r' : '') }; });
+  return { streak, total: keys.length, week, saveYesterday, wroteToday: stepHas(data.days, todayKey) };
+}
+
 async function boot(user, profile) {
   const isCoach = profile.role === 'coach';
   let TEAM = [{ uid: user.uid, name: profile.displayName, photo: profile.photo || null }];
@@ -3392,6 +3509,184 @@ async function boot(user, profile) {
     calCache: {}, // 月ごとの取得結果をメモリにキャッシュ（同じ月に戻った時の再取得を避ける）
   };
 
+  // ===== 連続記録：読み書き（選手本人だけ）=====
+  const STEP_KEY = `steps:${user.uid}`;
+  let steps = null, stepInit = null, stepChain = Promise.resolve();
+  function todayKeyNow() { const t = todayParts(); return dateKey(t.y, t.m, t.d); }
+  async function readSteps() {
+    const r = await kvGet(STEP_KEY);
+    try { const d = r && r.value ? JSON.parse(r.value) : null; return d && d.days ? { ...stepEmpty(), ...d } : null; } catch (e) { return null; }
+  }
+  // 最新を読み直してから変える（別の端末で書いた分を消さない）。順番に1つずつ行う
+  function changeSteps(fn) {
+    const p = stepChain.then(async () => {
+      const cur = (await readSteps()) || steps || stepEmpty();
+      if (fn(cur) !== false) await kvSet(STEP_KEY, JSON.stringify(cur));
+      steps = cur;
+    });
+    stepChain = p.catch(() => {});
+    return p;
+  }
+  // 日記と照らし合わせる。初めてのときは今までの日記を全部、次からは前に確かめた日のあとだけ
+  // （連続記録がない前のアプリで書いた日も、ここで拾う）
+  async function loadSteps() {
+    const saved = await readSteps();
+    const today = todayKeyNow();
+    const oldest = shiftDate(today, -400);
+    let from;
+    if (saved && saved.checked) from = shiftDate(saved.checked, -2);
+    else {
+      const c = new Date(Number(profile.createdAt) || new Date(2026, 7, 1).getTime());
+      from = shiftDate(dateKey(c.getFullYear(), c.getMonth(), c.getDate()), -31);
+    }
+    if (from < oldest) from = oldest;
+    const keys = [];
+    for (let k = from; k <= today; k = shiftDate(k, 1)) keys.push(k);
+    const found = [];
+    for (let i = 0; i < keys.length; i += 40) {
+      await Promise.all(keys.slice(i, i + 40).map(async (k) => {
+        const r = await kvGet(`entry:${user.uid}:${k}`);
+        let e = null;
+        try { e = r && r.value ? JSON.parse(r.value) : null; } catch (x) {}
+        if (!e || e.stepOk === false || !stepText(e)) return;
+        const times = [e.playerUpdatedAt, e.submittedAt].filter(Boolean);
+        if (!times.length && !e.stepOk && (saved || !((e.good || '').trim() || (e.issue || '').trim()))) return;
+        const t = times.length ? new Date(Math.min(...times)) : null;
+        const late = !!saved && !!t && dateKey(t.getFullYear(), t.getMonth(), t.getDate()) > shiftDate(k, 1);
+        found.push([k, late]);
+      }));
+    }
+    steps = saved || stepEmpty();
+    if (saved && saved.checked === today && found.every(([k]) => stepHas(saved.days, k))) return;
+    await changeSteps(d => { found.forEach(([k, late]) => stepMark(d, k, true, late)); d.checked = today; });
+  }
+  function stepsReady() {
+    if (!stepInit) stepInit = loadSteps().catch(e => { stepInit = null; throw e; });
+    return stepInit;
+  }
+  // 日記を保存したあと：その日の印を合わせる（変わらないときは、何も書きこまない）
+  function syncStep(key, ok) {
+    const today = todayKeyNow();
+    if (isCoach || key > today) return;
+    stepsReady().then(() => {
+      if (stepHas(steps.days, key) === ok) return;
+      return changeSteps(d => stepMark(d, key, ok, key < shiftDate(today, -1)));
+    }).catch(e => console.warn('[steps] 連続記録を保存できませんでした', e));
+  }
+  function shortDateText(key) { return `${Number(key.slice(5, 7))}月${Number(key.slice(8))}日`; }
+  function drawStepCard() {
+    const box = document.getElementById('step-card');
+    if (!box || !steps) return;
+    const today = todayKeyNow();
+    const c = stepCalc(steps, today);
+    const rest = (steps.rests || []).filter(r => r.to >= today).sort((a, b) => (a.from < b.from ? -1 : 1))[0] || null;
+    const resting = !!rest && rest.from <= today;
+    const week = `<div class="step-week">${c.week.map((w, i) => {
+      const isToday = w.key === today;
+      const text = w.mark === 'y' ? '+' : w.mark === 'r' ? '休' : isToday ? '今日' : '';
+      const say = w.mark === 'y' ? '書いた日' : w.mark === 'r' ? 'お休み' : isToday ? '今日' : '';
+      return `<div>${'日月火水木金土'[i]}<span class="step-day ${w.mark}${isToday ? ` today${w.mark ? '' : ' none'}` : ''}" aria-label="${say}">${text}</span></div>`;
+    }).join('')}</div>`;
+    let msg = '今日の一歩、言葉にしてみよう。';
+    if (c.wroteToday) msg = '今日の一歩、積み上がりました。';
+    else if (resting) msg = `${shortDateText(rest.to)}まで、お休み中です。<br>書きたくなったら、いつでも書けます。`;
+    else if (c.saveYesterday) msg = '昨日のひと言を今日書いても、<br>連続はつながります。';
+    else if (!c.total) msg = 'ひと言だけでも、大丈夫です。';
+    else if (!c.streak) msg = '今日のひと言から、また始めよう。';
+    const top = c.streak
+      ? `<div class="step-two"><div><div class="step-label">🔥 連続</div><div class="step-num hot">${c.streak}<small>日</small></div></div><div><div class="step-label">これまで</div><div class="step-num">${c.total}<small>日</small></div></div></div>`
+      : c.total
+        ? `<div class="step-back">おかえり。</div><div class="step-label">これまで</div><div class="step-num hot">${c.total}<small>日</small></div><div class="step-msg" style="margin-top:2px;">積み上げてきた日は、なくなりません。</div>`
+        : `<div class="step-back">最初の一歩を、書いてみよう。</div>`;
+    const btn = rest
+      ? `${resting ? '' : `<div class="step-msg">${shortDateText(rest.from)}〜${shortDateText(rest.to)}は、お休みの予定です。</div>`}<button type="button" class="step-rest-btn" id="step-rest-end">${resting ? 'お休みを終わりにする' : 'お休みの予定を取り消す'}</button>`
+      : c.streak ? '<button type="button" class="step-rest-btn" id="step-rest">けが・旅行でお休みする</button>' : '';
+    box.innerHTML = `${top}${week}<div class="step-msg">${msg}</div>${btn}`;
+    const open = document.getElementById('step-rest');
+    if (open) open.onclick = openRestSheet;
+    const end = document.getElementById('step-rest-end');
+    if (end) end.onclick = async () => {
+      end.disabled = true;
+      try {
+        await changeSteps(d => {
+          // 今日からあとの分だけ消す（休んだ日は、お休みのまま残す）
+          d.rests = (d.rests || []).map(r => (r.from === rest.from && r.to === rest.to ? { from: r.from, to: shiftDate(today, -1) } : r)).filter(r => r.from <= r.to);
+        });
+        drawStepCard();
+      } catch (e) { end.disabled = false; alert('変えられませんでした。電波のよいところで、もう一度押してください。'); }
+    };
+  }
+  function showStepCard() {
+    if (isCoach) return;
+    if (steps) drawStepCard();
+    stepsReady().then(drawStepCard).catch(e => {
+      console.warn('[steps] 連続記録を読めませんでした', e);
+      const box = document.getElementById('step-card');
+      if (box && !steps) box.hidden = true;
+    });
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) drawStepCard(); }); // 日付が変わったあとに戻ったとき
+  function openRestSheet() {
+    const today = todayKeyNow();
+    const ov = document.createElement('div');
+    ov.className = 'team-sheet-overlay';
+    let kind = 'day';
+    ov.innerHTML = `
+      <div class="team-sheet" role="dialog" aria-label="お休みする">
+        <div class="team-sheet-grip"></div>
+        <div class="team-sheet-title" style="text-align:center;font-size:17px;">お休みする</div>
+        <div class="step-rest-lead">休むことも、強くなるための時間です。<br>書きたくなったら、いつでも書けます。</div>
+        <button type="button" class="team-sheet-item" data-rest="day"><span class="team-sheet-name">今日だけ</span><span class="team-sheet-check"></span></button>
+        <button type="button" class="team-sheet-item" data-rest="week"><span class="team-sheet-name">1週間（${shortDateText(shiftDate(today, 6))}まで）</span><span class="team-sheet-check"></span></button>
+        <button type="button" class="team-sheet-item" data-rest="pick"><span class="team-sheet-name">日にちを選ぶ</span><span class="team-sheet-check"></span></button>
+        <div class="step-dates" id="rest-dates" hidden><input type="date" id="rest-from" aria-label="お休みの最初の日" min="${shiftDate(today, -1)}" max="${shiftDate(today, 90)}" value="${today}">〜<input type="date" id="rest-to" aria-label="お休みの最後の日" min="${shiftDate(today, -1)}" max="${shiftDate(today, 90)}" value="${shiftDate(today, 6)}"></div>
+        <div class="step-err" id="rest-err"></div>
+        <button type="button" class="submit-btn" id="rest-ok">お休みにする</button>
+        <button type="button" class="step-rest-btn" id="rest-cancel" style="display:block;margin:10px auto 0;border:none;">やめる</button>
+      </div>`;
+    document.body.appendChild(ov);
+    requestAnimationFrame(() => ov.classList.add('show'));
+    const close = () => ov.remove();
+    const pick = () => {
+      ov.querySelectorAll('[data-rest]').forEach(b => { const on = b.dataset.rest === kind; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); b.querySelector('.team-sheet-check').textContent = on ? '✓' : ''; });
+      const dates = ov.querySelector('#rest-dates');
+      dates.hidden = kind !== 'pick'; dates.style.display = kind === 'pick' ? '' : 'none';
+    };
+    ov.querySelectorAll('[data-rest]').forEach(b => { b.onclick = () => { kind = b.dataset.rest; pick(); }; });
+    pick();
+    ov.addEventListener('click', (ev) => { if (ev.target === ov) close(); });
+    ov.querySelector('#rest-cancel').onclick = close;
+    ov.querySelector('#rest-ok').onclick = async () => {
+      const err = ov.querySelector('#rest-err'), ok = ov.querySelector('#rest-ok');
+      const from = kind === 'pick' ? ov.querySelector('#rest-from').value : today;
+      const to = kind === 'pick' ? ov.querySelector('#rest-to').value : kind === 'week' ? shiftDate(today, 6) : today;
+      err.textContent = '';
+      if (!from || !to || from > to) { err.textContent = 'お休みの日にちを、確かめてください。'; return; }
+      if (from < shiftDate(today, -1) || to > shiftDate(today, 90)) { err.textContent = '昨日から、90日先までで選んでください。'; return; }
+      ok.disabled = true;
+      try {
+        await changeSteps(d => { d.rests = [...(d.rests || []), { from, to }]; });
+        close(); drawStepCard();
+      } catch (e) { ok.disabled = false; err.textContent = '保存できませんでした。もう一度押してください。'; }
+    };
+  }
+  // 「登録」を押したときの演出。1日1回だけ
+  async function showStepFx(key) {
+    const today = todayKeyNow(), seenKey = `selfplus-stepfx:${user.uid}`;
+    try { if (localStorage.getItem(seenKey) === today) return; localStorage.setItem(seenKey, today); } catch (e) {}
+    await Promise.race([stepsReady().then(() => stepChain).catch(() => {}), new Promise(r => setTimeout(r, 1500))]);
+    const c = steps && stepHas(steps.days, key) ? stepCalc(steps, today) : null;
+    const ov = document.createElement('div');
+    ov.className = 'step-fx';
+    ov.setAttribute('role', 'status');
+    ov.innerHTML = `<div class="step-fx-plus"></div><div class="step-fx-main">${c ? `${key === today ? '今日で' : 'これまで'}、<b>${c.total}日${key === today ? '目' : ''}</b>` : '登録しました'}</div>${c && c.streak > 1 ? `<div class="step-fx-sub">🔥 ${c.streak}日連続</div>` : ''}`;
+    document.body.appendChild(ov);
+    requestAnimationFrame(() => ov.classList.add('show'));
+    const close = () => { ov.classList.remove('show'); setTimeout(() => ov.remove(), 260); };
+    const timer = setTimeout(close, 2200);
+    ov.onclick = () => { clearTimeout(timer); close(); };
+  }
+
   renderLauncher();
 
   // ── トップ画面（Netflix風）：日替わり名言と、2つの入り口 ──
@@ -3401,7 +3696,8 @@ async function boot(user, profile) {
       <div class="launcher">
         <div class="launcher-top"><span class="brand-badge">Self+</span><span class="launcher-hello">${escapeHtml(profile.displayName || '')}さん、今日も積み重ねよう</span></div>
         ${teamSwitchHtml() ? `<div class="launcher-team">${teamSwitchHtml()}</div>` : ''}
-        <div class="launcher-main">
+        <div class="launcher-main${isCoach ? '' : ' has-step'}">
+        ${isCoach ? '' : '<div class="step-card" id="step-card"><div class="step-loading">読み込み中…</div></div>'}
         ${qd ? `
         <div class="quote-card">
           <div class="quote-eyebrow">TODAY'S WORD</div>
@@ -3435,6 +3731,8 @@ async function boot(user, profile) {
     document.getElementById('launch-logout').onclick = () => appSignOut();
     wireLegalLinks(app);
     wireTeamSwitch();
+    showStepCard();
+    window.scrollTo(0, 0); // 日記の下のほうから戻っても、一番上から見せる
   }
 
   // ★5b：スポンサー特典の無料期間が、あと30日以下のとき（無料期間が付いている本人だけ）
@@ -3443,8 +3741,8 @@ async function boot(user, profile) {
     const left = freeDaysLeft(profile);
     if (left < 0 || left > 30 || !hasFreeAccess(profile)) return '';
     const text = left === 0
-      ? `スポンサー特典の無料期間は、\n今日（${freeEndLabel(profile)}）までです。`
-      : `スポンサー特典の無料期間は、\nあと${left}日（${freeEndLabel(profile)}まで）です。`;
+      ? `無料期間は、\n今日（${freeEndLabel(profile)}）までです。`
+      : `無料期間は、\nあと${left}日（${freeEndLabel(profile)}まで）です。`;
     return `<div class="free-card">${escapeHtml(text)}</div>`;
   }
 
@@ -4261,6 +4559,8 @@ async function boot(user, profile) {
     // まだ1つのコメント（coachComment）がない日は、2つをつなげて見せる
     if (data.coachComment === undefined) data.coachComment = mergedOldComment(data);
     state.entry = data;
+    state.stepBase = stepText(data);
+    state.stepWrote = stepWrote(data);
     state.lastReadEpoch = lastReadEpoch;
     state.videoTarget = { mode: 'self', uids: [], categoryIds: [] };
     state.menuTarget = { mode: 'self', uids: [], categoryIds: [] };
@@ -5301,6 +5601,7 @@ async function boot(user, profile) {
         submitBtn.disabled = true;
         submitBtn.textContent = '登録中…';
         const prev = state.entry.submittedAt;
+        const stepDate = state.selected;
         // 次のアップデートで、この submittedAt の更新をきっかけにコーチへ通知する
         state.entry.submittedAt = Date.now();
         const ok = await saveEntry();
@@ -5311,6 +5612,7 @@ async function boot(user, profile) {
           return;
         }
         renderPanel();
+        if (!isCoach && !prev && state.entry.stepOk && stepDate <= todayKeyNow()) showStepFx(stepDate);
       };
     }
     const matchNameEl = document.getElementById('f-match-name');
@@ -5675,7 +5977,44 @@ async function boot(user, profile) {
     const base = `selfplus_${(date || '').replace(/-/g, '')}_${Date.now().toString().slice(-5)}`;
     return `${base}.${ext}`;
   }
+  // iPhoneアプリの中からは、動画の置き場所（Bunny）が「どのサイトから来たか」を確認できず断ってしまう。
+  // 写真の置き場所（Firebase）も、画面の中からファイルとして取り込むのは断ることがある。
+  // そのためアプリの通信機能を使い、公開サイトの名前を伝えて、少しずつ（4MBずつ・3つ同時に）取り込む
+  const NATIVE_PART = 4 * 1024 * 1024;
+  async function fetchInApp(url, onPct, signal) {
+    const http = window.Capacitor.Plugins.CapacitorHttp;
+    const part = async (from) => {
+      if (signal.aborted) throw new Error('aborted');
+      const r = await http.request({
+        url, method: 'GET', responseType: 'blob', connectTimeout: 60000, readTimeout: 60000,
+        headers: { Referer: 'https://yama27masa-art.github.io/', Range: `bytes=${from}-${from + NATIVE_PART - 1}` }
+      });
+      if (r.status !== 206 && r.status !== 200) throw new Error('HTTP ' + r.status);
+      const h = {}; Object.keys(r.headers || {}).forEach(k => { h[k.toLowerCase()] = r.headers[k]; });
+      const blob = await (await fetch('data:application/octet-stream;base64,' + String(r.data).replace(/\s/g, ''))).blob();
+      return { blob, status: r.status, type: h['content-type'] || '', total: Number((/\/(\d+)$/.exec(h['content-range'] || '') || [])[1]) || 0 };
+    };
+    const first = await part(0);
+    if (first.status === 200) return new Blob([first.blob], { type: first.type });
+    if (!first.total) throw new Error('size unknown');
+    const parts = [first.blob], starts = [];
+    for (let f = NATIVE_PART; f < first.total; f += NATIVE_PART) starts.push(f);
+    let next = 0, got = first.blob.size;
+    onPct(Math.min(99, Math.round(got / first.total * 100)));
+    await Promise.all([0, 1, 2].map(async () => {
+      while (next < starts.length) {
+        const i = next++;
+        const r = await part(starts[i]);
+        parts[i + 1] = r.blob; got += r.blob.size;
+        onPct(Math.min(99, Math.round(got / first.total * 100)));
+      }
+    }));
+    const all = new Blob(parts, { type: first.type });
+    if (all.size !== first.total) throw new Error('size mismatch');
+    return all;
+  }
   async function fetchWithProgress(url, onPct, signal) {
+    if (isIOSApp && /^https:\/\/([\w-]+\.b-cdn\.net|firebasestorage\.googleapis\.com)\//.test(url)) return fetchInApp(url, onPct, signal);
     const res = await fetch(url, { signal });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const total = Number(res.headers.get('Content-Length')) || 0;
@@ -5702,16 +6041,16 @@ async function boot(user, profile) {
       failed = false; file = null;
       btn.disabled = true; btn.classList.remove('ready');
       btn.textContent = '保存の準備中…'; setNote('');
-      let blob = null;
+      let blob = null, lastErr = '';
       for (const url of info.urls) {
         if (ctrl.signal.aborted) return;
         try { blob = await fetchWithProgress(url, pct => { btn.textContent = `保存の準備中… ${pct}%`; }, ctrl.signal); break; }
-        catch (e) { blob = null; if (ctrl.signal.aborted) return; }
+        catch (e) { blob = null; lastErr = String((e && e.message) || e).slice(0, 40); if (ctrl.signal.aborted) return; }
       }
       if (!blob || !blob.size) {
         failed = true;
         btn.disabled = false; btn.textContent = `⬇ ${word}を保存`;
-        setNote(info.kind === 'video' ? 'まだ保存できません。あげたばかりの動画は、変換が終わるまで少し待ってください。' : '保存できませんでした。電波のよいところで、もう一度お試しください。', true);
+        setNote(info.kind === 'video' ? 'まだ保存できません。あげたばかりの動画は、変換が終わるまで少し待ってください。' : `写真を取り込めませんでした。もう一度押してください。${lastErr ? `（${lastErr}）` : ''}`, true);
         return;
       }
       const type = blob.type || (info.kind === 'photo' ? 'image/jpeg' : 'video/mp4');
@@ -6132,11 +6471,15 @@ async function boot(user, profile) {
       if (gameGoodCommentEl) state.entry.gameGoodComment = gameGoodCommentEl.value;
       if (gameIssueCommentEl) state.entry.gameIssueComment = gameIssueCommentEl.value;
     }
+    const stepDate = state.selected;
     if (!isCoach) {
+      state.entry.stepOk = stepCounts(state.entry, state.stepBase || '', !!state.stepWrote);
       state.entry.playerUpdatedAt = Date.now();
     }
+    const stepOk = state.entry.stepOk;
     try {
       await writeEntry(state.playerId, state.selected, state.entry);
+      if (!isCoach) syncStep(stepDate, stepOk);
       const dt = state.selected.split('-');
       const cacheKey = `${state.playerId}:${dt[0]}-${dt[1]}`;
       delete state.calCache[cacheKey]; // 保存内容が古いキャッシュに埋もれないようにする
@@ -6231,10 +6574,16 @@ async function boot(user, profile) {
     b.classList.toggle('on', inboxUnread.length > 0);
   }
   function inboxItemsRef() { return collection(db, 'inbox', user.uid, 'items'); }
+  // アイコンの数字は、サーバーから件数を受け取れてから合わせる（電波がないときに誤って0にしない）
+  let inboxSynced = false;
+  const syncAppBadge = () => { if (inboxSynced && auth.currentUser && auth.currentUser.uid === user.uid) setAppBadge(inboxUnread.length); };
+  if (APP_BADGE) document.addEventListener('visibilitychange', syncAppBadge);
   try {
-    onSnapshot(query(inboxItemsRef(), where('read', '==', false)), (snap) => {
+    onSnapshot(query(inboxItemsRef(), where('read', '==', false)), { includeMetadataChanges: true }, (snap) => {
       inboxUnread = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (!snap.metadata.fromCache) inboxSynced = true;
       updateInboxBadge();
+      syncAppBadge();
     }, (e) => console.warn('[inbox] 新着を読めませんでした', e));
   } catch (e) { console.warn('[inbox] 新着を読めませんでした', e); }
   async function markInboxRead(id) {
