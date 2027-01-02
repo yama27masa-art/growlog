@@ -2,7 +2,7 @@
 <html lang="ja" data-theme="dream-notebook">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="20270102-06">
+<meta name="app-version" content="20270102-08">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <title>Self+</title>
 <link rel="manifest" href="manifest.json">
@@ -765,6 +765,8 @@ html[data-theme="dream-notebook"] .brand-logo { --brand-text: #F2F2F2; }
 /* ---- トップ画面（日替わり名言＋2つの入り口） ---- */
 .launcher { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; padding: calc(env(safe-area-inset-top, 0px) + 28px) 22px calc(env(safe-area-inset-bottom, 0px) + 28px); background: var(--bg); color: var(--text); }
 .launcher-top { width: 100%; max-width: 520px; display: flex; align-items: center; gap: 6px; font-size: 16px; color: #F2F2F2; }
+.launcher-mark { flex: none; width: 28px; height: 28px; margin-right: 3px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.16); object-fit: cover; display: block; }
+.launcher-mark[hidden] { display: none; }
 .launcher-hello { flex: 1; min-width: 0; font-weight: 700; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .quote-card { width: 100%; max-width: 520px; margin-top: 26px; padding: 24px 22px 20px; border-radius: var(--radius); background: var(--card-bg); box-shadow: var(--card-shadow); border: 1px solid rgba(255,255,255,0.10); text-align: center; }
 .quote-eyebrow { font-family: 'Oswald', var(--font-latin); letter-spacing: 0.28em; padding-left: 0.28em; /* 字間の分だけ左に寄るのを打ち消して、ちょうど真ん中に */ font-size: 12px; color: var(--plus-color, var(--rust)); margin-bottom: 14px; text-align: center; }
@@ -3965,9 +3967,12 @@ async function boot(user, profile) {
   function fitLauncher() {
     const box = document.querySelector('.launcher'), hello = box && box.querySelector('.launcher-hello');
     if (!hello || !box.clientWidth) return;
+    const mark = box.querySelector('.launcher-mark');
     hello.style.fontSize = '';
     const base = parseFloat(getComputedStyle(hello).fontSize);
-    for (let s = base; s > 9 && hello.scrollWidth > hello.clientWidth; s -= 0.5) hello.style.fontSize = `${s - 0.5}px`;
+    const shrink = (min) => { for (let s = base; s > min && hello.scrollWidth > hello.clientWidth; s -= 0.5) hello.style.fontSize = `${s - 0.5}px`; return hello.scrollWidth <= hello.clientWidth; };
+    if (mark) mark.hidden = false;
+    if (!shrink(12)) { if (mark) mark.hidden = true; hello.style.fontSize = ''; shrink(9); } // とても長い名前のときだけ、ロゴを隠して名前を大きく見せる
     const label = box.querySelector('#tile-diary .launcher-label');
     if (!box.classList.contains('fit') || !label) return;
     // 下は、画面のふちと、iPhoneの下の線の分をあける
@@ -3984,7 +3989,7 @@ async function boot(user, profile) {
     const qd = todaysQuote();
     app.innerHTML = `
       <div class="launcher${isCoach ? '' : ' fit'}">
-        <div class="launcher-top"><span class="launcher-hello">${escapeHtml(profile.displayName || '')}さん、今日も積み重ねよう</span></div>
+        <div class="launcher-top"><img class="launcher-mark" src="${LAUNCHER_LOGO_IMG}" alt="Self+"><span class="launcher-hello">${escapeHtml(profile.displayName || '')}さん、今日も積み重ねよう</span></div>
         ${teamSwitchHtml() ? `<div class="launcher-team">${teamSwitchHtml()}</div>` : ''}
         <div class="launcher-main${isCoach ? '' : ' has-step'}">
         ${qd ? `
