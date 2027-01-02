@@ -2,7 +2,7 @@
 <html lang="ja" data-theme="dream-notebook">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="20270102-10">
+<meta name="app-version" content="20270102-11">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <title>Self+</title>
 <link rel="manifest" href="manifest.json">
@@ -772,6 +772,51 @@ input::placeholder, textarea::placeholder { color: var(--text-faint); }
 button.badge-cell { padding: 0; border: none; background: none; font-family: inherit; cursor: pointer; }
 .badge-tip { margin-top: 10px; font-size: 11.5px; color: var(--text3); }
 @media (prefers-reduced-motion: reduce) { .mf-body, .mf-badge svg { animation: none; } }
+
+/* コーチ：選手のひとこと */
+.coach-card { display: block; width: 100%; max-width: 520px; padding: calc(16px * var(--f, 1)) 17px; border-radius: var(--radius); background: var(--card-bg); box-shadow: var(--card-shadow); border: 1px solid #6B5140; color: var(--text); font-family: inherit; text-align: left; cursor: pointer; }
+.coach-card span { display: block; }
+.cw-eye { font-size: 12px; font-weight: 700; color: var(--plus-color, var(--rust)); }
+.cw-main { margin-top: 3px; font-size: 18px; font-weight: 900; line-height: 1.5; }
+.coach-card .cw-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: calc(8px * var(--f, 1)); font-size: 13px; }
+.cw-foot i { font-style: normal; color: var(--text2); }
+.cw-foot b { margin-left: auto; color: var(--plus-color, var(--rust)); white-space: nowrap; }
+.cw-seg { display: flex; gap: 8px; margin: 2px 0 8px; }
+.cw-seg button { flex: 1; min-height: 44px; border-radius: 22px; border: 1px solid #5A554F; background: none; color: var(--text2); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.cw-seg button.on { border-color: #F0803C; color: #FF9A5C; background: rgba(240,128,60,0.12); }
+.cw-move { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px; font-size: 14px; font-weight: 700; }
+.cw-move span { min-width: 112px; text-align: center; }
+.cw-move button { width: 48px; height: 44px; border: none; background: none; color: var(--text); font-size: 22px; cursor: pointer; }
+.cw-move button:disabled { opacity: .25; }
+.cw-list { padding-top: 4px; padding-bottom: 4px; }
+.cw-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 62px; padding: 11px 0; border: none; border-bottom: 1px solid var(--border2); background: none; color: var(--text); font-family: inherit; text-align: left; cursor: pointer; }
+.cw-row:last-child { border-bottom: none; }
+.cw-row:disabled { cursor: default; opacity: .6; }
+.cw-who { flex: 1; min-width: 0; }
+.cw-name { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 9px; font-size: 14.5px; font-weight: 700; overflow-wrap: anywhere; }
+.cw-name small { font-size: 12px; font-weight: 500; color: var(--text2); }
+.cw-dots { display: inline-flex; gap: 3px; }
+.cw-dots i { width: 9px; height: 9px; border-radius: 50%; background: #3B3836; }
+.cw-dots i.y { background: #F0803C; }
+.cw-word { display: block; margin-top: 4px; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+.cw-word.none, .cw-none { font-size: 13px; color: var(--text3); }
+.cw-state { flex: none; padding: 7px 13px; border-radius: 16px; border: 1px solid #F0803C; color: #FF9A5C; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.cw-state.ok { padding: 7px 0; border: none; color: var(--text2); }
+.cw-none { padding: 14px 0; }
+.mf-card.cw-none { padding: 14px 15px; }
+.cw-back { min-height: 44px; padding: 0 14px 0 0; border: none; background: none; color: var(--text2); font-family: inherit; font-size: 14px; cursor: pointer; }
+.cw-title { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+.cw-title b { min-width: 0; font-size: 20px; overflow-wrap: anywhere; }
+.cw-title span { flex: none; font-size: 13px; font-weight: 700; color: #F0803C; }
+.cw-page .mf-days { text-align: center; }
+.cw-two { margin: 16px 0 14px; text-align: center; }
+.cw-lab { display: block; margin: 18px 0 7px; font-size: 13px; font-weight: 700; color: #F0803C; }
+.mf-in.cw-text { margin-bottom: 6px; line-height: 1.6; resize: none; }
+.cw-note { font-size: 12px; line-height: 1.6; color: var(--text3); }
+.cw-send:disabled { opacity: .5; }
+.mf-coach { margin: 16px 0 0; border-color: #F0803C; background: #241A13; }
+.mf-coach .mf-lab { color: #F0A06E; }
+.mf-coach + .mf-coach, .mf-coach + .mf-next-card { margin-top: 10px; }
 
 /* ── contact modal ── */
 .contact-link { text-align: center; font-size: 11.5px; color: var(--text3); cursor: pointer; text-decoration: underline; }
@@ -3462,6 +3507,14 @@ function stepPut(map, key, on) {
   if (on) list.push(d);
   if (list.length) map[ym] = list.sort((a, b) => a - b); else delete map[ym];
 }
+// 日記を見て、書いた日かどうか。書いた日なら { late: あとから書いた分か }、ちがえば null。saved＝連続記録がもうあるか
+function stepFound(e, k, saved) {
+  if (!e || e.stepOk === false || !stepText(e)) return null;
+  const times = [e.playerUpdatedAt, e.submittedAt].filter(Boolean);
+  if (!times.length && !e.stepOk && (saved || !((e.good || '').trim() || (e.issue || '').trim()))) return null;
+  const t = times.length ? new Date(Math.min(...times)) : null;
+  return { late: !!saved && !!t && dateKey(t.getFullYear(), t.getMonth(), t.getDate()) > shiftDate(k, 1) };
+}
 function stepEmpty() { return { v: 1, days: {}, late: {}, rests: [], checked: '' }; }
 // 書いた日の印を付ける・外す。変わったら true
 function stepMark(data, key, on, late) {
@@ -4020,12 +4073,8 @@ async function boot(user, profile) {
         let e = null;
         try { e = r && r.value ? JSON.parse(r.value) : null; } catch (x) {}
         if (e) cycFound.push(...reviewDoneDates(e));
-        if (!e || e.stepOk === false || !stepText(e)) return;
-        const times = [e.playerUpdatedAt, e.submittedAt].filter(Boolean);
-        if (!times.length && !e.stepOk && (saved || !((e.good || '').trim() || (e.issue || '').trim()))) return;
-        const t = times.length ? new Date(Math.min(...times)) : null;
-        const late = !!saved && !!t && dateKey(t.getFullYear(), t.getMonth(), t.getDate()) > shiftDate(k, 1);
-        found.push([k, late]);
+        const hit = stepFound(e, k, !!saved);
+        if (hit) found.push([k, hit.late]);
       }));
     }
     steps = saved || stepEmpty();
@@ -4080,9 +4129,9 @@ async function boot(user, profile) {
     const btn = rest
       ? `${resting ? '' : `<div class="step-msg">${shortDateText(rest.from)}〜${shortDateText(rest.to)}は、お休みの予定です。</div>`}<button type="button" class="step-rest-btn" id="step-rest-end">${resting ? 'お休みを終わりにする' : 'お休みの予定を取り消す'}</button>`
       : c.streak ? '<button type="button" class="step-rest-btn" id="step-rest" aria-label="けが・旅行でお休みする">お休みする</button>' : '';
-    const todo = resting || (c.saveYesterday && !c.wroteToday) ? null : monthTodo(today); // お休み中と、昨日の分で連続がつながる日は、その言葉のほうを出す
+    const todo = c.saveYesterday && !c.wroteToday ? null : coachNew.length ? { text: 'コーチからひとこと', coach: coachNew[0].key } : resting ? null : monthTodo(today); // お休み中と、昨日の分で連続がつながる日は、その言葉のほうを出す
     box.innerHTML = `${top}${week}<div class="step-line${c.streak && !rest ? ' one' : ''}">${todo ? `<button type="button" class="step-todo">${todo.text} ›</button>` : `<div class="step-msg">${msg}</div>`}${btn}</div>${badgeStripHtml(today)}`;
-    if (todo) box.querySelector('.step-todo').onclick = (ev) => { ev.currentTarget.disabled = true; openMonthFlow(todo.week ? { week: todo.week } : { ym: today.slice(0, 7), goalOnly: todo.goalOnly }).catch(() => alert('開けませんでした。電波のよいところで、もう一度押してください。')).finally(drawStepCard); };
+    if (todo) box.querySelector('.step-todo').onclick = (ev) => { ev.currentTarget.disabled = true; openMonthFlow(todo.coach ? (todo.coach[0] === 'w' ? { week: todo.coach.slice(2), again: true } : { look: todo.coach.slice(2) }) : todo.week ? { week: todo.week } : { ym: today.slice(0, 7), goalOnly: todo.goalOnly }).catch(() => alert('開けませんでした。電波のよいところで、もう一度押してください。')).finally(drawStepCard); };
     box.querySelector('.badge-strip').onclick = openBadgePage;
     fitLauncher();
     const open = document.getElementById('step-rest');
@@ -4102,7 +4151,7 @@ async function boot(user, profile) {
   function showStepCard() {
     if (isCoach) return;
     if (steps) drawStepCard();
-    stepsReady().then(() => stepChain).then(() => { drawStepCard(); if (document.getElementById('step-card')) return showNewBadges().then(checkMonth); }).catch(e => {
+    stepsReady().then(() => stepChain).then(() => { drawStepCard(); if (document.getElementById('step-card')) return showNewBadges().then(checkMonth).then(checkCoachWord); }).catch(e => {
       console.warn('[steps] 連続記録を読めませんでした', e);
       const box = document.getElementById('step-card');
       if (box && !steps) { box.hidden = true; fitLauncher(); }
@@ -4192,21 +4241,21 @@ async function boot(user, profile) {
   // ── 月がわり ──
   let monthGoalBlank = null, monthBusy = false;
   // 読めなかったときは、空とみなさずに止める（通信が悪いときに「目標がない」と間違えないように）
-  async function readMonthGoal(ym) {
+  async function readMonthGoal(ym, uid = user.uid) {
     const parse = (r) => { try { return r && r.value ? JSON.parse(r.value) : null; } catch (e) { return null; } };
-    const g = parse(await kvGet(`goal:${user.uid}:${ym}`));
+    const g = parse(await kvGet(`goal:${uid}:${ym}`));
     if (g) return g;
-    return (ym === todayKeyNow().slice(0, 7) && parse(await kvGet(`goal:${user.uid}`))) || { goal: '', tasks: [] };
+    return (ym === todayKeyNow().slice(0, 7) && parse(await kvGet(`goal:${uid}`))) || { goal: '', tasks: [] };
   }
-  async function loadMonth(ym) {
-    const days = (steps.days || {})[ym] || [], done = {}, goods = {};
-    const [goal] = await Promise.all([readMonthGoal(ym), ...days.map(async (d) => {
-      const key = `${user.uid}:${ym}-${pad(d)}`;
+  async function loadMonth(ym, uid = user.uid, data = steps) {
+    const days = (data.days || {})[ym] || [], done = {}, goods = {};
+    const [goal] = await Promise.all([readMonthGoal(ym, uid), ...days.map(async (d) => {
+      const key = `${uid}:${ym}-${pad(d)}`;
       const [a, b] = await Promise.all([kvGet(`goalDone:${key}`), kvGet(`entry:${key}`)]);
       try { done[d] = a && a.value ? JSON.parse(a.value) : []; } catch (e) { done[d] = []; }
       try { const e = b && b.value ? JSON.parse(b.value) : {}; goods[d] = e.good || e.gameGood || ''; } catch (e) { goods[d] = ''; }
     })]);
-    return monthStats(steps, ym, goal, done, goods);
+    return monthStats(data, ym, goal, done, goods);
   }
   // トップ画面のカードに出す案内（「あとで」にしたまとめ／まだ決めていない今月の目標）
   function monthTodo(today) {
@@ -4218,18 +4267,186 @@ async function boot(user, profile) {
     return null;
   }
   const lastWeek = (today) => shiftDate(today, -dateDow(today) - 7); // 終わったばかりの週の日曜日
-  async function loadWeek(sun) {
-    const today = todayKeyNow(), days = weekDays(steps, sun), goals = {}, done = {}, entries = {}, keys = [];
+  async function loadWeek(sun, uid = user.uid, data = steps) {
+    const today = todayKeyNow(), days = weekDays(data, sun), goals = {}, done = {}, entries = {}, keys = [];
     for (let k = sun; k <= today && k <= shiftDate(sun, 13); k = shiftDate(k, 1)) keys.push(k); // ふり返りは次の週に書くこともあるので、次の週まで読む
     const parse = (x, or) => { try { return x && x.value ? JSON.parse(x.value) : or; } catch (e) { return or; } };
     await Promise.all([
-      ...[...new Set(days.map(k => k.slice(0, 7)))].map(async ym => { goals[ym] = await readMonthGoal(ym); }),
-      ...days.map(async k => { done[k] = parse(await kvGet(`goalDone:${user.uid}:${k}`), []); }),
-      ...keys.map(async k => { entries[k] = parse(await kvGet(`entry:${user.uid}:${k}`), {}) || {}; }),
+      ...[...new Set(days.map(k => k.slice(0, 7)))].map(async ym => { goals[ym] = await readMonthGoal(ym, uid); }),
+      ...days.map(async k => { done[k] = parse(await kvGet(`goalDone:${uid}:${k}`), []); }),
+      ...keys.map(async k => { entries[k] = parse(await kvGet(`entry:${uid}:${k}`), {}) || {}; }),
     ]);
-    return weekStats(steps, sun, goals, done, entries);
+    return weekStats(data, sun, goals, done, entries);
   }
   const onLauncher = () => !!document.getElementById('step-card') && !document.querySelector('.modal-overlay, .team-sheet-overlay, .badge-page, .step-fx, .mf');
+  // ── ひとことの受けわたし（選手 ⇄ コーチ）──
+  // 置き場所は、本人とそのチームのコーチだけが使える tday の中
+  //   選手のひとこと＝tday:{選手}:{チーム}:word:{期間}／コーチのひとこと＝tday:{選手}:{チーム}:reply:{期間}:{コーチ}
+  //   期間＝w-2027-01-03（週の日曜日）か m-2027-01
+  // steps の words は本人のもの。コーチに見せるのは、「コーチも見られます」の案内が出てから書いた分（word）だけ
+  const COACH_WORD_MAX = 60;
+  const parseKv = (r) => { try { return r && r.value ? JSON.parse(r.value) : null; } catch (e) { return null; } };
+  const sharedWordKey = (uid, code, key) => `tday:${uid}:${code}:word:${key.replace(':', '-')}`;
+  const replyKey = (uid, code, key, coachUid) => `tday:${uid}:${code}:reply:${key.replace(':', '-')}:${coachUid}`;
+  const coachLabel = (name) => !name ? 'コーチ' : /(コーチ|監督|先生)$/.test(name) ? name : `${name}コーチ`;
+  const myTeamList = () => MY_TEAMS.map(code => ({ code, coaches: TEAM_COACHES[code] || [] }));
+  async function shareWord(key, text) { await Promise.all(MY_TEAMS.map(code => kvSet(sharedWordKey(user.uid, code, key), JSON.stringify({ text, at: Date.now() })))); }
+  async function readReplies(uid, teams, key) {
+    const list = await Promise.all(teams.flatMap(t => t.coaches.map(async (c) => {
+      const d = parseKv(await kvGet(replyKey(uid, t.code, key, c.uid)));
+      return d && (d.text || '').trim() ? { uid: c.uid, name: c.name || d.name || '', text: d.text.trim(), at: Number(d.at) || 0 } : null;
+    })));
+    return list.filter(Boolean).sort((a, b) => a.at - b.at);
+  }
+  // 選手：まだ見ていない、コーチからのひとこと（先週・その前の週・先月）
+  let coachNew = [];
+  async function checkCoachWord() {
+    if (isCoach || !MY_TEAMS.length || !steps) return;
+    try {
+      const today = todayKeyNow(), sun = lastWeek(today);
+      const found = await Promise.all([`w:${sun}`, `m:${prevYm(today.slice(0, 7))}`, `w:${shiftDate(sun, -7)}`].map(async key => ({ key, at: Math.max(0, ...(await readReplies(user.uid, myTeamList(), key)).map(x => x.at)) })));
+      coachNew = found.filter(x => x.at > ((steps.seenWord || {})[x.key] || 0));
+      drawStepCard();
+    } catch (e) { console.warn('[coachword] 読めませんでした', e); }
+  }
+  function seenCoachWord(key, at) {
+    coachNew = coachNew.filter(x => x.key !== key);
+    if (!at || at <= ((steps.seenWord || {})[key] || 0)) return;
+    steps.seenWord = { ...(steps.seenWord || {}), [key]: at };
+    changeSteps(d => { d.seenWord = { ...(d.seenWord || {}), [key]: at }; }).catch(e => console.warn('[coachword]', e));
+  }
+  // ── コーチ：選手のひとこと ──
+  // その期間に選手が書いた日。steps で足りない分（最後にアプリを開いたあと・まだ記録がない選手）は、日記を見て足す
+  // known＝連続と合計まで分かるか（2つ目・3つ目のチームの選手は、steps を読めないので分からない）
+  async function playerSteps(uid, from, to) {
+    let sv = null;
+    try { const d = parseKv(await kvGet(`steps:${uid}`)); if (d && d.days) sv = d; } catch (e) {}
+    const data = { ...stepEmpty(), ...(sv ? { days: sv.days, late: sv.late || {}, rests: sv.rests || [], badges: sv.badges || {} } : {}) };
+    const known = !!(sv && sv.checked >= from), today = todayKeyNow(), keys = [];
+    for (let k = known && shiftDate(sv.checked, -2) > from ? shiftDate(sv.checked, -2) : from; k <= to && k <= today; k = shiftDate(k, 1)) keys.push(k);
+    await Promise.all(keys.map(async k => {
+      const hit = stepFound(parseKv(await kvGet(`entry:${uid}:${k}`)), k, true);
+      if (hit) stepMark(data, k, true, hit.late);
+    }));
+    return { data, known };
+  }
+  async function loadCoachRow(m, key) {
+    const week = key[0] === 'w', p = key.slice(2);
+    const to = week ? shiftDate(p, 6) : `${p}-${pad(new Date(Number(p.slice(0, 4)), Number(p.slice(5)), 0).getDate())}`;
+    try {
+      const [{ data, known }, word, replies] = await Promise.all([playerSteps(m.uid, week ? p : `${p}-01`, to), kvGet(sharedWordKey(m.uid, CUR_TEAM, key)), readReplies(m.uid, [{ code: CUR_TEAM, coaches: COACHES }], key)]);
+      const marks = week ? [0, 1, 2, 3, 4, 5, 6].map(i => stepHas(data.days, shiftDate(p, i))) : [];
+      return { uid: m.uid, name: m.name || '選手', data, known, marks, count: week ? marks.filter(Boolean).length : (data.days[p] || []).length, word: ((parseKv(word) || {}).text || '').trim(), replies };
+    } catch (e) { console.warn('[coachword] 選手の分を読めませんでした', e); return { uid: m.uid, name: m.name || '選手', fail: true, count: 0, marks: [], word: '', replies: [] }; }
+  }
+  const coachPlayers = () => TEAM.filter(m => m.uid !== user.uid).sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ja'));
+  const coachRows = {}; // 期間 → 一覧（読みこみ中のものも入れて、同じものを2回読まない）
+  function loadCoachRows(key, fresh) {
+    if (coachRows[key] && !fresh) return coachRows[key];
+    const p = (async () => {
+      const list = coachPlayers(), rows = [];
+      for (let i = 0; i < list.length; i += 10) rows.push(...await Promise.all(list.slice(i, i + 10).map(m => loadCoachRow(m, key))));
+      if (rows.length && rows.every(r => r.fail)) throw new Error('all failed');
+      return rows;
+    })();
+    coachRows[key] = p;
+    p.catch(() => { if (coachRows[key] === p) delete coachRows[key]; });
+    return p;
+  }
+  const waitsReply = (r) => r.count > 0 && !r.replies.length;
+  async function showCoachCard(fresh) {
+    const box = document.getElementById('coach-card');
+    if (!box) return;
+    const sun = lastWeek(todayKeyNow());
+    const draw = (main, sub) => { box.innerHTML = `<span class="cw-eye">先週のまとめ　${weekRange(sun)}</span><span class="cw-main">${main}</span><span class="cw-foot"><i>${sub}</i><b>選手の言葉を見る ›</b></span>`; fitLauncher(); };
+    box.onclick = () => openCoachWords();
+    if (!box.innerHTML) draw('読み込み中…', '');
+    try {
+      const rows = await loadCoachRows(`w:${sun}`, fresh), wrote = rows.filter(r => r.count > 0).length, wait = rows.filter(waitsReply).length;
+      if (document.getElementById('coach-card') !== box) return;
+      draw(wrote ? `${rows.length}人のうち、${wrote}人が書きました` : '先週の日記は、ありません', wait ? `ひとこと待ち　${wait}人` : wrote ? 'みんなに返しました' : '');
+    } catch (e) { draw('選手のひとこと', '読み込めませんでした'); }
+  }
+  function openCoachWords() {
+    if (document.querySelector('.cw-page')) return;
+    const today = todayKeyNow();
+    let tab = 'w', back = 0, no = 0, listTop = 0;
+    const keyNow = () => { if (tab === 'w') return `w:${shiftDate(lastWeek(today), -7 * back)}`; let ym = prevYm(today.slice(0, 7)); for (let i = 0; i < back; i++) ym = prevYm(ym); return `m:${ym}`; };
+    const title = (key) => key[0] === 'w' ? weekRange(key.slice(2)) : `${Number(key.slice(2, 6))}年${monthOf(key.slice(2))}月`;
+    const ov = document.createElement('div');
+    ov.className = 'badge-page cw-page';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-label', '選手のひとこと');
+    document.body.appendChild(ov);
+    const before = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const close = () => { ov.remove(); document.body.style.overflow = before; showCoachCard(); };
+    const drawList = async (fresh) => {
+      const key = keyNow(), my = ++no;
+      ov.innerHTML = `<div class="badge-wrap"><div class="badge-head"><span>選手のひとこと</span><button type="button" class="badge-close">とじる</button></div>
+        <div class="cw-seg"><button type="button" data-tab="w" class="${tab === 'w' ? 'on' : ''}">週</button><button type="button" data-tab="m" class="${tab === 'm' ? 'on' : ''}">月</button></div>
+        <div class="cw-move"><button type="button" data-go="1" aria-label="前へ"${back >= 11 ? ' disabled' : ''}>‹</button><span>${title(key)}</span><button type="button" data-go="-1" aria-label="次へ"${back ? '' : ' disabled'}>›</button></div>
+        <div class="card cw-list"><div class="step-loading">読み込み中…</div></div></div>`;
+      ov.querySelector('.badge-close').onclick = close;
+      ov.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => { if (tab === b.dataset.tab) return; tab = b.dataset.tab; back = 0; drawList(); }; });
+      ov.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => { back += Number(b.dataset.go); drawList(); }; });
+      const box = ov.querySelector('.cw-list');
+      let rows;
+      try { rows = await loadCoachRows(key, fresh); } catch (e) {
+        if (my !== no) return;
+        box.innerHTML = '<div class="cw-none">読み込めませんでした。電波のよいところで、もう一度試してください。</div><button type="button" class="mf-chip cw-retry">もう一度読み込む</button>';
+        box.querySelector('.cw-retry').onclick = () => drawList(true);
+        return;
+      }
+      if (my !== no) return;
+      box.innerHTML = rows.map((r, i) => `<button type="button" class="cw-row" data-i="${i}"${r.count ? '' : ' disabled'}><span class="cw-who"><span class="cw-name">${escapeHtml(r.name)}${r.marks.length ? `<span class="cw-dots">${r.marks.map(x => `<i class="${x ? 'y' : ''}"></i>`).join('')}</span>` : r.count ? `<small>${r.count}日</small>` : ''}</span>
+        <span class="cw-word${r.word ? '' : ' none'}">${r.fail ? '読み込めませんでした' : r.word ? escapeHtml(r.word) : r.count ? 'ひとことは、まだありません' : `この${tab === 'w' ? '週' : '月'}の日記は、ありません`}</span></span>${!r.count ? '' : r.replies.length ? '<span class="cw-state ok">✓ 返しました</span>' : '<span class="cw-state">返す</span>'}</button>`).join('') || '<div class="cw-none">選手がまだいません。</div>';
+      box.querySelectorAll('.cw-row').forEach(b => { b.onclick = () => { listTop = ov.scrollTop; drawPlayer(rows[Number(b.dataset.i)], key); }; });
+      ov.scrollTop = listTop;
+    };
+    const drawPlayer = async (r, key) => {
+      const my = ++no, week = key[0] === 'w', p = key.slice(2), mine = r.replies.find(x => x.uid === user.uid);
+      const top = `<div class="badge-head cw-head"><button type="button" class="cw-back">‹ もどる</button></div><div class="cw-title"><b>${escapeHtml(r.name)}</b><span>${title(key)}</span></div>`;
+      ov.innerHTML = `<div class="badge-wrap">${top}<div class="step-loading">読み込み中…</div></div>`;
+      const goList = () => drawList();
+      ov.querySelector('.cw-back').onclick = goList;
+      ov.scrollTop = 0;
+      let s;
+      try { s = week ? await loadWeek(p, r.uid, r.data) : await loadMonth(p, r.uid, r.data); } catch (e) {
+        if (my === no) ov.querySelector('.step-loading').textContent = '読み込めませんでした。電波のよいところで、もう一度開いてください。';
+        return;
+      }
+      if (my !== no) return;
+      const num = (v, unit, label) => `<div><b>${v}<small>${unit}</small></b>${label}</div>`;
+      const nums = [s.pct !== null ? num(s.pct, '%', 'やることの達成度') : '', week && r.known ? num(s.streak, '日', '連続記入') : '', week && r.known ? '' : num(r.count, '日', '書いた日'), r.known ? num(s.total, '日', '合計') : ''].filter(Boolean);
+      const card = (lab, text, cls = '') => `<div class="mf-card ${cls}"><div class="mf-lab">${lab}</div><div class="mf-goal">${escapeHtml(text)}</div></div>`;
+      ov.innerHTML = `<div class="badge-wrap">${top}
+        ${week ? `<div class="mf-days">${s.marks.map((w, i) => `<div>${'日月火水木金土'[i]}<span class="${w.mark}">${w.mark === 'y' ? '+' : w.mark === 'r' ? '休' : ''}</span></div>`).join('')}</div>` : ''}
+        <div class="mf-two cw-two">${nums.join('')}</div>
+        ${r.word ? card('いちばん成長したこと', r.word) : '<div class="mf-card cw-none">ひとことは、まだありません。</div>'}
+        ${week ? (s.next.lead ? card(`次の週へ｜${s.next.lead}`, s.next.text) : '') : s.goal || s.tasks.length ? `<div class="mf-card">${s.goal ? `<div class="mf-lab">${monthOf(p)}月の目標</div><div class="mf-goal">${escapeHtml(s.goal)}</div>` : ''}${s.tasks.map(t => `<div class="mf-task"><p><span>${escapeHtml(t.text)}</span><i>${t.n} / ${s.days.length}日</i></p><div><u style="width:${Math.round(t.n / s.days.length * 100)}%"></u></div></div>`).join('')}</div>` : ''}
+        ${r.replies.filter(x => x.uid !== user.uid).map(x => card(`${escapeHtml(coachLabel(x.name))}からひとこと`, x.text)).join('')}
+        <label class="cw-lab" for="cw-text">コーチからひとこと</label>
+        <textarea class="mf-in cw-text" id="cw-text" rows="3" maxlength="${COACH_WORD_MAX}" placeholder="見ていることが伝わる一言を書こう">${escapeHtml(mine ? mine.text : '')}</textarea>
+        <div class="cw-note">${COACH_WORD_MAX}文字まで。選手のまとめに出ます。送ったあとも直せます。</div><div class="mf-err" role="status"></div>
+        <button type="button" class="submit-btn cw-send">${mine ? '直して送る' : '送る'}</button></div>`;
+      ov.querySelector('.cw-back').onclick = () => { const v = ov.querySelector('#cw-text').value.trim(); if (v !== (mine ? mine.text : '') && !confirm('書いたひとことは、まだ送っていません。もどりますか？')) return; goList(); };
+      const btn = ov.querySelector('.cw-send'), err = (t) => { ov.querySelector('.mf-err').textContent = t; };
+      ov.querySelector('#cw-text').oninput = () => err('');
+      btn.onclick = async () => {
+        const text = ov.querySelector('#cw-text').value.trim().replace(/\s+/g, ' ');
+        if (!text && !mine) { err('ひとことを書いてみよう。'); return; }
+        if (!text && !confirm('送ったひとことを取り消しますか？')) return;
+        if (mine && text === mine.text) { goList(); return; }
+        btn.disabled = true; err('');
+        const at = Date.now();
+        try { await kvSet(replyKey(r.uid, CUR_TEAM, key, user.uid), JSON.stringify({ text, at, name: profile.displayName || '' })); } catch (e) { btn.disabled = false; err('送れませんでした。電波のよいところで、もう一度押してください。'); return; }
+        r.replies = [...r.replies.filter(x => x.uid !== user.uid), ...(text ? [{ uid: user.uid, name: profile.displayName || '', text, at }] : [])];
+        if (my === no) goList();
+      };
+    };
+    drawList(true);
+  }
   // トップ画面を開いたとき：月が変わって最初なら月のまとめ、週が変わって最初なら週のまとめを、自動で出す
   async function checkMonth() {
     if (isCoach || monthBusy || !steps) return;
@@ -4264,6 +4481,8 @@ async function boot(user, profile) {
     const hasDays = !week && ((steps.days || {})[sm] || []).length > 0;
     const s = week ? await loadWeek(week) : hasDays || goalOnly ? await loadMonth(sm) : monthStats(steps, sm, await readMonthGoal(sm), {}, {});
     const weekWords = week ? [] : weekWordsOf(steps, sm).slice(-5);
+    const replies = goalOnly || !MY_TEAMS.length ? [] : await readReplies(user.uid, myTeamList(), wordKey).catch(() => []);
+    const replyHtml = replies.map(x => `<div class="mf-card mf-coach"><div class="mf-lab">${escapeHtml(coachLabel(x.name))}からひとこと</div><div class="mf-goal">${escapeHtml(x.text)}</div></div>`).join('');
     const needGoal = !week && !look && !((await readMonthGoal(ym)).goal || '').trim();
     const pages = week ? ['week', 'word', 'img'] : [];
     if (hasDays && !goalOnly) { pages.push('sum'); if (s.goal || s.tasks.length) pages.push('rate'); pages.push('word', 'img'); }
@@ -4296,17 +4515,17 @@ async function boot(user, profile) {
     const VIEW = {
       week: () => `<div class="mf-eye">${look ? '週のまとめ' : '先週のまとめ'}　${s.range}</div><div class="mf-big mf-wk"><b>${s.days.length}日</b>書けました。</div>
         <div class="mf-days">${s.marks.map((w, i) => `<div>${'日月火水木金土'[i]}<span class="${w.mark}">${w.mark === 'y' ? '+' : w.mark === 'r' ? '休' : ''}</span></div>`).join('')}</div>
-        <div class="mf-two">${s.pct !== null ? `<div><b>${s.pct}<small>%</small></b>やることの達成度</div>` : ''}<div><b>${s.streak}<small>日</small></b>連続記入</div><div><b>${s.total}<small>日</small></b>合計</div></div>
+        <div class="mf-two">${s.pct !== null ? `<div><b>${s.pct}<small>%</small></b>やることの達成度</div>` : ''}<div><b>${s.streak}<small>日</small></b>連続記入</div><div><b>${s.total}<small>日</small></b>合計</div></div>${replyHtml}
         <div class="mf-card mf-next-card"><div class="mf-lab">${look ? '次の週へ' : '今週へ'}${s.next.lead ? `｜${s.next.lead}` : ''}</div><div class="mf-goal">${escapeHtml(s.next.text)}</div>${s.next.tip ? `<div class="mf-tip">${s.next.tip}</div>` : ''}</div>`,
       sum: () => `${s.badge ? `<div class="mf-badge">${badgeSvg(`m:${sm}`, 150, { level: s.badge })}</div>` : '<div class="step-fx-plus mf-plus"></div>'}
         <div class="mf-eye">${m}月のまとめ</div><div class="mf-big">${m}月は、<br><b>${s.days.length}日</b>書けました。</div>
         <div class="mf-sub">${s.badge ? `${BADGE_MONTH[s.badge - 1].name}のバッジです。` : 'この積み上げは、なくなりません。'}</div>
-        <div class="mf-two"><div><b>${s.best}<small>日</small></b>いちばん長い連続</div><div><b>${s.total}<small>日</small></b>これまでの合計</div></div>`,
+        <div class="mf-two"><div><b>${s.best}<small>日</small></b>いちばん長い連続</div><div><b>${s.total}<small>日</small></b>これまでの合計</div></div>${replyHtml}`,
       rate: () => `${s.pct !== null ? `<div class="mf-eye">やることの達成度</div><div class="mf-pct">${s.pct}<small>%</small></div>` : `<div class="mf-eye mf-gap">${m}月の目標と、やること</div>`}
         <div class="mf-card">${s.goal ? `<div class="mf-lab">${m}月の目標</div><div class="mf-goal">${escapeHtml(s.goal)}</div>` : ''}${s.tasks.map(t => `<div class="mf-task"><p><span>${escapeHtml(t.text)}</span><i>${t.n} / ${s.days.length}日</i></p><div><u style="width:${Math.round(t.n / s.days.length * 100)}%"></u></div></div>`).join('')}</div>
         ${s.tasks.length ? '<div class="mf-sub mf-small">日記を書いた日のうち、✓をつけた日の数です。</div>' : ''}`,
       word: () => `${weekWords.length ? `<div class="mf-card"><div class="mf-lab">${m}月の、週ごとのひとこと</div>${weekWords.map(g => `<div class="mf-line wide"><b>${g.label}</b><span>${escapeHtml(g.text)}</span></div>`).join('')}</div>` : s.goods.length ? `<div class="mf-card"><div class="mf-lab">${week ? (look ? 'この週' : '先週') : `${m}月`}に書いた、よかった点</div>${s.goods.map(g => `<div class="mf-line"><b>${week ? `${Number(g.k.slice(5, 7))}/${Number(g.k.slice(8))}` : `${m}/${g.d}`}</b><span>${escapeHtml(g.text)}</span></div>`).join('')}</div>` : ''}
-        <div class="mf-big mf-ask">${week ? (look ? 'この週' : '先週') : `${m}月`}、いちばん<br>成長したことは？</div><input class="mf-in" id="mf-word" maxlength="30" placeholder="一言で書いてみよう" value="${escapeAttr(data.word)}"><div class="mf-err"></div>`,
+        <div class="mf-big mf-ask">${week ? (look ? 'この週' : '先週') : `${m}月`}、いちばん<br>成長したことは？</div><input class="mf-in" id="mf-word" maxlength="30" placeholder="一言で書いてみよう" value="${escapeAttr(data.word)}">${MY_TEAMS.length ? '<div class="mf-sub mf-small">ここに書いたひとことは、コーチも見られます。</div>' : ''}<div class="mf-err"></div>`,
       img: () => `<div class="mf-eye mf-gap">${week ? '1週間' : `${m}月`}が、画像になりました</div><div class="mf-img ${data.square ? 'sq' : ''}"><span>画像を作っています…</span></div>
         <div class="mf-seg"><button type="button" data-sq="" class="${data.square ? '' : 'on'}">ストーリー</button><button type="button" data-sq="1" class="${data.square ? 'on' : ''}">正方形</button><button type="button" id="mf-name" class="${data.name ? 'on' : ''}" aria-pressed="${data.name}">名前を入れる</button></div>
         <button type="button" class="mf-save" disabled>保存する・シェアする</button><div class="mf-err"></div>`,
@@ -4352,6 +4571,7 @@ async function boot(user, profile) {
     const leave = {
       word: async () => {
         const w = data.word.trim();
+        if (w !== savedWord()) await shareWord(wordKey, w);
         if (w !== savedWord()) await changeSteps(d => { d.words = { ...(d.words || {}) }; if (w) d.words[wordKey] = w; else delete d.words[wordKey]; });
       },
       goal: async () => {
@@ -4400,6 +4620,7 @@ async function boot(user, profile) {
       if (p === 'img') makeImage();
     };
     draw();
+    if (replies.length && (pages[0] === 'week' || pages[0] === 'sum')) seenCoachWord(wordKey, Math.max(...replies.map(x => x.at)));
     return true;
   }
   function openRestSheet() {
@@ -4493,10 +4714,10 @@ async function boot(user, profile) {
   function renderLauncher() {
     const qd = todaysQuote();
     app.innerHTML = `
-      <div class="launcher${isCoach ? '' : ' fit'}">
+      <div class="launcher${isCoach && !coachPlayers().length ? '' : ' fit'}">
         <div class="launcher-top"><img class="launcher-mark" src="${LAUNCHER_LOGO_IMG}" alt="Self+"><span class="launcher-hello">${escapeHtml(profile.displayName || '')}さん、今日も積み重ねよう</span></div>
         ${teamSwitchHtml() ? `<div class="launcher-team">${teamSwitchHtml()}</div>` : ''}
-        <div class="launcher-main${isCoach ? '' : ' has-step'}">
+        <div class="launcher-main${isCoach && !coachPlayers().length ? '' : ' has-step'}">
         ${qd ? `
         <div class="quote-card">
           <div class="quote-eyebrow">TODAY'S WORD</div>
@@ -4504,7 +4725,7 @@ async function boot(user, profile) {
           <div class="quote-who">${escapeHtml(qd.name)}${qd.field ? `<span class="quote-field">${escapeHtml(qd.field)}</span>` : ''}</div>
           ${qd.n && qd.n.length ? `<div class="quote-note">${phraseHtml(qd.n)}</div>` : ''}
         </div>` : ''}
-        ${isCoach ? '' : '<div class="step-card" id="step-card"><div class="step-loading">読み込み中…</div></div>'}
+        ${isCoach ? (coachPlayers().length ? '<button type="button" class="coach-card" id="coach-card"></button>' : '') : '<div class="step-card" id="step-card"><div class="step-loading">読み込み中…</div></div>'}
         <div class="launcher-tiles-area">
           <div class="launcher-tiles">
             <button type="button" class="launcher-tile" id="tile-diary">
@@ -4532,7 +4753,7 @@ async function boot(user, profile) {
     wireLegalLinks(app);
     wireTeamSwitch();
     fitLauncher();
-    showStepCard();
+    if (isCoach) showCoachCard(true); else showStepCard();
     window.scrollTo(0, 0); // 日記の下のほうから戻っても、一番上から見せる
   }
 
