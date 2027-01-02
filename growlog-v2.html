@@ -2,7 +2,7 @@
 <html lang="ja" data-theme="dream-notebook">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="20270102-04">
+<meta name="app-version" content="20270102-09">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <title>Self+</title>
 <link rel="manifest" href="manifest.json">
@@ -613,6 +613,9 @@ input::placeholder, textarea::placeholder { color: var(--text-faint); }
 .step-day.today.none { background: none; font-size: 10px; color: var(--plus-color, var(--rust)); }
 .step-msg { margin-top: 13px; font-size: 13px; line-height: 1.7; color: var(--text2); }
 .step-rest-btn { margin-top: 10px; min-height: 40px; padding: 8px 20px; border-radius: 20px; border: 1px solid var(--border2); background: none; color: var(--text2); font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.step-line { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 10px; }
+.step-line .step-msg, .step-line .step-rest-btn { margin-top: 0; }
+.step-line .step-rest-btn { padding: 8px 14px; }
 .step-rest-lead { font-size: 13px; line-height: 1.7; color: var(--text2); text-align: center; margin-bottom: 12px; }
 .step-dates { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; color: var(--text); font-size: 13px; }
 .step-dates input { flex: 1; min-width: 0; font-size: 16px; padding: 10px 8px; border-radius: var(--radius-sm); border: 1px solid var(--border2); background: var(--surface2); color: var(--text); font-family: inherit; }
@@ -628,18 +631,134 @@ input::placeholder, textarea::placeholder { color: var(--text-faint); }
 @keyframes stepPlus { 0% { transform: scale(.3); filter: drop-shadow(0 0 0 #FF7A2E); } 45% { transform: scale(1.18); filter: drop-shadow(0 0 46px #FF7A2E); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .step-fx-plus { animation: none; } }
 
-/* カードの分だけ、トップ画面の余白をつめる（日記のボタンが最初の画面で見えるように） */
-.launcher-main.has-step { justify-content: flex-start; gap: 20px; padding: 14px 0 28px; }
-.has-step .quote-card { padding: 16px 18px 14px; }
-@media (max-width: 374px), (max-height: 740px) {
-  .has-step .step-card { padding: 12px 12px; min-height: 0; }
-  .has-step .step-num { font-size: 32px; }
-  .has-step .step-week { margin-top: 8px; padding-top: 8px; }
-  .has-step .step-msg { margin-top: 8px; }
-  .has-step .step-rest-btn { margin-top: 6px; }
-  .has-step .launcher-tiles { gap: 14px; }
-  .has-step .launcher-icon { width: 96px; height: 96px; }
-}
+/* バッジ */
+.badge-strip { display: flex; align-items: center; gap: 5px; width: 100%; min-height: 44px; margin-top: 13px; padding: 12px 2px 0; border: none; border-top: 1px dashed var(--border2); background: none; color: var(--text); font-family: inherit; text-align: left; cursor: pointer; }
+.badge-strip svg, .badge-cell svg { display: block; flex: none; }
+.badge-strip svg { width: 36px; height: 36px; }
+.badge-next { flex: 1; min-width: 0; padding-left: 3px; font-size: 12.5px; font-weight: 700; line-height: 1.5; }
+.badge-next small { display: block; font-size: 11.5px; font-weight: 400; color: var(--text3); }
+.badge-more { flex: none; font-size: 12.5px; font-weight: 700; color: var(--plus-color, var(--rust)); }
+.badge-page { position: fixed; inset: 0; z-index: 1100; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--page-bg, var(--bg)); color: var(--text); padding: calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)); }
+.badge-wrap { max-width: 520px; margin: 0 auto; }
+.badge-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 18px; font-weight: 900; }
+.badge-close { min-width: 64px; min-height: 44px; border: none; background: none; color: var(--text2); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; text-align: right; }
+.badge-sec { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 11px; font-size: 14px; font-weight: 700; }
+.badge-sec span { font-size: 11.5px; font-weight: 400; color: var(--text3); }
+.badge-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 4px; }
+.badge-cell { text-align: center; font-size: 11.5px; line-height: 1.45; color: var(--text2); }
+.badge-cell.off { color: var(--text3); }
+.badge-cell svg { width: 100%; max-width: 76px; height: auto; margin: 0 auto 5px; }
+.badge-fx { background: radial-gradient(60% 40% at 50% 38%, #33261A, #0D0D0D); padding: 24px; }
+.badge-fx svg { width: min(56vw, 218px); height: auto; margin-bottom: 30px; filter: drop-shadow(0 0 24px rgba(240,160,80,0.38)); animation: badgeIn .8s ease-out; }
+.badge-fx-eye { font-size: 14px; font-weight: 700; color: #E7C27A; }
+.badge-fx-main { font-size: 30px; font-weight: 900; line-height: 1.5; }
+.badge-fx-text { margin: 10px 0 30px; font-size: 15px; line-height: 1.8; color: #D7D3CE; }
+.badge-fx .submit-btn { width: 240px; }
+.badge-fx-close { margin-top: 8px; min-height: 44px; padding: 0 24px; border: none; background: none; color: #B5B0AA; font-family: inherit; font-size: 14px; cursor: pointer; }
+@keyframes badgeIn { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.07); opacity: 1; } 100% { transform: scale(1); } }
+@media (max-width: 374px) { .badge-strip svg:nth-of-type(3) { display: none; } }
+@media (prefers-reduced-motion: reduce) { .badge-fx svg { animation: none; } }
+
+/* トップ画面（選手）：日記のボタンまで、必ず一画面に収める。--f は画面の高さに合わせた倍率（fitLauncher が決める） */
+.launcher.fit { --f: 1; padding-top: calc(env(safe-area-inset-top, 0px) + 12px); }
+.launcher-main.has-step { flex: none; justify-content: flex-start; gap: calc(11px * var(--f)); padding: calc(10px * var(--f)) 0 24px; }
+.has-step .quote-card { padding: calc(11px * var(--f)) 14px calc(10px * var(--f)); }
+.has-step .quote-eyebrow { font-size: max(10px, calc(11px * var(--f))); line-height: 1.4; margin-bottom: calc(6px * var(--f)); }
+.has-step .quote-text { font-size: max(13px, calc(17px * var(--f))); line-height: 1.5; }
+.has-step .quote-who { margin-top: calc(7px * var(--f)); font-size: max(11px, calc(12.5px * var(--f))); line-height: 1.5; }
+.has-step .quote-field { font-size: max(10px, calc(11px * var(--f))); }
+.has-step .quote-note { margin-top: calc(3px * var(--f)); font-size: max(10px, calc(11px * var(--f))); line-height: 1.5; }
+.fit.tight .quote-note { display: none; }
+.has-step .step-card { min-height: 0; padding: calc(10px * var(--f)) 12px; }
+.has-step .step-loading { min-height: calc(200px * var(--f)); padding-top: calc(80px * var(--f)); }
+.has-step .step-label { font-size: max(11px, calc(12px * var(--f))); line-height: 1.4; }
+.has-step .step-num { font-size: calc(32px * var(--f)); line-height: 1.2; }
+.has-step .step-back { font-size: calc(18px * var(--f)); line-height: 1.5; margin-bottom: calc(3px * var(--f)); }
+.has-step .step-week { margin-top: calc(7px * var(--f)); padding-top: calc(7px * var(--f)); font-size: max(10px, calc(11px * var(--f))); line-height: 1.4; }
+.has-step .step-day { width: calc(30px * var(--f)); height: calc(30px * var(--f)); margin-top: calc(3px * var(--f)); }
+.has-step .step-day.y { font-size: calc(21px * var(--f)); }
+.has-step .step-msg { margin-top: calc(7px * var(--f)); font-size: max(11px, calc(12.5px * var(--f))); line-height: 1.5; }
+.has-step .step-line { margin-top: calc(7px * var(--f)); }
+.has-step .step-line.one { flex-wrap: nowrap; }
+.has-step .step-line.one .step-msg { font-size: clamp(11px, calc(12.5px * var(--f)), 12.5px); }
+.has-step .step-line.one .step-rest-btn { font-size: clamp(11px, calc(12px * var(--f)), 12px); }
+.has-step .step-line .step-msg, .has-step .step-line .step-rest-btn { margin-top: 0; }
+.has-step .step-rest-btn { min-height: max(32px, calc(34px * var(--f))); padding: 4px 13px; font-size: max(11px, calc(12px * var(--f))); white-space: nowrap; }
+.has-step .badge-strip { margin-top: calc(7px * var(--f)); padding-top: calc(6px * var(--f)); min-height: 40px; }
+.has-step .badge-strip svg { width: calc(33px * var(--f)); height: calc(33px * var(--f)); }
+.has-step .badge-next { line-height: 1.35; }
+.has-step .launcher-tiles { gap: 26px; flex-wrap: nowrap; }
+.has-step .launcher-tile { gap: calc(6px * var(--f)); }
+.has-step .launcher-icon { width: calc(90px * var(--f)); height: calc(90px * var(--f)); }
+.has-step .launcher-label { font-size: 13px; line-height: 1.5; white-space: nowrap; }
+@media (max-width: 340px) { .has-step .step-line.one .step-msg, .has-step .step-line.one .step-rest-btn { font-size: 11px; } .has-step .step-line.one .step-rest-btn { padding: 4px 10px; } }
+@media (max-width: 374px) { .launcher.fit { padding-left: 16px; padding-right: 16px; } }
+
+/* 月がわり（1画面ずつ、真ん中に出す） */
+.mf { position: fixed; inset: 0; z-index: 1100; background: #0E0E0E; color: #F2F2F2; }
+.mf-p-sum { background: radial-gradient(80% 45% at 50% 32%, #33261A, #0E0E0E); }
+.mf-in-wrap { display: flex; flex-direction: column; height: 100%; max-width: 480px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 14px) 22px calc(env(safe-area-inset-bottom, 0px) + 10px); }
+.mf-dots { display: flex; gap: 6px; flex: none; }
+.mf-dots i { flex: 1; height: 4px; border-radius: 2px; background: #35322F; }
+.mf-dots i.on { background: #F0803C; }
+.mf-back { align-self: flex-start; flex: none; height: 38px; padding: 0 14px 0 0; border: none; background: none; color: #A9A39C; font-family: inherit; font-size: 13.5px; cursor: pointer; }
+.mf-mid { flex: 1; min-height: 0; display: flex; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.mf-body { width: 100%; margin: auto 0; padding: 6px 0 14px; text-align: center; animation: mfIn .35s ease-out; }
+@keyframes mfIn { 0% { opacity: 0; transform: translateY(14px); } 100% { opacity: 1; transform: none; } }
+.mf-next { flex: none; }
+.mf-next:disabled, .mf-save:disabled { opacity: .5; }
+.mf-later { flex: none; height: 42px; margin-top: 2px; border: none; background: none; color: #A9A39C; font-family: inherit; font-size: 13.5px; cursor: pointer; }
+.mf-later[hidden] { display: block; visibility: hidden; }
+.mf-badge svg { display: block; width: min(38vw, 150px); height: auto; margin: 0 auto 20px; filter: drop-shadow(0 0 22px rgba(240,160,80,0.3)); animation: badgeIn .8s ease-out; }
+.mf-plus { width: 96px; height: 96px; margin: 0 auto 26px; }
+.mf-plus::before { top: 34px; height: 28px; } .mf-plus::after { left: 34px; width: 28px; }
+.mf-eye { font-size: 14.5px; font-weight: 700; color: #F0803C; }
+.mf-gap { margin-bottom: 14px; }
+.mf-big { font-size: 28px; font-weight: 900; line-height: 1.45; }
+.mf-big b { color: #FF8A45; }
+.mf-ask { margin: 2px 0 14px; font-size: 22px; }
+.mf-sub { margin-top: 4px; font-size: 14px; line-height: 1.7; color: #C9C4BE; }
+.mf-small { margin-top: 10px; font-size: 12px; color: #A9A39C; }
+.mf-two { display: flex; gap: 10px; margin-top: 22px; }
+.mf-two > div { flex: 1; padding: 12px 6px; border-radius: 14px; background: #1D1C1B; border: 1px solid #383532; font-size: 11.5px; color: #C9C4BE; }
+.mf-two b { display: block; font-family: var(--font-num); font-size: 28px; line-height: 1.3; color: #FF8A45; }
+.mf-two small { margin-left: 3px; font-size: 13px; }
+.mf-pct { margin: 2px 0 14px; font-family: var(--font-num); font-size: 74px; font-weight: 600; line-height: 1.15; color: #FF8A45; }
+.mf-pct small { margin-left: 4px; font-size: 32px; }
+.mf-card { margin-bottom: 16px; padding: 14px 15px; border-radius: 15px; background: #1D1C1B; border: 1px solid #383532; text-align: left; }
+.mf-lab { margin-bottom: 5px; font-size: 12px; font-weight: 700; color: #A9A39C; }
+.mf-goal { font-size: 16.5px; font-weight: 900; line-height: 1.5; overflow-wrap: anywhere; }
+.mf-now { margin: 2px 0 14px; }
+.mf-task { margin-top: 13px; font-size: 13.5px; font-weight: 700; }
+.mf-task p { display: flex; justify-content: space-between; gap: 10px; margin: 0; }
+.mf-task span { min-width: 0; overflow-wrap: anywhere; }
+.mf-task i { flex: none; font-style: normal; font-weight: 500; color: #C9C4BE; }
+.mf-task div { height: 8px; margin-top: 6px; border-radius: 4px; background: #34312E; overflow: hidden; }
+.mf-task u { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #D46A33, #FF9A5C); }
+.mf-line { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid #322F2C; font-size: 13.5px; line-height: 1.55; }
+.mf-line:last-child { border-bottom: none; padding-bottom: 0; }
+.mf-line b { flex: none; width: 40px; font-size: 12.5px; color: #F0803C; }
+.mf-line span { min-width: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.mf-in { display: block; width: 100%; box-sizing: border-box; margin: 0 0 10px; padding: 13px 14px; border-radius: 12px; border: 1.5px solid #6B5140; background: #171615; color: #F2F2F2; font-family: inherit; font-size: 16px; font-weight: 700; }
+.mf-in:focus { outline: none; border-color: #F0803C; }
+.mf-in::placeholder { color: #8A847D; font-weight: 500; }
+.mf-err { min-height: 20px; font-size: 13px; line-height: 1.5; color: #FFB48A; }
+.mf-chip { min-height: 40px; margin-top: 10px; padding: 8px 16px; border-radius: 20px; border: 1px solid #5A554F; background: none; color: #DAD5CF; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+#mf-more { margin: 0 0 6px; }
+.mf-keep { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 46px; padding: 8px 0; border: none; border-bottom: 1px solid #322F2C; background: none; color: #F2F2F2; font-family: inherit; font-size: 14.5px; font-weight: 700; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.mf-keep:last-child { border-bottom: none; }
+.mf-keep i { flex: none; width: 24px; height: 24px; border-radius: 7px; border: 1.5px solid #6A645D; font-style: normal; font-size: 15px; line-height: 21px; text-align: center; color: #111; }
+.mf-keep.on i { background: #F0803C; border-color: #F0803C; }
+.mf-img { display: flex; align-items: center; justify-content: center; height: max(230px, calc(100dvh - 400px)); max-height: 480px; font-size: 13px; color: #A9A39C; }
+.mf-img img { display: block; max-width: 100%; max-height: 100%; border-radius: 12px; border: 1px solid #3F3A36; }
+.mf-seg { display: flex; justify-content: center; gap: 7px; margin: 12px 0 10px; }
+.mf-seg button { min-height: 38px; padding: 6px 13px; border-radius: 19px; border: 1px solid #5A554F; background: none; color: #C9C4BE; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.mf-seg button.on { border-color: #F0803C; color: #FF9A5C; background: rgba(240,128,60,0.12); }
+.mf-save { min-height: 44px; padding: 8px 24px; border-radius: 22px; border: 1.5px solid #F0803C; background: none; color: #FF9A5C; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.step-todo { min-height: 34px; padding: 4px 0; border: none; background: none; color: var(--plus-color, var(--rust)); font-family: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+button.badge-cell { padding: 0; border: none; background: none; font-family: inherit; cursor: pointer; }
+.badge-tip { margin-top: 10px; font-size: 11.5px; color: var(--text3); }
+@media (prefers-reduced-motion: reduce) { .mf-body, .mf-badge svg { animation: none; } }
 
 /* ── contact modal ── */
 .contact-link { text-align: center; font-size: 11.5px; color: var(--text3); cursor: pointer; text-decoration: underline; }
@@ -712,8 +831,9 @@ html[data-theme="dream-notebook"] .brand-logo { --brand-text: #F2F2F2; }
 /* ---- トップ画面（日替わり名言＋2つの入り口） ---- */
 .launcher { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; padding: calc(env(safe-area-inset-top, 0px) + 28px) 22px calc(env(safe-area-inset-bottom, 0px) + 28px); background: var(--bg); color: var(--text); }
 .launcher-top { width: 100%; max-width: 520px; display: flex; align-items: center; gap: 6px; font-size: 16px; color: #F2F2F2; }
-.launcher-top .brand-badge { font-size: 13px; padding: 3px 9px; }
-.launcher-hello { font-weight: 700; }
+.launcher-mark { flex: none; width: 28px; height: 28px; margin-right: 3px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.16); object-fit: cover; display: block; }
+.launcher-mark[hidden] { display: none; }
+.launcher-hello { flex: 1; min-width: 0; font-weight: 700; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .quote-card { width: 100%; max-width: 520px; margin-top: 26px; padding: 24px 22px 20px; border-radius: var(--radius); background: var(--card-bg); box-shadow: var(--card-shadow); border: 1px solid rgba(255,255,255,0.10); text-align: center; }
 .quote-eyebrow { font-family: 'Oswald', var(--font-latin); letter-spacing: 0.28em; padding-left: 0.28em; /* 字間の分だけ左に寄るのを打ち消して、ちょうど真ん中に */ font-size: 12px; color: var(--plus-color, var(--rust)); margin-bottom: 14px; text-align: center; }
 .quote-text { font-family: 'Noto Sans JP', sans-serif; font-weight: 900; font-size: clamp(18px, 5.2vw, 23px); line-height: 1.65; color: var(--text); }
@@ -3288,6 +3408,10 @@ function reviewItems(prevs) {
   }
   return [last, yet].filter(Boolean);
 }
+// 試してふり返った改善点の日（「まだ試していない」は数えない）
+function reviewDoneDates(e) {
+  return (Array.isArray(e && e.reviews) ? e.reviews : []).filter(r => r && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && (r.result === 'good' || r.result === 'more')).map(r => r.date);
+}
 function reviewTextHtml(x) {
   return `<div class="rev-text q"><i>△</i>${escapeHtml(x.issue)}</div>${x.plan ? `<div class="rev-text"><i>→</i>${escapeHtml(x.plan)}</div>` : ''}`;
 }
@@ -3339,12 +3463,12 @@ function stepCalc(data, todayKey) {
   const keys = Object.keys(data.days || {}).sort().flatMap(ym => data.days[ym].map(d => `${ym}-${pad(d)}`)).filter(k => k <= todayKey);
   const yesterday = shiftDate(todayKey, -1);
   const status = {};
-  let streak = 0, missed = 0, saveYesterday = false;
+  let streak = 0, best = 0, missed = 0, saveYesterday = false;
   for (let k = keys[0]; k && k <= todayKey; k = shiftDate(k, 1)) {
     if (dateDow(k) === 0) missed = 0;
     if (stepHas(data.days, k)) {
       status[k] = 'y';
-      if (!stepHas(data.late, k)) { streak++; continue; }
+      if (!stepHas(data.late, k)) { streak++; if (streak > best) best = streak; continue; }
     }
     if (stepRestOf(data, k)) { if (!status[k]) status[k] = 'r'; continue; }
     if (k >= yesterday) { if (k === yesterday && streak && missed >= STEP_FREE_PER_WEEK && !status[k]) saveYesterday = true; continue; }
@@ -3354,7 +3478,187 @@ function stepCalc(data, todayKey) {
   }
   const sunday = shiftDate(todayKey, -dateDow(todayKey));
   const week = [0, 1, 2, 3, 4, 5, 6].map(i => { const k = shiftDate(sunday, i); return { key: k, mark: status[k] || (stepRestOf(data, k) ? 'r' : '') }; });
-  return { streak, total: keys.length, week, saveYesterday, wroteToday: stepHas(data.days, todayKey) };
+  return { streak, best, total: keys.length, week, saveYesterday, wroteToday: stepHas(data.days, todayKey) };
+}
+
+// ===== バッジ =====
+// もらったものは steps の badges に残し、消さない（毎月の分は 'm:2027-01' に 1〜3、ほかは 's:7' などに、もらった日）
+// cyc＝ふり返った改善点の日（月ごとの日の一覧。「まだ試していない」は入れない）／ badgeNew＝まだ画面で見せていないもの
+const BADGE_MONTH = [{ n: 8, name: 'ブロンズ', metal: 'bronze' }, { n: 15, name: 'シルバー', metal: 'silver' }, { n: 22, name: 'ゴールド', metal: 'gold' }];
+const BADGE_KINDS = [
+  { k: 's', title: '連続記入', sub: 'いちばん長い連続', unit: '日', marks: [7, 30, 100, 365] },
+  { k: 't', title: '合計', sub: '積み上げた日', unit: '日', marks: [10, 50, 100, 300] },
+  { k: 'c', title: '改善サイクル', sub: '改善点をふり返った回数', unit: '回', marks: [1, 10, 30, 100] },
+];
+function badgeNums(data, todayKey) {
+  const c = stepCalc(data, todayKey);
+  const month = {};
+  // 毎月のバッジは、翌日までに書いた日だけを数える
+  Object.keys(data.days || {}).forEach(ym => { month[ym] = data.days[ym].filter(d => { const k = `${ym}-${pad(d)}`; return k <= todayKey && !stepHas(data.late, k); }).length; });
+  return { s: c.best, streak: c.streak, t: c.total, c: Object.values(data.cyc || {}).reduce((n, l) => n + l.length, 0), month, wroteToday: c.wroteToday };
+}
+// 条件に届いたバッジを足す。足したら true。初めて数えるときは、今までの分をまとめて入れる（お祝いの画面は出さない）
+function badgeAward(data, todayKey) {
+  const first = !data.badges;
+  const have = data.badges || (data.badges = {});
+  const got = [];
+  const n = badgeNums(data, todayKey);
+  Object.keys(n.month).sort().forEach(ym => {
+    const lv = BADGE_MONTH.filter(b => n.month[ym] >= b.n).length;
+    if (lv > (have[`m:${ym}`] || 0)) { have[`m:${ym}`] = lv; got.push(`m:${ym}`); }
+  });
+  BADGE_KINDS.forEach(({ k, marks }) => marks.forEach(v => { if (n[k] >= v && !have[`${k}:${v}`]) { have[`${k}:${v}`] = todayKey; got.push(`${k}:${v}`); } }));
+  if (!first && got.length) data.badgeNew = [...new Set([...(data.badgeNew || []), ...got])];
+  return first || got.length > 0;
+}
+// 次にいちばん近いバッジ（今月の残りの日数では届かないものは出さない）
+function badgeNext(data, todayKey) {
+  const n = badgeNums(data, todayKey), have = data.badges || {}, list = [];
+  const ym = todayKey.slice(0, 7), [y, m] = ym.split('-').map(Number);
+  const daysLeft = new Date(y, m, 0).getDate() - Number(todayKey.slice(8)) + (n.wroteToday ? 0 : 1);
+  const mb = BADGE_MONTH[have[`m:${ym}`] || 0], cur = n.month[ym] || 0;
+  if (mb && mb.n - cur <= daysLeft) list.push({ left: mb.n - cur, unit: '日', name: `${m}月の${mb.name}`, id: `m:${ym}` });
+  BADGE_KINDS.forEach(({ k, title, unit, marks }) => {
+    if (k === 'c' && !n.t) return; // まだ1日も書いていない人には、書く日数のほうを見せる
+    const v = marks.find(x => !have[`${k}:${x}`]);
+    if (v) list.push({ left: v - (k === 's' ? n.streak : n[k]), unit, name: `${title}${v}${unit}`, id: `${k}:${v}` });
+  });
+  return list.filter(x => x.left > 0).sort((a, b) => a.left - b.left)[0] || null;
+}
+let badgeSvgNo = 0;
+function badgeSvg(id, size, { on = true, level = 0 } = {}) {
+  const [kind, val] = id.split(':');
+  const metal = kind === 'm' ? BADGE_MONTH[Math.max(Number(level) || 1, 1) - 1].metal : 'plus';
+  const [a, b, c] = { gold: ['#FFE9B0', '#D9A441', '#7A5417'], silver: ['#FFFFFF', '#B4BAC2', '#5E646C'], bronze: ['#F3C3A0', '#B5713F', '#5F3517'], plus: ['#FFC79E', '#F0803C', '#8A3F14'] }[metal];
+  const gid = `bdg${++badgeSvgNo}`, gray = '#7D7975', line = on ? b : gray;
+  const outer = on ? `fill="url(#${gid})"` : `fill="none" stroke="${gray}" stroke-opacity=".75" stroke-width="1.6"`;
+  const inner = on ? `fill="#1A1918" stroke="${b}" stroke-width="1"` : `fill="none" stroke="${gray}" stroke-opacity=".4" stroke-width="1"`;
+  const hex = (r) => [0, 1, 2, 3, 4, 5].map(i => { const t = (i * 60 - 90) * Math.PI / 180; return `${(50 + r * Math.cos(t)).toFixed(1)},${(50 + r * Math.sin(t)).toFixed(1)}`; }).join(' ');
+  let body = '';
+  if (kind === 'm') body = Array.from({ length: 36 }, (_, i) => `<line x1="50" y1="2" x2="50" y2="${i % 3 ? 8 : 10}" stroke="${line}" stroke-opacity="${on ? 1 : 0.6}" stroke-width="1.6" transform="rotate(${i * 10} 50 50)"/>`).join('') + `<circle cx="50" cy="50" r="37" ${outer}/><circle cx="50" cy="50" r="30" ${inner}/>`;
+  else if (kind === 's') body = `<polygon points="${hex(47)}" ${outer}/><polygon points="${hex(38)}" ${inner}/>`;
+  else if (kind === 't') body = `<rect x="11" y="11" width="78" height="78" rx="17" ${outer}/><rect x="19" y="19" width="62" height="62" rx="10" ${inner}/>`;
+  else body = [0, 1, 2].map(i => `<g transform="rotate(${i * 120} 50 50)" opacity="${on ? 1 : 0.6}"><path d="M50 9A41 41 0 0 1 84.5 28" fill="none" stroke="${line}" stroke-width="${on ? 7 : 2}"/><path d="M93 24L86 41L75 28Z" fill="${line}"/></g>`).join('') + `<circle cx="50" cy="50" r="30" ${inner}/>`;
+  const mid = kind === 'm'
+    ? `<path d="M45.5 35H54.5V45.5H65V54.5H54.5V65H45.5V54.5H35V45.5H45.5Z" ${outer}/>`
+    : `<text x="50" y="${val.length < 3 ? 60 : 58.5}" text-anchor="middle" style="font-family:var(--font-num);font-weight:600;font-size:${val.length < 3 ? 28 : 23}px" fill="${on ? '#FFFFFF' : gray}">${val}</text>`;
+  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs>${body}${mid}</svg>`;
+}
+
+// ===== 月がわり（1か月のまとめ → 自分のひとこと → 画像 → 今月の目標 → そのためにやること）=====
+// 記録は steps に入れる。sum＝{ '2027-02': 'later'（あとで）か 'done'（見た） }／ words＝{ 'm:2027-01': 自分のひとこと }
+function prevYm(ym) { const [y, m] = ym.split('-').map(Number); return m === 1 ? `${y - 1}-12` : `${y}-${pad(m - 1)}`; }
+function monthOf(ym) { return Number(ym.slice(5)); }
+// 1か月の数字。goal＝その月の目標、done＝{ 日: チェックしたやることのid }、goods＝{ 日: よかった点 }
+function monthStats(data, ym, goal, done, goods) {
+  const [y, m] = ym.split('-').map(Number);
+  const last = new Date(y, m, 0).getDate();
+  const days = ((data.days || {})[ym] || []).slice();
+  const tasks = ((goal && goal.tasks) || []).filter(t => t && t.id && (t.text || '').trim()).map(t => ({ id: t.id, text: t.text.trim(), n: days.filter(d => (done[d] || []).includes(t.id)).length }));
+  const level = {};
+  // 画像の色の濃さ：その日にできたやることの割合（やることがない月は、書いた日をすべて明るく）
+  days.forEach(d => { const r = tasks.length ? tasks.filter(t => (done[d] || []).includes(t.id)).length / tasks.length : 1; level[d] = r >= 0.8 ? 3 : r >= 0.4 ? 2 : 1; });
+  const only = { ...data, days: { [ym]: days } };
+  const withGood = days.filter(d => (goods[d] || '').trim());
+  // よかった点は、月の初めから終わりまで、まんべんなく4つまで
+  const pick = withGood.length <= 4 ? withGood : [0, 1, 2, 3].map(i => withGood[Math.round(i * (withGood.length - 1) / 3)]);
+  return {
+    ym, last, days, tasks, level,
+    firstDow: new Date(y, m - 1, 1).getDay(),
+    goal: ((goal && goal.goal) || '').trim(),
+    pct: days.length >= 3 && tasks.length ? Math.round(tasks.reduce((n, t) => n + t.n, 0) / (tasks.length * days.length) * 100) : null,
+    best: stepCalc(only, `${ym}-${pad(last)}`).best,
+    total: stepCalc(data, `${ym}-${pad(last)}`).total,
+    badge: (data.badges || {})[`m:${ym}`] || 0,
+    goods: pick.map(d => ({ d, text: goods[d].trim().replace(/\s+/g, ' ') })),
+  };
+}
+// 画像の文字を折り返す。「、」「。」のあとで切れるときは、そこで切る
+function wrapWords(ctx, text, width, maxLines) {
+  const lines = [];
+  let rest = text;
+  while (rest && lines.length < maxLines) {
+    let n = rest.length;
+    while (n > 1 && ctx.measureText(rest.slice(0, n)).width > width) n--;
+    if (n < rest.length) {
+      const cut = Math.max(rest.lastIndexOf('、', n - 1), rest.lastIndexOf('。', n - 1)) + 1;
+      if (cut >= 3 && ctx.measureText(rest.slice(cut)).width <= width * Math.max(1, maxLines - lines.length - 1)) n = cut;
+      else if (/[、。！？ー」）]/.test(rest[n])) n--;
+    }
+    lines.push(rest.slice(0, n)); rest = rest.slice(n);
+  }
+  if (rest) lines[lines.length - 1] = lines[lines.length - 1].slice(0, -1) + '…';
+  return lines;
+}
+// 保存・シェアする画像（square＝正方形、そうでなければストーリー）
+function drawMonthImage(s, { word, name, square }) {
+  const W = 1080, H = square ? 1080 : 1920;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const c = cv.getContext('2d');
+  const JP = "'Noto Sans JP','Hiragino Sans',sans-serif", NUM = "'Barlow','Oswald','Helvetica Neue',sans-serif";
+  const text = (t, x, y, font, color = '#F2F0ED', align = 'left') => { c.font = font; c.fillStyle = color; c.textAlign = align; c.fillText(t, x, y); return c.measureText(t).width; };
+  const plus = (x, y, z, fill, stroke, w) => {
+    const a = z * 0.34, b = (z - a) / 2, p = new Path2D(`M${x + b} ${y}h${a}v${b}h${b}v${a}h${-b}v${b}h${-a}v${-b}h${-b}v${-a}h${b}z`);
+    c.lineJoin = 'round';
+    if (fill) { c.fillStyle = fill; c.fill(p); }
+    if (stroke) { c.strokeStyle = stroke; c.lineWidth = w; c.stroke(p); }
+  };
+  const bg = c.createRadialGradient(W / 2, H * 0.2, 0, W / 2, H * 0.2, H * 0.6);
+  bg.addColorStop(0, '#1E1C1A'); bg.addColorStop(1, '#101010');
+  c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  const L = square ? 70 : 90, R = W - L, m = monthOf(s.ym), GRAY = '#A8A39E';
+  const num = (v, unit, x, y, size, us) => { const w = text(String(v), x, y, `500 ${size}px ${NUM}`); text(unit, x + w + us * 0.25, y, `700 ${us}px ${JP}`); return w + us * 1.25; };
+  text(`${m}月の積み上げ`, L, square ? 100 : 232, `700 ${square ? 40 : 46}px ${JP}`);
+  if (name) { let n = name; c.font = `500 ${square ? 28 : 34}px ${JP}`; while (n.length > 1 && c.measureText(n).width > 420) n = n.slice(0, -1); text(n === name ? n : `${n}…`, square ? L : R, square ? 148 : 232, `500 ${square ? 28 : 34}px ${JP}`, GRAY, square ? 'left' : 'right'); }
+  let z, g, top, gx;
+  const rows = Math.ceil((s.firstDow + s.last) / 7);
+  if (square) {
+    num(s.days.length, '日', L - 6, 372, 236, 46);
+    let y = 452;
+    if (s.pct !== null) { text('達成度', L, y, `500 28px ${JP}`, GRAY); num(s.pct, '%', L, y + 88, 84, 30); y += 154; }
+    text('いちばん長い連続', L, y, `500 28px ${JP}`, GRAY); num(s.best, '日', L, y + 88, 84, 30);
+    z = 54; g = 20; gx = 520; top = 121;
+  } else {
+    num(s.days.length, '日', L - 10, 553, 320, 56);
+    text('最長の連続', R - 140, 444, `500 28px ${JP}`, GRAY); num(s.best, '日', R - 140, 533, 84, 30);
+    if (s.pct !== null) { text('達成度', R - 320, 444, `500 28px ${JP}`, GRAY); num(s.pct, '%', R - 320, 533, 84, 30); }
+    z = rows > 5 ? 74 : 92; g = rows > 5 ? 26 : 30; gx = L; top = 696;
+  }
+  const step = (square ? 1010 - gx - z : R - gx - z) / 6;
+  [...'日月火水木金土'].forEach((d, i) => text(d, gx + i * step + z / 2, top - (square ? 26 : 38), `500 ${square ? 24 : 30}px ${JP}`, GRAY, 'center'));
+  const COL = { 1: '#7C4526', 2: '#C0683A', 3: '#FF8A45' };
+  for (let d = 1; d <= s.last; d++) {
+    const i = s.firstDow + d - 1, x = gx + (i % 7) * step, y = top + Math.floor(i / 7) * (z + g), lv = s.level[d];
+    if (lv) plus(x, y, z, COL[lv]); else plus(x, y, z, null, '#45413E', 2);
+  }
+  const ly = top + rows * (z + g) + (square ? 22 : 24), lf = `500 ${square ? 21 : 27}px ${JP}`;
+  plus(gx, ly, 22, null, '#77716C', 2);
+  let lx = gx + 34; lx += text('書いていない日', lx, ly + 20, lf, GRAY) + (square ? 16 : 28);
+  if (s.tasks.length) { [1, 2, 3].forEach(k => { plus(lx, ly, 22, COL[k]); lx += square ? 28 : 34; }); text('明るいほど、できた日', lx, ly + 20, lf, GRAY); } else { plus(lx, ly, 22, COL[3]); text('書いた日', lx + 34, ly + 20, lf, GRAY); }
+  if (word) {
+    const size = square ? 50 : 58;
+    c.font = `900 ${size}px ${JP}`;
+    const lines = wrapWords(c, word, R - L, 2), y0 = square ? (lines.length > 1 ? 818 : 858) : 1516;
+    lines.forEach((t, i) => text(t, L, y0 + i * size * 1.5, `900 ${size}px ${JP}`));
+  }
+  // ロゴ（S と、線だけの +）
+  const fy = square ? 1014 : 1766, k = square ? 0.86 : 0.93;
+  c.save(); c.translate(L - 2 * k, fy - 88 * k); c.scale(k, k);
+  text('S', 0, 88, "700 84px 'Helvetica Neue',Arial,sans-serif");
+  const lp = new Path2D('M58 58H68V68H78V78H68V88H58V78H48V68H58Z');
+  c.lineJoin = 'round'; c.fillStyle = '#121212'; c.strokeStyle = '#121212'; c.lineWidth = 9; c.fill(lp); c.stroke(lp); c.strokeStyle = '#FF8A45'; c.lineWidth = 3.4; c.stroke(lp);
+  c.restore();
+  const sw = text('Self', L + 98, fy - 14, `600 34px ${NUM}`); text('+', L + 98 + sw + 8, fy - 14, `600 34px ${NUM}`, '#FF8A45');
+  if (s.badge) {
+    const b = BADGE_MONTH[s.badge - 1], col = { bronze: '#D08A58', silver: '#C9CED5', gold: '#E3B461' }[b.metal], r = square ? 42 : 52;
+    const tw = text(`${m}月 ${b.name}`, R, fy - 16, `700 30px ${JP}`, '#F2F0ED', 'right'), cx = R - tw - 22 - r, cy = fy - 27;
+    c.strokeStyle = col; c.lineWidth = 1.6;
+    for (let i = 0; i < 36; i++) { const a = i * Math.PI / 18; c.beginPath(); c.moveTo(cx + Math.cos(a) * r * 0.9, cy + Math.sin(a) * r * 0.9); c.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); c.stroke(); }
+    c.beginPath(); c.arc(cx, cy, r * 0.77, 0, 7); c.fillStyle = '#1B1A19'; c.fill(); c.lineWidth = 2.2; c.stroke();
+    plus(cx - r * 0.36, cy - r * 0.36, r * 0.72, col);
+  }
+  return cv;
 }
 
 async function boot(user, profile) {
@@ -3584,7 +3888,8 @@ async function boot(user, profile) {
   function changeSteps(fn) {
     const p = stepChain.then(async () => {
       const cur = (await readSteps()) || steps || stepEmpty();
-      if (fn(cur) !== false) await kvSet(STEP_KEY, JSON.stringify(cur));
+      const changed = fn(cur) !== false;
+      if (badgeAward(cur, todayKeyNow()) || changed) await kvSet(STEP_KEY, JSON.stringify(cur));
       steps = cur;
     });
     stepChain = p.catch(() => {});
@@ -3602,15 +3907,17 @@ async function boot(user, profile) {
       const c = new Date(Number(profile.createdAt) || new Date(2026, 7, 1).getTime());
       from = shiftDate(dateKey(c.getFullYear(), c.getMonth(), c.getDate()), -31);
     }
+    if (saved && !saved.cyc && from > '2027-01-01') from = '2027-01-01'; // 「前回の改善点」のふり返りを、初めて数えるとき
     if (from < oldest) from = oldest;
     const keys = [];
     for (let k = from; k <= today; k = shiftDate(k, 1)) keys.push(k);
-    const found = [];
+    const found = [], cycFound = [];
     for (let i = 0; i < keys.length; i += 40) {
       await Promise.all(keys.slice(i, i + 40).map(async (k) => {
         const r = await kvGet(`entry:${user.uid}:${k}`);
         let e = null;
         try { e = r && r.value ? JSON.parse(r.value) : null; } catch (x) {}
+        if (e) cycFound.push(...reviewDoneDates(e));
         if (!e || e.stepOk === false || !stepText(e)) return;
         const times = [e.playerUpdatedAt, e.submittedAt].filter(Boolean);
         if (!times.length && !e.stepOk && (saved || !((e.good || '').trim() || (e.issue || '').trim()))) return;
@@ -3620,20 +3927,27 @@ async function boot(user, profile) {
       }));
     }
     steps = saved || stepEmpty();
-    if (saved && saved.checked === today && found.every(([k]) => stepHas(saved.days, k))) return;
-    await changeSteps(d => { found.forEach(([k, late]) => stepMark(d, k, true, late)); d.checked = today; });
+    if (saved && saved.checked === today && saved.badges && saved.cyc && cycFound.every(k => stepHas(saved.cyc, k)) && found.every(([k]) => stepHas(saved.days, k))) return;
+    await changeSteps(d => { found.forEach(([k, late]) => stepMark(d, k, true, late)); d.cyc = d.cyc || {}; cycFound.forEach(k => stepPut(d.cyc, k, true)); d.checked = today; });
   }
   function stepsReady() {
     if (!stepInit) stepInit = loadSteps().catch(e => { stepInit = null; throw e; });
     return stepInit;
   }
   // 日記を保存したあと：その日の印を合わせる（変わらないときは、何も書きこまない）
-  function syncStep(key, ok) {
+  // cycOn・cycOff＝ふり返った改善点の日（足す分・取り消した分）
+  function syncStep(key, ok, cycOn = [], cycOff = []) {
     const today = todayKeyNow();
     if (isCoach || key > today) return;
     stepsReady().then(() => {
-      if (stepHas(steps.days, key) === ok) return;
-      return changeSteps(d => stepMark(d, key, ok, key < shiftDate(today, -1)));
+      const need = [...cycOn.filter(k => !stepHas(steps.cyc, k)).map(k => [k, true]), ...cycOff.filter(k => stepHas(steps.cyc, k)).map(k => [k, false])];
+      if (stepHas(steps.days, key) === ok && !need.length) return;
+      return changeSteps(d => {
+        const marked = stepMark(d, key, ok, key < shiftDate(today, -1));
+        d.cyc = d.cyc || {};
+        need.forEach(([k, on]) => stepPut(d.cyc, k, on));
+        return marked || need.length > 0;
+      });
     }).catch(e => console.warn('[steps] 連続記録を保存できませんでした', e));
   }
   function shortDateText(key) { return `${Number(key.slice(5, 7))}月${Number(key.slice(8))}日`; }
@@ -3663,8 +3977,12 @@ async function boot(user, profile) {
         : `<div class="step-back">最初の一歩を、書いてみよう。</div>`;
     const btn = rest
       ? `${resting ? '' : `<div class="step-msg">${shortDateText(rest.from)}〜${shortDateText(rest.to)}は、お休みの予定です。</div>`}<button type="button" class="step-rest-btn" id="step-rest-end">${resting ? 'お休みを終わりにする' : 'お休みの予定を取り消す'}</button>`
-      : c.streak ? '<button type="button" class="step-rest-btn" id="step-rest">けが・旅行でお休みする</button>' : '';
-    box.innerHTML = `${top}${week}<div class="step-msg">${msg}</div>${btn}`;
+      : c.streak ? '<button type="button" class="step-rest-btn" id="step-rest" aria-label="けが・旅行でお休みする">お休みする</button>' : '';
+    const todo = resting || (c.saveYesterday && !c.wroteToday) ? null : monthTodo(today); // お休み中と、昨日の分で連続がつながる日は、その言葉のほうを出す
+    box.innerHTML = `${top}${week}<div class="step-line${c.streak && !rest ? ' one' : ''}">${todo ? `<button type="button" class="step-todo">${todo.text} ›</button>` : `<div class="step-msg">${msg}</div>`}${btn}</div>${badgeStripHtml(today)}`;
+    if (todo) box.querySelector('.step-todo').onclick = (ev) => { ev.currentTarget.disabled = true; openMonthFlow({ ym: today.slice(0, 7), goalOnly: todo.goalOnly }).catch(() => alert('開けませんでした。電波のよいところで、もう一度押してください。')).finally(drawStepCard); };
+    box.querySelector('.badge-strip').onclick = openBadgePage;
+    fitLauncher();
     const open = document.getElementById('step-rest');
     if (open) open.onclick = openRestSheet;
     const end = document.getElementById('step-rest-end');
@@ -3682,13 +4000,268 @@ async function boot(user, profile) {
   function showStepCard() {
     if (isCoach) return;
     if (steps) drawStepCard();
-    stepsReady().then(drawStepCard).catch(e => {
+    stepsReady().then(() => stepChain).then(() => { drawStepCard(); if (document.getElementById('step-card')) return showNewBadges().then(checkMonth); }).catch(e => {
       console.warn('[steps] 連続記録を読めませんでした', e);
       const box = document.getElementById('step-card');
-      if (box && !steps) box.hidden = true;
+      if (box && !steps) { box.hidden = true; fitLauncher(); }
     });
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) drawStepCard(); }); // 日付が変わったあとに戻ったとき
+  // ── バッジ ──
+  // トップ画面：種類ごとに、いちばん上のバッジを3つまで。まだないときは、次のバッジを線だけで見せる
+  function badgeStripHtml(today) {
+    const have = steps.badges || {}, next = badgeNext(steps, today), show = [];
+    const lastMonth = Object.keys(have).filter(k => k.startsWith('m:')).sort().pop();
+    if (lastMonth) show.push(badgeSvg(lastMonth, 42, { level: have[lastMonth] }));
+    BADGE_KINDS.forEach(({ k, marks }) => { const v = marks.filter(x => have[`${k}:${x}`]).pop(); if (v) show.push(badgeSvg(`${k}:${v}`, 42)); });
+    const icons = show.length ? show.slice(0, 3).join('') : next ? badgeSvg(next.id, 42, { on: false }) : '';
+    return `<button type="button" class="badge-strip">${icons}<span class="badge-next">${next ? `<small>あと${next.left}${next.unit}で</small>${next.name}` : 'もらったバッジ'}</span><span class="badge-more">バッジ ›</span></button>`;
+  }
+  function openBadgePage() {
+    if (!steps || document.querySelector('.badge-page')) return;
+    const today = todayKeyNow(), have = steps.badges || {}, n = badgeNums(steps, today), thisYm = today.slice(0, 7);
+    const cell = (id, on, cap, level, look = '') => `<${look ? `button type="button" data-look="${look}"` : 'div'} class="badge-cell${on ? '' : ' off'}">${badgeSvg(id, 76, { on, level })}${cap}</${look ? 'button' : 'div'}>`;
+    const months = [...new Set([...Object.keys(have).filter(k => k.startsWith('m:')).map(k => k.slice(2)), thisYm])].sort();
+    const monthCells = months.map(ym => {
+      const lv = have[`m:${ym}`] || 0, cnt = n.month[ym] || 0;
+      return cell(`m:${ym}`, lv > 0, `${Number(ym.slice(5))}月<br>${lv ? `${cnt}日` : `あと${BADGE_MONTH[0].n - cnt}日`}`, lv, ym < thisYm && ((steps.days || {})[ym] || []).length ? ym : '');
+    }).join('');
+    const kinds = BADGE_KINDS.map(({ k, title, sub, unit, marks }) => {
+      const nextV = marks.find(v => !have[`${k}:${v}`]);
+      const now = k === 's' ? n.streak : n[k];
+      return `<div class="card"><div class="badge-sec">${title}<span>${sub} ${n[k]}${unit}</span></div><div class="badge-grid">${marks.map(v => cell(`${k}:${v}`, !!have[`${k}:${v}`], v === nextV && v > now ? `あと${v - now}${unit}` : `${v}${unit}`)).join('')}</div></div>`;
+    }).join('');
+    const ov = document.createElement('div');
+    ov.className = 'badge-page';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-label', 'バッジ');
+    ov.innerHTML = `<div class="badge-wrap"><div class="badge-head"><span>バッジ</span><button type="button" class="badge-close">とじる</button></div>
+      <div class="card"><div class="badge-sec">毎月のバッジ<span>8日・15日・22日で色が変わる</span></div><div class="badge-grid">${monthCells}</div>${monthCells.includes('data-look') ? '<div class="badge-tip">月を押すと、その月のまとめを見返せます。</div>' : ''}</div>${kinds}
+      <div class="step-msg" style="text-align:center;">もらったバッジは、なくなりません。</div></div>`;
+    document.body.appendChild(ov);
+    const before = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    ov.querySelectorAll('[data-look]').forEach(b => { b.onclick = () => { b.disabled = true; openMonthFlow({ look: b.dataset.look }).catch(() => alert('開けませんでした。電波のよいところで、もう一度押してください。')).finally(() => { b.disabled = false; }); }; });
+    ov.querySelector('.badge-close').onclick = () => { ov.remove(); document.body.style.overflow = before; };
+  }
+  function badgeText(id) {
+    const [k, v] = id.split(':');
+    if (k === 'm') {
+      const m = Number(v.slice(5));
+      return { eye: `${m}月のバッジ`, main: BADGE_MONTH[(steps.badges[id] || 1) - 1].name, text: `${m}月は、${badgeNums(steps, todayKeyNow()).month[v] || 0}日書けました。` };
+    }
+    if (k === 's') return { eye: '連続記入', main: `${v}日`, text: `${v}日、続けられました。` };
+    if (k === 't') return { eye: '合計', main: `${v}日`, text: `${v}日分の言葉が、積み上がりました。` };
+    return { eye: '改善サイクル', main: `${v}回`, text: v === '1' ? '改善点を試して、ふり返れました。' : `${v}回、試してふり返れました。` };
+  }
+  // 新しくもらったバッジを、1つずつ、1回だけ見せる
+  let badgeShowing = false;
+  async function showNewBadges() {
+    if (isCoach || badgeShowing) return;
+    badgeShowing = true;
+    try {
+      await stepsReady();
+      await stepChain;
+      const list = (steps.badgeNew || []).filter(id => (steps.badges || {})[id]);
+      if (!list.length) return;
+      await changeSteps(d => { d.badgeNew = (d.badgeNew || []).filter(id => !list.includes(id)); });
+      for (const id of list) if (await showBadgeFx(id) === 'page') { openBadgePage(); break; }
+    } catch (e) { console.warn('[badge] バッジを出せませんでした', e); } finally { badgeShowing = false; }
+  }
+  function showBadgeFx(id) {
+    return new Promise(resolve => {
+      const x = badgeText(id), ov = document.createElement('div');
+      ov.className = 'step-fx badge-fx';
+      ov.setAttribute('role', 'dialog');
+      ov.setAttribute('aria-label', 'バッジをもらいました');
+      ov.innerHTML = `${badgeSvg(id, 218, { level: steps.badges[id] })}<div class="badge-fx-eye">${x.eye}</div><div class="badge-fx-main">${x.main}</div><div class="badge-fx-text">${x.text}<br>この積み上げは、なくなりません。</div><button type="button" class="submit-btn">バッジを見る</button><button type="button" class="badge-fx-close">とじる</button>`;
+      document.body.appendChild(ov);
+      requestAnimationFrame(() => ov.classList.add('show'));
+      const close = (how) => { ov.classList.remove('show'); setTimeout(() => { ov.remove(); resolve(how); }, 260); };
+      ov.querySelector('.submit-btn').onclick = () => close('page');
+      ov.querySelector('.badge-fx-close').onclick = () => close('close');
+    });
+  }
+  // ── 月がわり ──
+  let monthGoalBlank = null, monthBusy = false;
+  // 読めなかったときは、空とみなさずに止める（通信が悪いときに「目標がない」と間違えないように）
+  async function readMonthGoal(ym) {
+    const parse = (r) => { try { return r && r.value ? JSON.parse(r.value) : null; } catch (e) { return null; } };
+    const g = parse(await kvGet(`goal:${user.uid}:${ym}`));
+    if (g) return g;
+    return (ym === todayKeyNow().slice(0, 7) && parse(await kvGet(`goal:${user.uid}`))) || { goal: '', tasks: [] };
+  }
+  async function loadMonth(ym) {
+    const days = (steps.days || {})[ym] || [], done = {}, goods = {};
+    const [goal] = await Promise.all([readMonthGoal(ym), ...days.map(async (d) => {
+      const key = `${user.uid}:${ym}-${pad(d)}`;
+      const [a, b] = await Promise.all([kvGet(`goalDone:${key}`), kvGet(`entry:${key}`)]);
+      try { done[d] = a && a.value ? JSON.parse(a.value) : []; } catch (e) { done[d] = []; }
+      try { const e = b && b.value ? JSON.parse(b.value) : {}; goods[d] = e.good || e.gameGood || ''; } catch (e) { goods[d] = ''; }
+    })]);
+    return monthStats(steps, ym, goal, done, goods);
+  }
+  // トップ画面のカードに出す案内（「あとで」にしたまとめ／まだ決めていない今月の目標）
+  function monthTodo(today) {
+    const ym = today.slice(0, 7), prev = prevYm(ym), seen = (steps.sum || {})[ym];
+    if (seen === 'later' && ((steps.days || {})[prev] || []).length) return { text: `${monthOf(prev)}月のまとめを見る`, goalOnly: false };
+    if (seen && monthGoalBlank) return { text: `${monthOf(ym)}月の目標を決めよう`, goalOnly: true };
+    return null;
+  }
+  const onLauncher = () => !!document.getElementById('step-card') && !document.querySelector('.modal-overlay, .team-sheet-overlay, .badge-page, .step-fx, .mf');
+  // トップ画面を開いたとき：月が変わって最初なら、自動で出す
+  async function checkMonth() {
+    if (isCoach || monthBusy || !steps) return;
+    monthBusy = true;
+    try {
+      const ym = todayKeyNow().slice(0, 7), prev = prevYm(ym);
+      monthGoalBlank = !((await readMonthGoal(ym)).goal || '').trim();
+      drawStepCard();
+      if ((steps.sum || {})[ym]) return;
+      const made = new Date(Number(profile.createdAt) || 0);
+      const wrote = ((steps.days || {})[prev] || []).length > 0;
+      if (!wrote && (!monthGoalBlank || dateKey(made.getFullYear(), made.getMonth(), 1).slice(0, 7) === ym)) return; // 今月始めたばかりの人には出さない
+      await openMonthFlow({ ym });
+    } catch (e) { console.warn('[month] まとめを出せませんでした', e); } finally { monthBusy = false; }
+  }
+  // ym＝始まる月。goalOnly＝目標から。look＝前の月のまとめを見返す（その月を ym の代わりに渡す）
+  async function openMonthFlow({ ym, goalOnly = false, look = '' }) {
+    const sm = look || prevYm(ym), m = monthOf(sm), nm = look ? 0 : monthOf(ym);
+    const hasDays = ((steps.days || {})[sm] || []).length > 0;
+    const s = hasDays || goalOnly ? await loadMonth(sm) : monthStats(steps, sm, await readMonthGoal(sm), {}, {});
+    const needGoal = !look && !((await readMonthGoal(ym)).goal || '').trim();
+    const pages = [];
+    if (hasDays && !goalOnly) { pages.push('sum'); if (s.goal || s.tasks.length) pages.push('rate'); pages.push('word', 'img'); }
+    if (needGoal) pages.push('goal', 'tasks');
+    if (!pages.length || (!look && !onLauncher()) || document.querySelector('.mf')) return;
+    const data = { word: ((steps.words || {})[`m:${sm}`]) || '', goal: '', keep: new Set(), add: ['', ''], square: false, name: false, file: null };
+    const ov = document.createElement('div');
+    ov.className = 'mf';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-label', look ? `${m}月のまとめ` : '月のはじめ');
+    document.body.appendChild(ov);
+    const before = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    let at = 0, busy = false, imgUrl = '', drawNo = 0;
+    const mark = (v) => look ? Promise.resolve() : changeSteps(d => { d.sum = { ...(d.sum || {}), [ym]: v }; }).catch(e => console.warn('[month]', e));
+    const close = (v) => {
+      if (imgUrl) URL.revokeObjectURL(imgUrl);
+      ov.remove(); document.body.style.overflow = before;
+      if (v && !look) { steps.sum = { ...(steps.sum || {}), [ym]: v }; mark(v); }
+      drawStepCard();
+    };
+    const err = (t) => { const e = ov.querySelector('.mf-err'); if (e) e.textContent = t || ''; };
+    const saveGoalNow = async (fn) => { const g = await readMonthGoal(ym); fn(g); await kvSet(`goal:${user.uid}:${ym}`, JSON.stringify(g)); };
+    const keepInput = () => {
+      const q = (id) => ov.querySelector(id);
+      if (q('#mf-word')) data.word = q('#mf-word').value;
+      if (q('#mf-goal')) data.goal = q('#mf-goal').value;
+      if (q('.mf-add')) data.add = [...ov.querySelectorAll('.mf-add')].map(x => x.value);
+    };
+    const VIEW = {
+      sum: () => `${s.badge ? `<div class="mf-badge">${badgeSvg(`m:${sm}`, 150, { level: s.badge })}</div>` : '<div class="step-fx-plus mf-plus"></div>'}
+        <div class="mf-eye">${m}月のまとめ</div><div class="mf-big">${m}月は、<br><b>${s.days.length}日</b>書けました。</div>
+        <div class="mf-sub">${s.badge ? `${BADGE_MONTH[s.badge - 1].name}のバッジです。` : 'この積み上げは、なくなりません。'}</div>
+        <div class="mf-two"><div><b>${s.best}<small>日</small></b>いちばん長い連続</div><div><b>${s.total}<small>日</small></b>これまでの合計</div></div>`,
+      rate: () => `${s.pct !== null ? `<div class="mf-eye">やることの達成度</div><div class="mf-pct">${s.pct}<small>%</small></div>` : `<div class="mf-eye mf-gap">${m}月の目標と、やること</div>`}
+        <div class="mf-card">${s.goal ? `<div class="mf-lab">${m}月の目標</div><div class="mf-goal">${escapeHtml(s.goal)}</div>` : ''}${s.tasks.map(t => `<div class="mf-task"><p><span>${escapeHtml(t.text)}</span><i>${t.n} / ${s.days.length}日</i></p><div><u style="width:${Math.round(t.n / s.days.length * 100)}%"></u></div></div>`).join('')}</div>
+        ${s.tasks.length ? '<div class="mf-sub mf-small">日記を書いた日のうち、✓をつけた日の数です。</div>' : ''}`,
+      word: () => `${s.goods.length ? `<div class="mf-card"><div class="mf-lab">${m}月に書いた、よかった点</div>${s.goods.map(g => `<div class="mf-line"><b>${m}/${g.d}</b><span>${escapeHtml(g.text)}</span></div>`).join('')}</div>` : ''}
+        <div class="mf-big mf-ask">${m}月、いちばん<br>成長したことは？</div><input class="mf-in" id="mf-word" maxlength="30" placeholder="一言で書いてみよう" value="${escapeAttr(data.word)}"><div class="mf-err"></div>`,
+      img: () => `<div class="mf-eye mf-gap">${m}月が、画像になりました</div><div class="mf-img ${data.square ? 'sq' : ''}"><span>画像を作っています…</span></div>
+        <div class="mf-seg"><button type="button" data-sq="" class="${data.square ? '' : 'on'}">ストーリー</button><button type="button" data-sq="1" class="${data.square ? 'on' : ''}">正方形</button><button type="button" id="mf-name" class="${data.name ? 'on' : ''}" aria-pressed="${data.name}">名前を入れる</button></div>
+        <button type="button" class="mf-save" disabled>保存する・シェアする</button><div class="mf-err"></div>`,
+      goal: () => `<div class="mf-eye">${nm}月のスタート</div><div class="mf-big mf-ask">${nm}月は、何を<br>できるようになりたい？</div>
+        ${s.goal ? `<div class="mf-card"><div class="mf-lab">${m}月の目標</div><div class="mf-goal">${escapeHtml(s.goal)}</div><button type="button" class="mf-chip" id="mf-same">この目標を、${nm}月も続ける</button></div>` : ''}
+        <input class="mf-in" id="mf-goal" placeholder="目標を書こう" value="${escapeAttr(data.goal)}"><div class="mf-err"></div>`,
+      tasks: () => `<div class="mf-eye">${nm}月の目標</div><div class="mf-goal mf-now">${escapeHtml(data.goal)}</div>
+        <div class="mf-big mf-ask">そのために、<br>毎日やることは？</div>
+        ${s.tasks.length ? `<div class="mf-card"><div class="mf-lab">${m}月のやること（続けるものに✓）</div>${s.tasks.map(t => `<button type="button" class="mf-keep ${data.keep.has(t.id) ? 'on' : ''}" data-keep="${escapeAttr(t.id)}" aria-pressed="${data.keep.has(t.id)}"><i>${data.keep.has(t.id) ? '✓' : ''}</i>${escapeHtml(t.text)}</button>`).join('')}</div>` : ''}
+        ${data.add.map((v, i) => `<input class="mf-in mf-add" placeholder="${i ? 'もう1つ、やること' : '毎日やることを書こう'}" value="${escapeAttr(v)}">`).join('')}
+        <button type="button" class="mf-chip" id="mf-more">＋ 欄をふやす</button><div class="mf-err"></div>`,
+    };
+    const makeImage = async () => {
+      const no = ++drawNo, btn = ov.querySelector('.mf-save');
+      data.file = null; if (btn) btn.disabled = true;
+      if (!document.getElementById('mf-font')) { const l = document.createElement('link'); l.id = 'mf-font'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Barlow:wght@500;600&display=swap'; document.head.appendChild(l); await new Promise(r => { l.onload = l.onerror = r; setTimeout(r, 2500); }); }
+      const word = data.word.trim(), name = data.name ? (profile.displayName || '') : '';
+      const jp = `${word}${name}月の積み上げ日達成度最長の連続いちばん長い書いていない明るほど、できた火水木金土ブロンズシルバーゴールド`;
+      try { await Promise.race([Promise.all([document.fonts.load("500 40px Barlow", '0123456789'), document.fonts.load("600 34px Barlow", 'Self+'), ...[500, 700, 900].map(w => document.fonts.load(`${w} 40px "Noto Sans JP"`, jp))]), new Promise(r => setTimeout(r, 4000))]); } catch (e) {}
+      const blob = await new Promise(r => drawMonthImage(s, { word, name, square: data.square }).toBlob(r, 'image/png'));
+      const box = ov.querySelector('.mf-img');
+      if (no !== drawNo || !box) return;
+      if (!blob) { err('画像を作れませんでした。もう一度開いてください。'); return; }
+      if (imgUrl) URL.revokeObjectURL(imgUrl);
+      imgUrl = URL.createObjectURL(blob);
+      data.file = new File([blob], `selfplus_${sm}${data.square ? '_square' : ''}.png`, { type: 'image/png' });
+      box.innerHTML = `<img src="${imgUrl}" alt="${m}月のまとめの画像">`;
+      ov.querySelector('.mf-save').disabled = false;
+    };
+    const shareImage = async () => {
+      const file = data.file;
+      if (!file) return;
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { // iPhone：出てきた画面の「画像を保存」で写真に入る
+        try { await navigator.share({ files: [file] }); } catch (e) { if (e && e.name !== 'AbortError') err('保存できませんでした。もう一度押してください。'); }
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = imgUrl; a.download = file.name;
+      document.body.appendChild(a); a.click(); a.remove();
+      err('ダウンロードしました。');
+    };
+    // 「次へ」を押したとき。false なら、その画面にとどまる
+    const leave = {
+      word: async () => {
+        const w = data.word.trim();
+        if (w !== (((steps.words || {})[`m:${sm}`]) || '')) await changeSteps(d => { d.words = { ...(d.words || {}) }; if (w) d.words[`m:${sm}`] = w; else delete d.words[`m:${sm}`]; });
+      },
+      goal: async () => {
+        const g = data.goal.trim();
+        if (!g) { err('一言でいいので、目標を書いてみよう。'); return false; }
+        await saveGoalNow(x => { x.goal = g; });
+        monthGoalBlank = false;
+      },
+      tasks: async () => {
+        const add = [...s.tasks.filter(t => data.keep.has(t.id)).map(t => ({ id: t.id, text: t.text, important: false })), ...data.add.map(v => v.trim()).filter(Boolean).map(text => ({ id: newTaskId(), text, important: false }))];
+        if (!add.length) { err('毎日やることを、1つ決めてみよう。'); return false; }
+        await saveGoalNow(x => {
+          const now = (x.tasks || []).map(t => typeof t === 'string' ? { id: newTaskId(), text: t, important: false } : t).filter(t => (t.text || '').trim());
+          x.tasks = [...now, ...add.filter(t => !now.some(n => n.text.trim() === t.text))];
+        });
+      },
+    };
+    const draw = () => {
+      const p = pages[at], last = at === pages.length - 1;
+      const next = p === 'img' && !last ? `${nm}月の目標を決める` : last ? (look ? 'とじる' : `${nm}月をはじめる`) : '次へ';
+      const sub = p === 'word' ? '書かずに進む' : last && p === 'img' ? '' : look ? 'とじる' : 'あとで';
+      ov.className = `mf mf-p-${p}`;
+      ov.innerHTML = `<div class="mf-in-wrap"><div class="mf-dots">${pages.map((_, i) => `<i class="${i <= at ? 'on' : ''}"></i>`).join('')}</div>
+        ${at ? '<button type="button" class="mf-back" aria-label="前の画面">‹ もどる</button>' : '<span class="mf-back"></span>'}
+        <div class="mf-mid"><div class="mf-body">${VIEW[p]()}</div></div>
+        <button type="button" class="submit-btn mf-next">${next}</button><button type="button" class="mf-later"${sub ? '' : ' hidden'}>${sub}</button></div>`;
+      const on = (sel, fn) => ov.querySelectorAll(sel).forEach(b => { b.onclick = () => fn(b); });
+      const go = async (skip) => {
+        if (busy) return;
+        keepInput(); err('');
+        busy = true;
+        const btn = ov.querySelector('.mf-next'); btn.disabled = true;
+        try { if (!skip && leave[p] && await leave[p]() === false) return; } catch (e) { err('保存できませんでした。電波のよいところで、もう一度押してください。'); return; } finally { busy = false; btn.disabled = false; }
+        if (last) { close('done'); return; }
+        at++; draw();
+      };
+      on('.mf-next', () => go(false));
+      on('.mf-later', () => { if (busy) return; if (p === 'word') { data.word = ((steps.words || {})[`m:${sm}`]) || ''; at++; draw(); return; } close(p === 'goal' || p === 'tasks' ? 'done' : 'later'); });
+      on('button.mf-back', () => { if (busy) return; keepInput(); at--; draw(); });
+      on('.mf-seg [data-sq]', b => { data.square = !!b.dataset.sq; draw(); });
+      on('#mf-name', () => { data.name = !data.name; draw(); });
+      on('.mf-save', shareImage);
+      on('#mf-same', () => { ov.querySelector('#mf-goal').value = s.goal; err(''); });
+      on('.mf-keep', b => { const id = b.dataset.keep, yes = !data.keep.has(id); if (yes) data.keep.add(id); else data.keep.delete(id); b.classList.toggle('on', yes); b.setAttribute('aria-pressed', yes); b.querySelector('i').textContent = yes ? '✓' : ''; err(''); });
+      on('#mf-more', () => { keepInput(); data.add.push(''); const y = ov.querySelector('.mf-mid').scrollTop; draw(); ov.querySelector('.mf-mid').scrollTop = y; const all = ov.querySelectorAll('.mf-add'); all[all.length - 1].focus(); });
+      if (p === 'img') makeImage();
+    };
+    draw();
+  }
   function openRestSheet() {
     const today = todayKeyNow();
     const ov = document.createElement('div');
@@ -3698,7 +4271,7 @@ async function boot(user, profile) {
       <div class="team-sheet" role="dialog" aria-label="お休みする">
         <div class="team-sheet-grip"></div>
         <div class="team-sheet-title" style="text-align:center;font-size:17px;">お休みする</div>
-        <div class="step-rest-lead">休むことも、強くなるための時間です。<br>書きたくなったら、いつでも書けます。</div>
+        <div class="step-rest-lead">けがや旅行のときに、使ってください。<br>休むことも、強くなるための時間です。<br>書きたくなったら、いつでも書けます。</div>
         <button type="button" class="team-sheet-item" data-rest="day"><span class="team-sheet-name">今日だけ</span><span class="team-sheet-check"></span></button>
         <button type="button" class="team-sheet-item" data-rest="week"><span class="team-sheet-name">1週間（${shortDateText(shiftDate(today, 6))}まで）</span><span class="team-sheet-check"></span></button>
         <button type="button" class="team-sheet-item" data-rest="pick"><span class="team-sheet-name">日にちを選ぶ</span><span class="team-sheet-check"></span></button>
@@ -3745,19 +4318,43 @@ async function boot(user, profile) {
     ov.innerHTML = `<div class="step-fx-plus"></div><div class="step-fx-main">${c ? `${key === today ? '今日で、' : '合計 '}<b>${c.total}日${key === today ? '目' : ''}</b>` : '登録しました'}</div>${c && c.streak > 1 ? `<div class="step-fx-sub">${c.streak}日連続</div>` : ''}`;
     document.body.appendChild(ov);
     requestAnimationFrame(() => ov.classList.add('show'));
-    const close = () => { ov.classList.remove('show'); setTimeout(() => ov.remove(), 260); };
-    const timer = setTimeout(close, 2200);
-    ov.onclick = () => { clearTimeout(timer); close(); };
+    await new Promise(resolve => {
+      const close = () => { ov.classList.remove('show'); setTimeout(() => { ov.remove(); resolve(); }, 260); };
+      const timer = setTimeout(close, 2200);
+      ov.onclick = () => { clearTimeout(timer); close(); };
+    });
   }
 
   renderLauncher();
 
   // ── トップ画面（Netflix風）：日替わり名言と、2つの入り口 ──
+  // あいさつは必ず1行（長い名前は文字を小さくする）。選手の画面は、「日記を記入」まで一画面に収まる、いちばん大きい倍率にする
+  function fitLauncher() {
+    const box = document.querySelector('.launcher'), hello = box && box.querySelector('.launcher-hello');
+    if (!hello || !box.clientWidth) return;
+    const mark = box.querySelector('.launcher-mark');
+    hello.style.fontSize = '';
+    const base = parseFloat(getComputedStyle(hello).fontSize);
+    const shrink = (min) => { for (let s = base; s > min && hello.scrollWidth > hello.clientWidth; s -= 0.5) hello.style.fontSize = `${s - 0.5}px`; return hello.scrollWidth <= hello.clientWidth; };
+    if (mark) mark.hidden = false;
+    if (!shrink(12)) { if (mark) mark.hidden = true; hello.style.fontSize = ''; shrink(9); } // とても長い名前のときだけ、ロゴを隠して名前を大きく見せる
+    const label = box.querySelector('#tile-diary .launcher-label');
+    if (!box.classList.contains('fit') || !label) return;
+    // 下は、画面のふちと、iPhoneの下の線の分をあける
+    const room = window.innerHeight - parseFloat(getComputedStyle(box).paddingBottom) + 18;
+    const set = (f, tight) => { box.style.setProperty('--f', f); box.classList.toggle('tight', tight); };
+    const fits = () => label.getBoundingClientRect().bottom - box.getBoundingClientRect().top <= room;
+    for (const tight of [false, true]) {
+      for (let p = tight ? 100 : 125; p >= (tight ? 60 : 85); p -= 2.5) { set(p / 100, tight); if (fits()) return; }
+    }
+  }
+  window.addEventListener('resize', fitLauncher);
+  if (document.fonts) { document.fonts.ready.then(fitLauncher); if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitLauncher); }
   function renderLauncher() {
     const qd = todaysQuote();
     app.innerHTML = `
-      <div class="launcher">
-        <div class="launcher-top"><span class="brand-badge">Self+</span><span class="launcher-hello">${escapeHtml(profile.displayName || '')}さん、今日も積み重ねよう</span></div>
+      <div class="launcher${isCoach ? '' : ' fit'}">
+        <div class="launcher-top"><img class="launcher-mark" src="${LAUNCHER_LOGO_IMG}" alt="Self+"><span class="launcher-hello">${escapeHtml(profile.displayName || '')}さん、今日も積み重ねよう</span></div>
         ${teamSwitchHtml() ? `<div class="launcher-team">${teamSwitchHtml()}</div>` : ''}
         <div class="launcher-main${isCoach ? '' : ' has-step'}">
         ${qd ? `
@@ -3794,6 +4391,7 @@ async function boot(user, profile) {
     document.getElementById('launch-logout').onclick = () => appSignOut();
     wireLegalLinks(app);
     wireTeamSwitch();
+    fitLauncher();
     showStepCard();
     window.scrollTo(0, 0); // 日記の下のほうから戻っても、一番上から見せる
   }
@@ -4675,6 +5273,7 @@ async function boot(user, profile) {
     if (data.coachComment === undefined) data.coachComment = mergedOldComment(data);
     state.entry = data;
     state.reviewAsk = reviewAsk;
+    state.revBase = reviewDoneDates(data);
     state.stepBase = stepText(data);
     state.stepWrote = stepWrote(data);
     state.lastReadEpoch = lastReadEpoch;
@@ -5731,7 +6330,10 @@ async function boot(user, profile) {
           return;
         }
         renderPanel();
-        if (!isCoach && !prev && state.entry.stepOk && stepDate <= todayKeyNow()) showStepFx(stepDate);
+        if (!isCoach && stepDate <= todayKeyNow()) {
+          if (!prev && state.entry.stepOk) await showStepFx(stepDate);
+          showNewBadges(); // 登録の演出が終わってから、新しいバッジ
+        }
       };
     }
     const matchNameEl = document.getElementById('f-match-name');
@@ -6598,9 +7200,13 @@ async function boot(user, profile) {
       state.entry.playerUpdatedAt = Date.now();
     }
     const stepOk = state.entry.stepOk;
+    const entryNow = state.entry, revNow = reviewDoneDates(entryNow), revOff = (state.revBase || []).filter(k => !revNow.includes(k));
     try {
       await writeEntry(state.playerId, state.selected, state.entry);
-      if (!isCoach) syncStep(stepDate, stepOk);
+      if (!isCoach) {
+        syncStep(stepDate, stepOk, revNow, revOff);
+        if (state.entry === entryNow) state.revBase = revNow;
+      }
       const dt = state.selected.split('-');
       const cacheKey = `${state.playerId}:${dt[0]}-${dt[1]}`;
       delete state.calCache[cacheKey]; // 保存内容が古いキャッシュに埋もれないようにする
