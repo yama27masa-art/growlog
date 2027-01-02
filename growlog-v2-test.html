@@ -2,7 +2,7 @@
 <html lang="ja" data-theme="dream-notebook">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="20270102-04">
+<meta name="app-version" content="20270102-05">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <title>Self+</title>
 <link rel="manifest" href="manifest.json">
@@ -613,6 +613,9 @@ input::placeholder, textarea::placeholder { color: var(--text-faint); }
 .step-day.today.none { background: none; font-size: 10px; color: var(--plus-color, var(--rust)); }
 .step-msg { margin-top: 13px; font-size: 13px; line-height: 1.7; color: var(--text2); }
 .step-rest-btn { margin-top: 10px; min-height: 40px; padding: 8px 20px; border-radius: 20px; border: 1px solid var(--border2); background: none; color: var(--text2); font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.step-line { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 10px; }
+.step-line .step-msg, .step-line .step-rest-btn { margin-top: 0; }
+.step-line .step-rest-btn { padding: 8px 14px; }
 .step-rest-lead { font-size: 13px; line-height: 1.7; color: var(--text2); text-align: center; margin-bottom: 12px; }
 .step-dates { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; color: var(--text); font-size: 13px; }
 .step-dates input { flex: 1; min-width: 0; font-size: 16px; padding: 10px 8px; border-radius: var(--radius-sm); border: 1px solid var(--border2); background: var(--surface2); color: var(--text); font-family: inherit; }
@@ -628,6 +631,34 @@ input::placeholder, textarea::placeholder { color: var(--text-faint); }
 @keyframes stepPlus { 0% { transform: scale(.3); filter: drop-shadow(0 0 0 #FF7A2E); } 45% { transform: scale(1.18); filter: drop-shadow(0 0 46px #FF7A2E); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .step-fx-plus { animation: none; } }
 
+/* バッジ */
+.badge-strip { display: flex; align-items: center; gap: 5px; width: 100%; min-height: 44px; margin-top: 13px; padding: 12px 2px 0; border: none; border-top: 1px dashed var(--border2); background: none; color: var(--text); font-family: inherit; text-align: left; cursor: pointer; }
+.badge-strip svg, .badge-cell svg { display: block; flex: none; }
+.badge-strip svg { width: 36px; height: 36px; }
+.badge-next { flex: 1; min-width: 0; padding-left: 3px; font-size: 12.5px; font-weight: 700; line-height: 1.5; }
+.badge-next small { display: block; font-size: 11.5px; font-weight: 400; color: var(--text3); }
+.badge-more { flex: none; font-size: 12.5px; font-weight: 700; color: var(--plus-color, var(--rust)); }
+.badge-page { position: fixed; inset: 0; z-index: 1100; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--page-bg, var(--bg)); color: var(--text); padding: calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)); }
+.badge-wrap { max-width: 520px; margin: 0 auto; }
+.badge-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 18px; font-weight: 900; }
+.badge-close { min-width: 64px; min-height: 44px; border: none; background: none; color: var(--text2); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; text-align: right; }
+.badge-sec { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 11px; font-size: 14px; font-weight: 700; }
+.badge-sec span { font-size: 11.5px; font-weight: 400; color: var(--text3); }
+.badge-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 4px; }
+.badge-cell { text-align: center; font-size: 11.5px; line-height: 1.45; color: var(--text2); }
+.badge-cell.off { color: var(--text3); }
+.badge-cell svg { width: 100%; max-width: 76px; height: auto; margin: 0 auto 5px; }
+.badge-fx { background: radial-gradient(60% 40% at 50% 38%, #33261A, #0D0D0D); padding: 24px; }
+.badge-fx svg { width: min(56vw, 218px); height: auto; margin-bottom: 30px; filter: drop-shadow(0 0 24px rgba(240,160,80,0.38)); animation: badgeIn .8s ease-out; }
+.badge-fx-eye { font-size: 14px; font-weight: 700; color: #E7C27A; }
+.badge-fx-main { font-size: 30px; font-weight: 900; line-height: 1.5; }
+.badge-fx-text { margin: 10px 0 30px; font-size: 15px; line-height: 1.8; color: #D7D3CE; }
+.badge-fx .submit-btn { width: 240px; }
+.badge-fx-close { margin-top: 8px; min-height: 44px; padding: 0 24px; border: none; background: none; color: #B5B0AA; font-family: inherit; font-size: 14px; cursor: pointer; }
+@keyframes badgeIn { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.07); opacity: 1; } 100% { transform: scale(1); } }
+@media (max-width: 374px) { .badge-strip svg:nth-of-type(3) { display: none; } }
+@media (prefers-reduced-motion: reduce) { .badge-fx svg { animation: none; } }
+
 /* カードの分だけ、トップ画面の余白をつめる（日記のボタンが最初の画面で見えるように） */
 .launcher-main.has-step { justify-content: flex-start; gap: 20px; padding: 14px 0 28px; }
 .has-step .quote-card { padding: 16px 18px 14px; }
@@ -637,6 +668,8 @@ input::placeholder, textarea::placeholder { color: var(--text-faint); }
   .has-step .step-week { margin-top: 8px; padding-top: 8px; }
   .has-step .step-msg { margin-top: 8px; }
   .has-step .step-rest-btn { margin-top: 6px; }
+  .badge-strip { margin-top: 8px; padding-top: 7px; }
+  .badge-strip svg { width: 34px; height: 34px; }
   .has-step .launcher-tiles { gap: 14px; }
   .has-step .launcher-icon { width: 96px; height: 96px; }
 }
@@ -3288,6 +3321,10 @@ function reviewItems(prevs) {
   }
   return [last, yet].filter(Boolean);
 }
+// 試してふり返った改善点の日（「まだ試していない」は数えない）
+function reviewDoneDates(e) {
+  return (Array.isArray(e && e.reviews) ? e.reviews : []).filter(r => r && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && (r.result === 'good' || r.result === 'more')).map(r => r.date);
+}
 function reviewTextHtml(x) {
   return `<div class="rev-text q"><i>△</i>${escapeHtml(x.issue)}</div>${x.plan ? `<div class="rev-text"><i>→</i>${escapeHtml(x.plan)}</div>` : ''}`;
 }
@@ -3339,12 +3376,12 @@ function stepCalc(data, todayKey) {
   const keys = Object.keys(data.days || {}).sort().flatMap(ym => data.days[ym].map(d => `${ym}-${pad(d)}`)).filter(k => k <= todayKey);
   const yesterday = shiftDate(todayKey, -1);
   const status = {};
-  let streak = 0, missed = 0, saveYesterday = false;
+  let streak = 0, best = 0, missed = 0, saveYesterday = false;
   for (let k = keys[0]; k && k <= todayKey; k = shiftDate(k, 1)) {
     if (dateDow(k) === 0) missed = 0;
     if (stepHas(data.days, k)) {
       status[k] = 'y';
-      if (!stepHas(data.late, k)) { streak++; continue; }
+      if (!stepHas(data.late, k)) { streak++; if (streak > best) best = streak; continue; }
     }
     if (stepRestOf(data, k)) { if (!status[k]) status[k] = 'r'; continue; }
     if (k >= yesterday) { if (k === yesterday && streak && missed >= STEP_FREE_PER_WEEK && !status[k]) saveYesterday = true; continue; }
@@ -3354,7 +3391,71 @@ function stepCalc(data, todayKey) {
   }
   const sunday = shiftDate(todayKey, -dateDow(todayKey));
   const week = [0, 1, 2, 3, 4, 5, 6].map(i => { const k = shiftDate(sunday, i); return { key: k, mark: status[k] || (stepRestOf(data, k) ? 'r' : '') }; });
-  return { streak, total: keys.length, week, saveYesterday, wroteToday: stepHas(data.days, todayKey) };
+  return { streak, best, total: keys.length, week, saveYesterday, wroteToday: stepHas(data.days, todayKey) };
+}
+
+// ===== バッジ =====
+// もらったものは steps の badges に残し、消さない（毎月の分は 'm:2027-01' に 1〜3、ほかは 's:7' などに、もらった日）
+// cyc＝ふり返った改善点の日（月ごとの日の一覧。「まだ試していない」は入れない）／ badgeNew＝まだ画面で見せていないもの
+const BADGE_MONTH = [{ n: 8, name: 'ブロンズ', metal: 'bronze' }, { n: 15, name: 'シルバー', metal: 'silver' }, { n: 22, name: 'ゴールド', metal: 'gold' }];
+const BADGE_KINDS = [
+  { k: 's', title: '連続記入', sub: 'いちばん長い連続', unit: '日', marks: [7, 30, 100, 365] },
+  { k: 't', title: '合計', sub: '積み上げた日', unit: '日', marks: [10, 50, 100, 300] },
+  { k: 'c', title: '改善サイクル', sub: '改善点をふり返った回数', unit: '回', marks: [1, 10, 30, 100] },
+];
+function badgeNums(data, todayKey) {
+  const c = stepCalc(data, todayKey);
+  const month = {};
+  // 毎月のバッジは、翌日までに書いた日だけを数える
+  Object.keys(data.days || {}).forEach(ym => { month[ym] = data.days[ym].filter(d => { const k = `${ym}-${pad(d)}`; return k <= todayKey && !stepHas(data.late, k); }).length; });
+  return { s: c.best, streak: c.streak, t: c.total, c: Object.values(data.cyc || {}).reduce((n, l) => n + l.length, 0), month, wroteToday: c.wroteToday };
+}
+// 条件に届いたバッジを足す。足したら true。初めて数えるときは、今までの分をまとめて入れる（お祝いの画面は出さない）
+function badgeAward(data, todayKey) {
+  const first = !data.badges;
+  const have = data.badges || (data.badges = {});
+  const got = [];
+  const n = badgeNums(data, todayKey);
+  Object.keys(n.month).sort().forEach(ym => {
+    const lv = BADGE_MONTH.filter(b => n.month[ym] >= b.n).length;
+    if (lv > (have[`m:${ym}`] || 0)) { have[`m:${ym}`] = lv; got.push(`m:${ym}`); }
+  });
+  BADGE_KINDS.forEach(({ k, marks }) => marks.forEach(v => { if (n[k] >= v && !have[`${k}:${v}`]) { have[`${k}:${v}`] = todayKey; got.push(`${k}:${v}`); } }));
+  if (!first && got.length) data.badgeNew = [...new Set([...(data.badgeNew || []), ...got])];
+  return first || got.length > 0;
+}
+// 次にいちばん近いバッジ（今月の残りの日数では届かないものは出さない）
+function badgeNext(data, todayKey) {
+  const n = badgeNums(data, todayKey), have = data.badges || {}, list = [];
+  const ym = todayKey.slice(0, 7), [y, m] = ym.split('-').map(Number);
+  const daysLeft = new Date(y, m, 0).getDate() - Number(todayKey.slice(8)) + (n.wroteToday ? 0 : 1);
+  const mb = BADGE_MONTH[have[`m:${ym}`] || 0], cur = n.month[ym] || 0;
+  if (mb && mb.n - cur <= daysLeft) list.push({ left: mb.n - cur, unit: '日', name: `${m}月の${mb.name}`, id: `m:${ym}` });
+  BADGE_KINDS.forEach(({ k, title, unit, marks }) => {
+    if (k === 'c' && !n.t) return; // まだ1日も書いていない人には、書く日数のほうを見せる
+    const v = marks.find(x => !have[`${k}:${x}`]);
+    if (v) list.push({ left: v - (k === 's' ? n.streak : n[k]), unit, name: `${title}${v}${unit}`, id: `${k}:${v}` });
+  });
+  return list.filter(x => x.left > 0).sort((a, b) => a.left - b.left)[0] || null;
+}
+let badgeSvgNo = 0;
+function badgeSvg(id, size, { on = true, level = 0 } = {}) {
+  const [kind, val] = id.split(':');
+  const metal = kind === 'm' ? BADGE_MONTH[Math.max(Number(level) || 1, 1) - 1].metal : 'plus';
+  const [a, b, c] = { gold: ['#FFE9B0', '#D9A441', '#7A5417'], silver: ['#FFFFFF', '#B4BAC2', '#5E646C'], bronze: ['#F3C3A0', '#B5713F', '#5F3517'], plus: ['#FFC79E', '#F0803C', '#8A3F14'] }[metal];
+  const gid = `bdg${++badgeSvgNo}`, gray = '#7D7975', line = on ? b : gray;
+  const outer = on ? `fill="url(#${gid})"` : `fill="none" stroke="${gray}" stroke-opacity=".75" stroke-width="1.6"`;
+  const inner = on ? `fill="#1A1918" stroke="${b}" stroke-width="1"` : `fill="none" stroke="${gray}" stroke-opacity=".4" stroke-width="1"`;
+  const hex = (r) => [0, 1, 2, 3, 4, 5].map(i => { const t = (i * 60 - 90) * Math.PI / 180; return `${(50 + r * Math.cos(t)).toFixed(1)},${(50 + r * Math.sin(t)).toFixed(1)}`; }).join(' ');
+  let body = '';
+  if (kind === 'm') body = Array.from({ length: 36 }, (_, i) => `<line x1="50" y1="2" x2="50" y2="${i % 3 ? 8 : 10}" stroke="${line}" stroke-opacity="${on ? 1 : 0.6}" stroke-width="1.6" transform="rotate(${i * 10} 50 50)"/>`).join('') + `<circle cx="50" cy="50" r="37" ${outer}/><circle cx="50" cy="50" r="30" ${inner}/>`;
+  else if (kind === 's') body = `<polygon points="${hex(47)}" ${outer}/><polygon points="${hex(38)}" ${inner}/>`;
+  else if (kind === 't') body = `<rect x="11" y="11" width="78" height="78" rx="17" ${outer}/><rect x="19" y="19" width="62" height="62" rx="10" ${inner}/>`;
+  else body = [0, 1, 2].map(i => `<g transform="rotate(${i * 120} 50 50)" opacity="${on ? 1 : 0.6}"><path d="M50 9A41 41 0 0 1 84.5 28" fill="none" stroke="${line}" stroke-width="${on ? 7 : 2}"/><path d="M93 24L86 41L75 28Z" fill="${line}"/></g>`).join('') + `<circle cx="50" cy="50" r="30" ${inner}/>`;
+  const mid = kind === 'm'
+    ? `<path d="M45.5 35H54.5V45.5H65V54.5H54.5V65H45.5V54.5H35V45.5H45.5Z" ${outer}/>`
+    : `<text x="50" y="${val.length < 3 ? 60 : 58.5}" text-anchor="middle" style="font-family:var(--font-num);font-weight:600;font-size:${val.length < 3 ? 28 : 23}px" fill="${on ? '#FFFFFF' : gray}">${val}</text>`;
+  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs>${body}${mid}</svg>`;
 }
 
 async function boot(user, profile) {
@@ -3584,7 +3685,8 @@ async function boot(user, profile) {
   function changeSteps(fn) {
     const p = stepChain.then(async () => {
       const cur = (await readSteps()) || steps || stepEmpty();
-      if (fn(cur) !== false) await kvSet(STEP_KEY, JSON.stringify(cur));
+      const changed = fn(cur) !== false;
+      if (badgeAward(cur, todayKeyNow()) || changed) await kvSet(STEP_KEY, JSON.stringify(cur));
       steps = cur;
     });
     stepChain = p.catch(() => {});
@@ -3602,15 +3704,17 @@ async function boot(user, profile) {
       const c = new Date(Number(profile.createdAt) || new Date(2026, 7, 1).getTime());
       from = shiftDate(dateKey(c.getFullYear(), c.getMonth(), c.getDate()), -31);
     }
+    if (saved && !saved.cyc && from > '2027-01-01') from = '2027-01-01'; // 「前回の改善点」のふり返りを、初めて数えるとき
     if (from < oldest) from = oldest;
     const keys = [];
     for (let k = from; k <= today; k = shiftDate(k, 1)) keys.push(k);
-    const found = [];
+    const found = [], cycFound = [];
     for (let i = 0; i < keys.length; i += 40) {
       await Promise.all(keys.slice(i, i + 40).map(async (k) => {
         const r = await kvGet(`entry:${user.uid}:${k}`);
         let e = null;
         try { e = r && r.value ? JSON.parse(r.value) : null; } catch (x) {}
+        if (e) cycFound.push(...reviewDoneDates(e));
         if (!e || e.stepOk === false || !stepText(e)) return;
         const times = [e.playerUpdatedAt, e.submittedAt].filter(Boolean);
         if (!times.length && !e.stepOk && (saved || !((e.good || '').trim() || (e.issue || '').trim()))) return;
@@ -3620,20 +3724,27 @@ async function boot(user, profile) {
       }));
     }
     steps = saved || stepEmpty();
-    if (saved && saved.checked === today && found.every(([k]) => stepHas(saved.days, k))) return;
-    await changeSteps(d => { found.forEach(([k, late]) => stepMark(d, k, true, late)); d.checked = today; });
+    if (saved && saved.checked === today && saved.badges && saved.cyc && cycFound.every(k => stepHas(saved.cyc, k)) && found.every(([k]) => stepHas(saved.days, k))) return;
+    await changeSteps(d => { found.forEach(([k, late]) => stepMark(d, k, true, late)); d.cyc = d.cyc || {}; cycFound.forEach(k => stepPut(d.cyc, k, true)); d.checked = today; });
   }
   function stepsReady() {
     if (!stepInit) stepInit = loadSteps().catch(e => { stepInit = null; throw e; });
     return stepInit;
   }
   // 日記を保存したあと：その日の印を合わせる（変わらないときは、何も書きこまない）
-  function syncStep(key, ok) {
+  // cycOn・cycOff＝ふり返った改善点の日（足す分・取り消した分）
+  function syncStep(key, ok, cycOn = [], cycOff = []) {
     const today = todayKeyNow();
     if (isCoach || key > today) return;
     stepsReady().then(() => {
-      if (stepHas(steps.days, key) === ok) return;
-      return changeSteps(d => stepMark(d, key, ok, key < shiftDate(today, -1)));
+      const need = [...cycOn.filter(k => !stepHas(steps.cyc, k)).map(k => [k, true]), ...cycOff.filter(k => stepHas(steps.cyc, k)).map(k => [k, false])];
+      if (stepHas(steps.days, key) === ok && !need.length) return;
+      return changeSteps(d => {
+        const marked = stepMark(d, key, ok, key < shiftDate(today, -1));
+        d.cyc = d.cyc || {};
+        need.forEach(([k, on]) => stepPut(d.cyc, k, on));
+        return marked || need.length > 0;
+      });
     }).catch(e => console.warn('[steps] 連続記録を保存できませんでした', e));
   }
   function shortDateText(key) { return `${Number(key.slice(5, 7))}月${Number(key.slice(8))}日`; }
@@ -3663,8 +3774,9 @@ async function boot(user, profile) {
         : `<div class="step-back">最初の一歩を、書いてみよう。</div>`;
     const btn = rest
       ? `${resting ? '' : `<div class="step-msg">${shortDateText(rest.from)}〜${shortDateText(rest.to)}は、お休みの予定です。</div>`}<button type="button" class="step-rest-btn" id="step-rest-end">${resting ? 'お休みを終わりにする' : 'お休みの予定を取り消す'}</button>`
-      : c.streak ? '<button type="button" class="step-rest-btn" id="step-rest">けが・旅行でお休みする</button>' : '';
-    box.innerHTML = `${top}${week}<div class="step-msg">${msg}</div>${btn}`;
+      : c.streak ? '<button type="button" class="step-rest-btn" id="step-rest" aria-label="けが・旅行でお休みする">お休みする</button>' : '';
+    box.innerHTML = `${top}${week}<div class="step-line"><div class="step-msg">${msg}</div>${btn}</div>${badgeStripHtml(today)}`;
+    box.querySelector('.badge-strip').onclick = openBadgePage;
     const open = document.getElementById('step-rest');
     if (open) open.onclick = openRestSheet;
     const end = document.getElementById('step-rest-end');
@@ -3682,13 +3794,87 @@ async function boot(user, profile) {
   function showStepCard() {
     if (isCoach) return;
     if (steps) drawStepCard();
-    stepsReady().then(drawStepCard).catch(e => {
+    stepsReady().then(() => stepChain).then(() => { drawStepCard(); if (document.getElementById('step-card')) showNewBadges(); }).catch(e => {
       console.warn('[steps] 連続記録を読めませんでした', e);
       const box = document.getElementById('step-card');
       if (box && !steps) box.hidden = true;
     });
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) drawStepCard(); }); // 日付が変わったあとに戻ったとき
+  // ── バッジ ──
+  // トップ画面：種類ごとに、いちばん上のバッジを3つまで。まだないときは、次のバッジを線だけで見せる
+  function badgeStripHtml(today) {
+    const have = steps.badges || {}, next = badgeNext(steps, today), show = [];
+    const lastMonth = Object.keys(have).filter(k => k.startsWith('m:')).sort().pop();
+    if (lastMonth) show.push(badgeSvg(lastMonth, 42, { level: have[lastMonth] }));
+    BADGE_KINDS.forEach(({ k, marks }) => { const v = marks.filter(x => have[`${k}:${x}`]).pop(); if (v) show.push(badgeSvg(`${k}:${v}`, 42)); });
+    const icons = show.length ? show.slice(0, 3).join('') : next ? badgeSvg(next.id, 42, { on: false }) : '';
+    return `<button type="button" class="badge-strip">${icons}<span class="badge-next">${next ? `<small>あと${next.left}${next.unit}で</small>${next.name}` : 'もらったバッジ'}</span><span class="badge-more">バッジ ›</span></button>`;
+  }
+  function openBadgePage() {
+    if (!steps || document.querySelector('.badge-page')) return;
+    const today = todayKeyNow(), have = steps.badges || {}, n = badgeNums(steps, today), thisYm = today.slice(0, 7);
+    const cell = (id, on, cap, level) => `<div class="badge-cell${on ? '' : ' off'}">${badgeSvg(id, 76, { on, level })}${cap}</div>`;
+    const months = [...new Set([...Object.keys(have).filter(k => k.startsWith('m:')).map(k => k.slice(2)), thisYm])].sort();
+    const monthCells = months.map(ym => {
+      const lv = have[`m:${ym}`] || 0, cnt = n.month[ym] || 0;
+      return cell(`m:${ym}`, lv > 0, `${Number(ym.slice(5))}月<br>${lv ? `${cnt}日` : `あと${BADGE_MONTH[0].n - cnt}日`}`, lv);
+    }).join('');
+    const kinds = BADGE_KINDS.map(({ k, title, sub, unit, marks }) => {
+      const nextV = marks.find(v => !have[`${k}:${v}`]);
+      const now = k === 's' ? n.streak : n[k];
+      return `<div class="card"><div class="badge-sec">${title}<span>${sub} ${n[k]}${unit}</span></div><div class="badge-grid">${marks.map(v => cell(`${k}:${v}`, !!have[`${k}:${v}`], v === nextV && v > now ? `あと${v - now}${unit}` : `${v}${unit}`)).join('')}</div></div>`;
+    }).join('');
+    const ov = document.createElement('div');
+    ov.className = 'badge-page';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-label', 'バッジ');
+    ov.innerHTML = `<div class="badge-wrap"><div class="badge-head"><span>バッジ</span><button type="button" class="badge-close">とじる</button></div>
+      <div class="card"><div class="badge-sec">毎月のバッジ<span>8日・15日・22日で色が変わる</span></div><div class="badge-grid">${monthCells}</div></div>${kinds}
+      <div class="step-msg" style="text-align:center;">もらったバッジは、なくなりません。</div></div>`;
+    document.body.appendChild(ov);
+    const before = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    ov.querySelector('.badge-close').onclick = () => { ov.remove(); document.body.style.overflow = before; };
+  }
+  function badgeText(id) {
+    const [k, v] = id.split(':');
+    if (k === 'm') {
+      const m = Number(v.slice(5));
+      return { eye: `${m}月のバッジ`, main: BADGE_MONTH[(steps.badges[id] || 1) - 1].name, text: `${m}月は、${badgeNums(steps, todayKeyNow()).month[v] || 0}日書けました。` };
+    }
+    if (k === 's') return { eye: '連続記入', main: `${v}日`, text: `${v}日、続けられました。` };
+    if (k === 't') return { eye: '合計', main: `${v}日`, text: `${v}日分の言葉が、積み上がりました。` };
+    return { eye: '改善サイクル', main: `${v}回`, text: v === '1' ? '改善点を試して、ふり返れました。' : `${v}回、試してふり返れました。` };
+  }
+  // 新しくもらったバッジを、1つずつ、1回だけ見せる
+  let badgeShowing = false;
+  async function showNewBadges() {
+    if (isCoach || badgeShowing) return;
+    badgeShowing = true;
+    try {
+      await stepsReady();
+      await stepChain;
+      const list = (steps.badgeNew || []).filter(id => (steps.badges || {})[id]);
+      if (!list.length) return;
+      await changeSteps(d => { d.badgeNew = (d.badgeNew || []).filter(id => !list.includes(id)); });
+      for (const id of list) if (await showBadgeFx(id) === 'page') { openBadgePage(); break; }
+    } catch (e) { console.warn('[badge] バッジを出せませんでした', e); } finally { badgeShowing = false; }
+  }
+  function showBadgeFx(id) {
+    return new Promise(resolve => {
+      const x = badgeText(id), ov = document.createElement('div');
+      ov.className = 'step-fx badge-fx';
+      ov.setAttribute('role', 'dialog');
+      ov.setAttribute('aria-label', 'バッジをもらいました');
+      ov.innerHTML = `${badgeSvg(id, 218, { level: steps.badges[id] })}<div class="badge-fx-eye">${x.eye}</div><div class="badge-fx-main">${x.main}</div><div class="badge-fx-text">${x.text}<br>この積み上げは、なくなりません。</div><button type="button" class="submit-btn">バッジを見る</button><button type="button" class="badge-fx-close">とじる</button>`;
+      document.body.appendChild(ov);
+      requestAnimationFrame(() => ov.classList.add('show'));
+      const close = (how) => { ov.classList.remove('show'); setTimeout(() => { ov.remove(); resolve(how); }, 260); };
+      ov.querySelector('.submit-btn').onclick = () => close('page');
+      ov.querySelector('.badge-fx-close').onclick = () => close('close');
+    });
+  }
   function openRestSheet() {
     const today = todayKeyNow();
     const ov = document.createElement('div');
@@ -3698,7 +3884,7 @@ async function boot(user, profile) {
       <div class="team-sheet" role="dialog" aria-label="お休みする">
         <div class="team-sheet-grip"></div>
         <div class="team-sheet-title" style="text-align:center;font-size:17px;">お休みする</div>
-        <div class="step-rest-lead">休むことも、強くなるための時間です。<br>書きたくなったら、いつでも書けます。</div>
+        <div class="step-rest-lead">けがや旅行のときに、使ってください。<br>休むことも、強くなるための時間です。<br>書きたくなったら、いつでも書けます。</div>
         <button type="button" class="team-sheet-item" data-rest="day"><span class="team-sheet-name">今日だけ</span><span class="team-sheet-check"></span></button>
         <button type="button" class="team-sheet-item" data-rest="week"><span class="team-sheet-name">1週間（${shortDateText(shiftDate(today, 6))}まで）</span><span class="team-sheet-check"></span></button>
         <button type="button" class="team-sheet-item" data-rest="pick"><span class="team-sheet-name">日にちを選ぶ</span><span class="team-sheet-check"></span></button>
@@ -3745,9 +3931,11 @@ async function boot(user, profile) {
     ov.innerHTML = `<div class="step-fx-plus"></div><div class="step-fx-main">${c ? `${key === today ? '今日で、' : '合計 '}<b>${c.total}日${key === today ? '目' : ''}</b>` : '登録しました'}</div>${c && c.streak > 1 ? `<div class="step-fx-sub">${c.streak}日連続</div>` : ''}`;
     document.body.appendChild(ov);
     requestAnimationFrame(() => ov.classList.add('show'));
-    const close = () => { ov.classList.remove('show'); setTimeout(() => ov.remove(), 260); };
-    const timer = setTimeout(close, 2200);
-    ov.onclick = () => { clearTimeout(timer); close(); };
+    await new Promise(resolve => {
+      const close = () => { ov.classList.remove('show'); setTimeout(() => { ov.remove(); resolve(); }, 260); };
+      const timer = setTimeout(close, 2200);
+      ov.onclick = () => { clearTimeout(timer); close(); };
+    });
   }
 
   renderLauncher();
@@ -4675,6 +4863,7 @@ async function boot(user, profile) {
     if (data.coachComment === undefined) data.coachComment = mergedOldComment(data);
     state.entry = data;
     state.reviewAsk = reviewAsk;
+    state.revBase = reviewDoneDates(data);
     state.stepBase = stepText(data);
     state.stepWrote = stepWrote(data);
     state.lastReadEpoch = lastReadEpoch;
@@ -5731,7 +5920,10 @@ async function boot(user, profile) {
           return;
         }
         renderPanel();
-        if (!isCoach && !prev && state.entry.stepOk && stepDate <= todayKeyNow()) showStepFx(stepDate);
+        if (!isCoach && stepDate <= todayKeyNow()) {
+          if (!prev && state.entry.stepOk) await showStepFx(stepDate);
+          showNewBadges(); // 登録の演出が終わってから、新しいバッジ
+        }
       };
     }
     const matchNameEl = document.getElementById('f-match-name');
@@ -6598,9 +6790,13 @@ async function boot(user, profile) {
       state.entry.playerUpdatedAt = Date.now();
     }
     const stepOk = state.entry.stepOk;
+    const entryNow = state.entry, revNow = reviewDoneDates(entryNow), revOff = (state.revBase || []).filter(k => !revNow.includes(k));
     try {
       await writeEntry(state.playerId, state.selected, state.entry);
-      if (!isCoach) syncStep(stepDate, stepOk);
+      if (!isCoach) {
+        syncStep(stepDate, stepOk, revNow, revOff);
+        if (state.entry === entryNow) state.revBase = revNow;
+      }
       const dt = state.selected.split('-');
       const cacheKey = `${state.playerId}:${dt[0]}-${dt[1]}`;
       delete state.calCache[cacheKey]; // 保存内容が古いキャッシュに埋もれないようにする
