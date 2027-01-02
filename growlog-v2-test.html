@@ -2,7 +2,7 @@
 <html lang="ja" data-theme="dream-notebook">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="20270102-05">
+<meta name="app-version" content="20270102-06">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <title>Self+</title>
 <link rel="manifest" href="manifest.json">
@@ -659,20 +659,40 @@ input::placeholder, textarea::placeholder { color: var(--text-faint); }
 @media (max-width: 374px) { .badge-strip svg:nth-of-type(3) { display: none; } }
 @media (prefers-reduced-motion: reduce) { .badge-fx svg { animation: none; } }
 
-/* カードの分だけ、トップ画面の余白をつめる（日記のボタンが最初の画面で見えるように） */
-.launcher-main.has-step { justify-content: flex-start; gap: 20px; padding: 14px 0 28px; }
-.has-step .quote-card { padding: 16px 18px 14px; }
-@media (max-width: 374px), (max-height: 740px) {
-  .has-step .step-card { padding: 12px 12px; min-height: 0; }
-  .has-step .step-num { font-size: 32px; }
-  .has-step .step-week { margin-top: 8px; padding-top: 8px; }
-  .has-step .step-msg { margin-top: 8px; }
-  .has-step .step-rest-btn { margin-top: 6px; }
-  .badge-strip { margin-top: 8px; padding-top: 7px; }
-  .badge-strip svg { width: 34px; height: 34px; }
-  .has-step .launcher-tiles { gap: 14px; }
-  .has-step .launcher-icon { width: 96px; height: 96px; }
-}
+/* トップ画面（選手）：日記のボタンまで、必ず一画面に収める。--f は画面の高さに合わせた倍率（fitLauncher が決める） */
+.launcher.fit { --f: 1; padding-top: calc(env(safe-area-inset-top, 0px) + 12px); }
+.launcher-main.has-step { flex: none; justify-content: flex-start; gap: calc(11px * var(--f)); padding: calc(10px * var(--f)) 0 24px; }
+.has-step .quote-card { padding: calc(11px * var(--f)) 14px calc(10px * var(--f)); }
+.has-step .quote-eyebrow { font-size: max(10px, calc(11px * var(--f))); line-height: 1.4; margin-bottom: calc(6px * var(--f)); }
+.has-step .quote-text { font-size: max(13px, calc(17px * var(--f))); line-height: 1.5; }
+.has-step .quote-who { margin-top: calc(7px * var(--f)); font-size: max(11px, calc(12.5px * var(--f))); line-height: 1.5; }
+.has-step .quote-field { font-size: max(10px, calc(11px * var(--f))); }
+.has-step .quote-note { margin-top: calc(3px * var(--f)); font-size: max(10px, calc(11px * var(--f))); line-height: 1.5; }
+.fit.tight .quote-note { display: none; }
+.has-step .step-card { min-height: 0; padding: calc(10px * var(--f)) 12px; }
+.has-step .step-loading { min-height: calc(200px * var(--f)); padding-top: calc(80px * var(--f)); }
+.has-step .step-label { font-size: max(11px, calc(12px * var(--f))); line-height: 1.4; }
+.has-step .step-num { font-size: calc(32px * var(--f)); line-height: 1.2; }
+.has-step .step-back { font-size: calc(18px * var(--f)); line-height: 1.5; margin-bottom: calc(3px * var(--f)); }
+.has-step .step-week { margin-top: calc(7px * var(--f)); padding-top: calc(7px * var(--f)); font-size: max(10px, calc(11px * var(--f))); line-height: 1.4; }
+.has-step .step-day { width: calc(30px * var(--f)); height: calc(30px * var(--f)); margin-top: calc(3px * var(--f)); }
+.has-step .step-day.y { font-size: calc(21px * var(--f)); }
+.has-step .step-msg { margin-top: calc(7px * var(--f)); font-size: max(11px, calc(12.5px * var(--f))); line-height: 1.5; }
+.has-step .step-line { margin-top: calc(7px * var(--f)); }
+.has-step .step-line.one { flex-wrap: nowrap; }
+.has-step .step-line.one .step-msg { font-size: clamp(11px, calc(12.5px * var(--f)), 12.5px); }
+.has-step .step-line.one .step-rest-btn { font-size: clamp(11px, calc(12px * var(--f)), 12px); }
+.has-step .step-line .step-msg, .has-step .step-line .step-rest-btn { margin-top: 0; }
+.has-step .step-rest-btn { min-height: max(32px, calc(34px * var(--f))); padding: 4px 13px; font-size: max(11px, calc(12px * var(--f))); white-space: nowrap; }
+.has-step .badge-strip { margin-top: calc(7px * var(--f)); padding-top: calc(6px * var(--f)); min-height: 40px; }
+.has-step .badge-strip svg { width: calc(33px * var(--f)); height: calc(33px * var(--f)); }
+.has-step .badge-next { line-height: 1.35; }
+.has-step .launcher-tiles { gap: 26px; flex-wrap: nowrap; }
+.has-step .launcher-tile { gap: calc(6px * var(--f)); }
+.has-step .launcher-icon { width: calc(90px * var(--f)); height: calc(90px * var(--f)); }
+.has-step .launcher-label { font-size: 13px; line-height: 1.5; white-space: nowrap; }
+@media (max-width: 340px) { .has-step .step-line.one .step-msg, .has-step .step-line.one .step-rest-btn { font-size: 11px; } .has-step .step-line.one .step-rest-btn { padding: 4px 10px; } }
+@media (max-width: 374px) { .launcher.fit { padding-left: 16px; padding-right: 16px; } }
 
 /* ── contact modal ── */
 .contact-link { text-align: center; font-size: 11.5px; color: var(--text3); cursor: pointer; text-decoration: underline; }
@@ -745,8 +765,7 @@ html[data-theme="dream-notebook"] .brand-logo { --brand-text: #F2F2F2; }
 /* ---- トップ画面（日替わり名言＋2つの入り口） ---- */
 .launcher { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; padding: calc(env(safe-area-inset-top, 0px) + 28px) 22px calc(env(safe-area-inset-bottom, 0px) + 28px); background: var(--bg); color: var(--text); }
 .launcher-top { width: 100%; max-width: 520px; display: flex; align-items: center; gap: 6px; font-size: 16px; color: #F2F2F2; }
-.launcher-top .brand-badge { font-size: 13px; padding: 3px 9px; }
-.launcher-hello { font-weight: 700; }
+.launcher-hello { flex: 1; min-width: 0; font-weight: 700; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .quote-card { width: 100%; max-width: 520px; margin-top: 26px; padding: 24px 22px 20px; border-radius: var(--radius); background: var(--card-bg); box-shadow: var(--card-shadow); border: 1px solid rgba(255,255,255,0.10); text-align: center; }
 .quote-eyebrow { font-family: 'Oswald', var(--font-latin); letter-spacing: 0.28em; padding-left: 0.28em; /* 字間の分だけ左に寄るのを打ち消して、ちょうど真ん中に */ font-size: 12px; color: var(--plus-color, var(--rust)); margin-bottom: 14px; text-align: center; }
 .quote-text { font-family: 'Noto Sans JP', sans-serif; font-weight: 900; font-size: clamp(18px, 5.2vw, 23px); line-height: 1.65; color: var(--text); }
@@ -3775,8 +3794,9 @@ async function boot(user, profile) {
     const btn = rest
       ? `${resting ? '' : `<div class="step-msg">${shortDateText(rest.from)}〜${shortDateText(rest.to)}は、お休みの予定です。</div>`}<button type="button" class="step-rest-btn" id="step-rest-end">${resting ? 'お休みを終わりにする' : 'お休みの予定を取り消す'}</button>`
       : c.streak ? '<button type="button" class="step-rest-btn" id="step-rest" aria-label="けが・旅行でお休みする">お休みする</button>' : '';
-    box.innerHTML = `${top}${week}<div class="step-line"><div class="step-msg">${msg}</div>${btn}</div>${badgeStripHtml(today)}`;
+    box.innerHTML = `${top}${week}<div class="step-line${c.streak && !rest ? ' one' : ''}"><div class="step-msg">${msg}</div>${btn}</div>${badgeStripHtml(today)}`;
     box.querySelector('.badge-strip').onclick = openBadgePage;
+    fitLauncher();
     const open = document.getElementById('step-rest');
     if (open) open.onclick = openRestSheet;
     const end = document.getElementById('step-rest-end');
@@ -3797,7 +3817,7 @@ async function boot(user, profile) {
     stepsReady().then(() => stepChain).then(() => { drawStepCard(); if (document.getElementById('step-card')) showNewBadges(); }).catch(e => {
       console.warn('[steps] 連続記録を読めませんでした', e);
       const box = document.getElementById('step-card');
-      if (box && !steps) box.hidden = true;
+      if (box && !steps) { box.hidden = true; fitLauncher(); }
     });
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) drawStepCard(); }); // 日付が変わったあとに戻ったとき
@@ -3941,11 +3961,30 @@ async function boot(user, profile) {
   renderLauncher();
 
   // ── トップ画面（Netflix風）：日替わり名言と、2つの入り口 ──
+  // あいさつは必ず1行（長い名前は文字を小さくする）。選手の画面は、「日記を記入」まで一画面に収まる、いちばん大きい倍率にする
+  function fitLauncher() {
+    const box = document.querySelector('.launcher'), hello = box && box.querySelector('.launcher-hello');
+    if (!hello || !box.clientWidth) return;
+    hello.style.fontSize = '';
+    const base = parseFloat(getComputedStyle(hello).fontSize);
+    for (let s = base; s > 9 && hello.scrollWidth > hello.clientWidth; s -= 0.5) hello.style.fontSize = `${s - 0.5}px`;
+    const label = box.querySelector('#tile-diary .launcher-label');
+    if (!box.classList.contains('fit') || !label) return;
+    // 下は、画面のふちと、iPhoneの下の線の分をあける
+    const room = window.innerHeight - parseFloat(getComputedStyle(box).paddingBottom) + 18;
+    const set = (f, tight) => { box.style.setProperty('--f', f); box.classList.toggle('tight', tight); };
+    const fits = () => label.getBoundingClientRect().bottom - box.getBoundingClientRect().top <= room;
+    for (const tight of [false, true]) {
+      for (let p = tight ? 100 : 125; p >= (tight ? 60 : 85); p -= 2.5) { set(p / 100, tight); if (fits()) return; }
+    }
+  }
+  window.addEventListener('resize', fitLauncher);
+  if (document.fonts) { document.fonts.ready.then(fitLauncher); if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitLauncher); }
   function renderLauncher() {
     const qd = todaysQuote();
     app.innerHTML = `
-      <div class="launcher">
-        <div class="launcher-top"><span class="brand-badge">Self+</span><span class="launcher-hello">${escapeHtml(profile.displayName || '')}さん、今日も積み重ねよう</span></div>
+      <div class="launcher${isCoach ? '' : ' fit'}">
+        <div class="launcher-top"><span class="launcher-hello">${escapeHtml(profile.displayName || '')}さん、今日も積み重ねよう</span></div>
         ${teamSwitchHtml() ? `<div class="launcher-team">${teamSwitchHtml()}</div>` : ''}
         <div class="launcher-main${isCoach ? '' : ' has-step'}">
         ${qd ? `
@@ -3982,6 +4021,7 @@ async function boot(user, profile) {
     document.getElementById('launch-logout').onclick = () => appSignOut();
     wireLegalLinks(app);
     wireTeamSwitch();
+    fitLauncher();
     showStepCard();
     window.scrollTo(0, 0); // 日記の下のほうから戻っても、一番上から見せる
   }
