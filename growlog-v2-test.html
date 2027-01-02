@@ -2,7 +2,7 @@
 <html lang="ja" data-theme="dream-notebook">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="20270102-01">
+<meta name="app-version" content="20270102-04">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <title>Self+</title>
 <link rel="manifest" href="manifest.json">
@@ -4952,7 +4952,7 @@ async function boot(user, profile) {
   function soloMemoHtml(e) {
     const old = (e.coachComment || '').trim();
     return `<div class="rec-block memo"><div class="card-label">📝 メモ${savedMarkHtml('f-memo')}</div>
-      <textarea id="f-memo" placeholder="明日はこうしたい、次に意識したいこと など">${escapeHtml(e.memo || '')}</textarea>
+      <textarea id="f-memo" placeholder="教わったこと、覚えておきたいこと">${escapeHtml(e.memo || '')}</textarea>
       ${old ? `<div class="coach-comment"><div class="coach-comment-label">💬 前のコーチコメント</div><div class="solo-old-text">${escapeHtml(old)}</div></div>` : ''}</div>`;
   }
   function coachCommentHtml(id, value) {
@@ -5641,11 +5641,11 @@ async function boot(user, profile) {
         ${sessionsEditHtml(e)}
         ${isCoach ? `<div class="rec-block">${targetPickerHtml('menu', state.menuTarget)}</div>` : ''}
         <div class="rec-block good"><div class="card-label">◎ よかった点${savedMarkHtml('f-good')}</div>
-          <textarea id="f-good" placeholder="意識したことや、うまくいったこと">${escapeHtml(e.good)}</textarea></div>
+          <textarea id="f-good" placeholder="できたこと、うれしかったこと">${escapeHtml(e.good)}</textarea></div>
         <div class="rec-block issue"><div class="card-label">△ 改善点${savedMarkHtml('f-issue')}</div>
-          <textarea id="f-issue" placeholder="難しかったこと、次に直したいこと">${escapeHtml(e.issue)}</textarea></div>
+          <textarea id="f-issue" placeholder="うまくいかなかったこと、難しかったこと">${escapeHtml(e.issue)}</textarea></div>
         <div class="rec-block plan"><div class="card-label">→ どうしたら良くなる？${savedMarkHtml('f-plan')}</div>
-          <textarea id="f-plan" placeholder="次に試すこと（思いつかない日は、書かなくて大丈夫）">${escapeHtml(e.plan)}</textarea>
+          <textarea id="f-plan" placeholder="次の練習で試すこと">${escapeHtml(e.plan)}</textarea>
           ${IS_SOLO ? '' : coachCommentHtml('f-coach-comment', e.coachComment)}</div>
         ${IS_SOLO ? soloMemoHtml(e) : ''}
         ${isCoach ? `<div class="menu-send-row"><button class="submit-btn" id="menu-send-btn">登録</button><span class="menu-send-status" id="menu-send-status"></span></div>` : `
